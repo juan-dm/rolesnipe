@@ -4,7 +4,8 @@
 // storage), so the static pages are built without it and it fills in after
 // load. Used by AuthHeader, SaveButton and the account pages.
 import type { User } from "@supabase/supabase-js";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { forgetSignedIn, identifySignedIn } from "../../lib/analytics";
 import { safeHttpUrl } from "../../lib/public/jobs";
 import { getBrowserClient } from "../../lib/supabase-browser";
 
@@ -43,7 +44,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(data.session?.user ?? null);
       setLoading(false);
     });
-    const { data } = db.auth.onAuthStateChange((_event, session) => {
+    const { data } = db.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") forgetSignedIn();
       setUser(session?.user ?? null);
       setLoading(false);
     });
@@ -51,6 +53,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const userId = user?.id ?? null;
+
+  // The id already sent in this page load, so React's double-run in dev (and a
+  // token refresh) can't send it twice.
+  const identifiedId = useRef<string | null>(null);
+  useEffect(() => {
+    // Analytics: the user id only, once per page load (see lib/analytics.ts).
+    if (userId && identifiedId.current !== userId) {
+      identifiedId.current = userId;
+      identifySignedIn(userId);
+    }
+    if (!userId) identifiedId.current = null;
+  }, [userId]);
 
   const reloadSaved = useCallback(async () => {
     if (!userId) return setSavedIds(null);

@@ -11,6 +11,9 @@ if (key) {
     api_host: "https://eu.i.posthog.com", // EU servers (the default is US)
     defaults: "2026-08-30", // pinned version of PostHog's recommended behaviour
     cookieless_mode: "always", // no cookies or local storage, so no consent banner needed
+    // Pinned off in code, so nobody can switch recordings on from the dashboard
+    // and tie them to a signed-in user's id (privacy page: no recordings).
+    disable_session_recording: true,
     // The sign-in return address carries a one-time ?code=: never send it to analytics.
     before_send: (event) => (event?.properties?.$current_url?.includes("/auth/callback") ? null : event),
   });

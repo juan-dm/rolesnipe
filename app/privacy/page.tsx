@@ -35,8 +35,15 @@ export default function PrivacyPage() {
 
       <h2 className="text-lg font-medium">Analytics</h2>
       <p>
-        We count visits with PostHog (EU servers), without cookies and without identifying you. It records the address of each page
-        you open, including the filters in a shared list&apos;s link, but not your name or email.
+        We count visits with PostHog (EU servers), without cookies and without storing anything in your browser. It records the
+        address of each page you open, including the filters in a shared list&apos;s link, but not your name or email.
+      </p>
+      <p>
+        If you are signed in, we also tell PostHog your account&apos;s random user id (a code like 3f2a…, not your email, name or
+        anything from your profile) each time you open a page. We do that to count how many people come back week after week.
+        We don&apos;t send your saved jobs, notes or profile, but the pages you open and the buttons you click are tied to that
+        id. When you sign out, the id is forgotten in your browser. Deleting your account stops it, but does not remove events
+        PostHog already holds; those carry only the random id.
       </p>
 
       <h2 className="text-lg font-medium">Who else handles it</h2>
