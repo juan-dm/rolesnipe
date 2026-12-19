@@ -703,3 +703,11 @@ One entry per significant decision: what was decided, the options considered, an
 - **Result, 19 Dec:** 25 of 25 checks pass; both test users deleted; no leftovers. Reran after the trigger migration: still passing.
 - **What it doesn't prove:** the "give my row to B" checks pass because `user_id` has no update grant (grant layer); the policies' `with check` is a second lock behind it. It uses email + password users, not Google ones; the policies see only the user's id, so the path is the same, but the browser test with two Google accounts is still Juan's.
 - **`updated_at` trigger (`20261219210000`):** the database sets `updated_at` on every update, so it can't go stale or be faked (code review finding).
+
+### 2026-12-19: Step 7: what the UI build changed from the plan
+- **Profile save is update-or-insert, not `upsert`:** PostgREST's upsert also writes `user_id`, which has no update grant, so it would fail. The form reads the row first; if that read fails it shows no form (otherwise a save could insert a duplicate).
+- **Graduation-year options are fixed at 2026–2032** (a client component can't read today's date during prerender under Cache Components).
+- **"Use my profile" carries only year and languages.** The site's filters have no country or role-family option, so those profile fields are stored for the digest and match agent (steps 7b, 8), not yet used for filtering.
+- **PostHog skips the sign-in return page** (`before_send` in `instrumentation-client.ts` drops pageviews of `/auth/callback`), so the one-time `?code=` never reaches analytics. The privacy page says PostHog records page addresses (shared-list links include filters) and names Google, Supabase and Vercel as handlers. Still no `identify`.
+- **Code review (19 Dec):** no must-fix. Fixed: delete route returns JSON on any failure (missing key included); profile-load failure; privacy wording. Left as is: removing a saved job has no confirm step; a failed saved-ids load hides the Save button silently.
+- **Not pushed yet.** Sign-in can't work until Juan sets up Google OAuth (steps below in status.md), and a public "Sign in with Google" button that errors is worse than none. Push after the OAuth setup, then test with two real Google accounts.

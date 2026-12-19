@@ -2,9 +2,9 @@
 
 Source of truth for where the build is. Updated by `/wrap-up` at the end of every session.
 
-**Last updated:** 19 Dec 2026 (afternoon, after the dev2 attempt)
+**Last updated:** 19 Dec 2026 (night, step 7 built locally, not pushed)
 **Name and address (19 Dec):** the product is RoleSnipe, live at https://rolesnipe.vercel.app (old address redirects). Repo renamed to `juan-dm/rolesnipe`. Search Console: verified and `/sitemap.xml` submitted (Juan, 19 Dec).
-**Current step:** 6 (public site), not started. Step 5 (evals) is done with one known gap: role family 87% on test, under the 90% target (below). Step 3 (crawler) is still watched to 20 Dec. Step 4 is done. Step 2 is done for now (188 companies, 159 with verified boards; next growth Aug–Sep 2027). Step 1 is done.
+**Current step:** 7 (accounts), built locally and not pushed; waiting on Juan's Google OAuth setup. Step 6 is live. Step 5 (evals) is done with one known gap: role family 87% on test, under the 90% target (below). Step 3 (crawler) is still watched to 20 Dec. Step 4 is done. Step 2 is done for now (188 companies, 159 with verified boards; next growth Aug–Sep 2027). Step 1 is done.
 
 ## Done
 - Step 1, 20–21 Nov:
@@ -157,12 +157,19 @@ Source of truth for where the build is. Updated by `/wrap-up` at the end of ever
   - Later 19 Dec: when the day's cap stops the run before the sample is read, the job now ends as a pass with a warning ("quota cap reached, eval not run") instead of red (decisions.md). 437 TypeScript tests pass. **Still no green run that really scored, so no README badge yet:** do the manual run after the 09:00 CET reset.
   - Re-read check, 19 Dec 17:00 UTC: v3 has 56 production rows, 0 errors; 270 still to read. Requests since the 09:00 CET reset: 300 (evals 223, production 71), so the 17:39 UTC run starts with 200 left and the five runs before the next reset can read about 200 of the 270. Draining as planned; finishes after tomorrow's reset.
 
+- 19 Dec, night: step 7 built (decisions.md, "Step 7: …", three entries). Juan approved the new production tables if RLS keeps data private.
+  - Migrations applied: `20261219200000_create_user_tables.sql` (`profiles`, `saved_jobs`, RLS + forced RLS, column-limited grants, one policy per operation) and `20261219210000_..._updated_at_trigger.sql`. The first was applied without a `--dry-run` (before Juan's rule); the second was previewed.
+  - `npm run rls-check`: 25 of 25 pass with two throwaway email users, both deleted afterwards. **Rerun after any policy or grant change.**
+  - Built (uncommitted until the commit below; not pushed): browser-only Google sign-in (`lib/supabase-browser.ts`, `/signin`, `/auth/callback`), `/account` (profile, delete account via `app/api/account/delete/route.ts`), save button + `/saved` tracker, `/list` shareable filtered list with "Made with RoleSnipe", `/privacy`. Public pages stay static. 451 tests, lint, type check and build clean. `code-reviewer`: no must-fix; should-fix items done.
+  - **Not tested in a browser** and **not pushed**: needs Google OAuth first.
+
 ## Known gaps
 - **Role family on test: 87% (108/124), target 90%** (3 listings short). v3 was tuned on dev; dev2 (94%) didn't show the other vs growth_gtm boundary that causes 7 of the 16 test misses. Not fixed, not hidden: the README says so. Retest with the 250-listing sample in Aug–Sep 2027.
 - **Job 6014** is fixed by v3 (read on 19 Dec with the start date cut to `YYYY-MM`); it counted as a gap under v2 only.
 
 ## Next action
-1. **Step 6, public site, live and indexable (19 Dec).** Pages, filters, sitemap, canonicals and hard 404 are on main; `INDEXABLE = true`. Search Console done (19 Dec, Juan): site verified, `/sitemap.xml` submitted. Open: "Done when" is pages indexed there; check the Pages report once Google has crawled. Gemini stays on v3 for extraction; step 8 (match agent) must use a different free model (decisions.md).
+0. **Step 7, Juan's part (Google sign-in), then I push and test:** see the numbered steps given in chat on 19 Dec night (Google Cloud OAuth client; Supabase Auth Google provider + redirect URLs; add two Google accounts as test users). After that: push, then a two-Google-account browser test (save a job in each account, check neither sees the other's rows), then run `npm run rls-check` again. Then the weekly digest decision (email option + domain cost) is waiting for Juan; nothing built.
+1. **Tomorrow after 09:00 CET (cap reset): the three open items below.** Step 6, public site, live and indexable (19 Dec).** Pages, filters, sitemap, canonicals and hard 404 are on main; `INDEXABLE = true`. Search Console done (19 Dec, Juan): site verified, `/sitemap.xml` submitted. Open: "Done when" is pages indexed there; check the Pages report once Google has crawled. Gemini stays on v3 for extraction; step 8 (match agent) must use a different free model (decisions.md).
 2. **Production's re-read of v3:** "To read" should fall from 326 to 0 over about two days (about 40–60 a run, 8 runs a day). Check `/back-to-work`'s extraction numbers: `jobs_failed_24h` near 0, no failed runs. v3 error rows: 0 so far.
 2b. **Step 5 leftover, nearly done:** the GitHub Action is built; it needs one green run, then add the badge to the README (`![eval-dev](https://github.com/juan-dm/rolesnipe/actions/workflows/eval-dev.yml/badge.svg)`). Run it with `gh workflow run eval-dev.yml -R juan-dm/rolesnipe` once the day's requests are under about 280 (check `extraction_runs`, or after the 09:00 CET reset once the v3 re-read has drained). Rerun by hand otherwise: `npm run extract -- --freeze --prompt vN`, `npm run eval -- run --prompt vN --split dev`, `python3 evals/score.py --prompt vN`; test only for a version that ships.
 3. Step 3:

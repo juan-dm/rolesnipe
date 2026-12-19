@@ -2,6 +2,7 @@
 // link from its job board); everything else was read from the posting's text
 // by the AI extraction, so it is shown as a guide, not as the posting.
 import Link from "next/link";
+import { SaveButton } from "./SaveButton";
 import { formatDate, formatPay, formatStart, LANGUAGE_NAMES, LEVEL_LABELS, safeHttpUrl, type PublicJob } from "../../lib/public/jobs";
 
 function Fact({ children }: { children: React.ReactNode }) {
@@ -44,7 +45,10 @@ export function JobCard({ job, showCompany = true }: { job: PublicJob; showCompa
             {where}
           </p>
         </div>
-        <span className="rounded-full bg-foreground/10 px-2.5 py-0.5 text-xs font-medium">{LEVEL_LABELS[job.level]}</span>
+        <div className="flex flex-col items-end gap-1.5">
+          <span className="rounded-full bg-foreground/10 px-2.5 py-0.5 text-xs font-medium">{LEVEL_LABELS[job.level]}</span>
+          <SaveButton job={job} />
+        </div>
       </div>
 
       <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">

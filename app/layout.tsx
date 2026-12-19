@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
+import { AuthHeader } from "./_components/AuthHeader";
+import { AuthProvider } from "./_components/AuthProvider";
 import { INDEXABLE, SITE_URL } from "../lib/public/site";
 import "./globals.css";
 
@@ -35,21 +37,29 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <header className="border-b border-foreground/15">
-          <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-            <Link href="/" className="font-semibold tracking-tight">
-              RoleSnipe
+        <AuthProvider>
+          <header className="border-b border-foreground/15">
+            <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+              <Link href="/" className="font-semibold tracking-tight">
+                RoleSnipe
+              </Link>
+              <div className="flex items-center gap-4">
+                <Link href="/jobs" className="text-sm hover:underline">
+                  Browse roles
+                </Link>
+                <AuthHeader />
+              </div>
+            </nav>
+          </header>
+          <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</div>
+          <footer className="border-t border-foreground/15 px-4 py-6 text-center text-xs opacity-70">
+            Listings come from companies&apos; own public job boards. Details such as level, languages and visa were read from
+            each posting by an AI and can be wrong: check the posting before you apply.{" "}
+            <Link href="/privacy" className="underline">
+              Privacy
             </Link>
-            <Link href="/jobs" className="text-sm hover:underline">
-              Browse roles
-            </Link>
-          </nav>
-        </header>
-        <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</div>
-        <footer className="border-t border-foreground/15 px-4 py-6 text-center text-xs opacity-70">
-          Listings come from companies&apos; own public job boards. Details such as level, languages and visa were read from
-          each posting by an AI and can be wrong: check the posting before you apply.
-        </footer>
+          </footer>
+        </AuthProvider>
       </body>
     </html>
   );

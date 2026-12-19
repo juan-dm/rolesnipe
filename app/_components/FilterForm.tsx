@@ -24,10 +24,15 @@ function Check({ name, value, label, checked }: { name: string; value: string; l
   );
 }
 
-export function FilterForm({ filters, path, thisYear }: { filters: Filters; path: string; thisYear: number }) {
+// `hidden`: extra address parts to keep when the form reloads the page (the
+// /list page needs its role and city kept).
+export function FilterForm({ filters, path, thisYear, hidden }: { filters: Filters; path: string; thisYear: number; hidden?: Record<string, string> }) {
   const years = Array.from({ length: 6 }, (_, i) => thisYear + i);
   return (
     <form method="get" action={path} className="rounded-lg border border-foreground/15 p-4">
+      {Object.entries(hidden ?? {}).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
         <Group title="Level">
           {EARLY_LEVELS.map((level) => (
@@ -69,7 +74,7 @@ export function FilterForm({ filters, path, thisYear }: { filters: Filters; path
           Show jobs
         </button>
         {isFiltered(filters) && (
-          <Link href={path} className="text-sm underline">
+          <Link href={hidden && Object.keys(hidden).length > 0 ? `${path}?${new URLSearchParams(hidden).toString()}` : path} className="text-sm underline">
             Reset
           </Link>
         )}

@@ -4,19 +4,28 @@
 // `jobs` is the page's whole early-career set; the filters narrow it.
 import { connection } from "next/server";
 import { applyFilters, parseFilters, type PublicJob } from "../../lib/public/jobs";
+import { listAddress } from "../../lib/public/list-address";
 import { FilterForm } from "./FilterForm";
+import Link from "next/link";
 import { JobCard } from "./JobCard";
+import { UseMyProfile } from "./UseMyProfile";
 
 export async function JobsView({
   jobs,
   searchParams,
   path,
   showCompany = true,
+  share,
+  hidden,
 }: {
   jobs: PublicJob[];
   searchParams: Promise<Record<string, string | string[] | undefined>>;
   path: string;
   showCompany?: boolean;
+  /** Where "Share this list" points (role and city slugs); left out: no share link. */
+  share?: { role?: string; city?: string };
+  /** Address parts the filter form keeps when it reloads the page (used by /list). */
+  hidden?: Record<string, string>;
 }) {
   const filters = parseFilters(await searchParams);
   // "Today" must be the visitor's today, not the day of the build: wait for a
@@ -27,7 +36,15 @@ export async function JobsView({
   const shown = applyFilters(jobs, filters, now.toISOString().slice(0, 10));
   return (
     <div className="flex flex-col gap-6">
-      <FilterForm filters={filters} path={path} thisYear={now.getUTCFullYear()} />
+      <FilterForm filters={filters} path={path} thisYear={now.getUTCFullYear()} hidden={hidden} />
+      <div className="-mt-3 flex flex-wrap items-center gap-4">
+        <UseMyProfile path={path} hidden={hidden} />
+        {share && (
+          <Link href={listAddress(filters, share)} className="text-sm underline">
+            Share this list
+          </Link>
+        )}
+      </div>
       <section aria-label="Jobs">
         <h2 className="mb-3 text-sm opacity-70">
           {shown.length === jobs.length ? `${shown.length} roles` : `${shown.length} of ${jobs.length} roles match`}
