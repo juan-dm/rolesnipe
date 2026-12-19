@@ -721,3 +721,11 @@ One entry per significant decision: what was decided, the options considered, an
   - *No email at all:* in-app list (built next) or an RSS feed per saved filter.
 - **Domain prices (Vercel registrar, read-only lookup 19 Dec, availability not checked):** `rolesnipe.com` $11.90 first year and renewal; `rolesnipe.app` $9.99 then $15; `rolesnipe.dev` $9.99 then $13. Nothing bought. Recommendation when it's time: `rolesnipe.com`, then Resend on it with SPF, DKIM and DMARC records.
 - **Why defer:** the project stays at zero spend until launch; the in-app list gives returning users the same "what's new" without email.
+
+### 2026-12-19: Step 7: the in-app "New for you this week" list
+- **Decision:** `/saved` shows early-career roles first seen in the last 7 days that fit the signed-in user's profile. The server (`app/saved/NewThisWeek.tsx`) picks the week's jobs from the cached public jobs, newest 200 at most; the browser (`app/saved/NewForYou.tsx`) reads the user's own profile (RLS) and matches with `lib/account/new-for-you.ts`. The profile never reaches our server or any AI.
+- **Matching:** the site's own filter rules for graduation year and languages (a job that states nothing stays in) plus country overlap and role family; an empty profile field means "any". Shows the newest 30.
+- **Why in the browser:** a server match would need the user's cookie/session on a page that is otherwise static, and would put profile data on the server for no gain.
+- **Cost of the choice:** every visitor to `/saved` receives up to 200 jobs, signed in or not (the list renders only when signed in). Check the real weekly count in production after a few weeks and trim the fields if it is large.
+- **Code review:** no must-fix. Done: cap of 200, a failure in reading jobs no longer breaks the tracker, the profile fetch resets on user change and handles a failed request, dates compared as dates (test with the database's `+00:00` format).
+- "First seen" is when our crawler first saw the job, not when the company posted it; the first crawl on 16 Dec marked about 4,000 jobs as first seen that day, which ages out on 23 Dec.
