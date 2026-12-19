@@ -711,3 +711,13 @@ One entry per significant decision: what was decided, the options considered, an
 - **PostHog skips the sign-in return page** (`before_send` in `instrumentation-client.ts` drops pageviews of `/auth/callback`), so the one-time `?code=` never reaches analytics. The privacy page says PostHog records page addresses (shared-list links include filters) and names Google, Supabase and Vercel as handlers. Still no `identify`.
 - **Code review (19 Dec):** no must-fix. Fixed: delete route returns JSON on any failure (missing key included); profile-load failure; privacy wording. Left as is: removing a saved job has no confirm step; a failed saved-ids load hides the Save button silently.
 - **Not pushed yet.** Sign-in can't work until Juan sets up Google OAuth (steps below in status.md), and a public "Sign in with Google" button that errors is worse than none. Push after the OAuth setup, then test with two real Google accounts.
+
+### 2026-12-19: Step 7: weekly digest and domain deferred to launch; in-app weekly list instead
+- **Decision (Juan, 19 Dec):** no domain for now, so no emailed weekly digest yet. Both the digest and the domain purchase are **deferred to launch**. Meanwhile step 7 gets an in-app "new for you this week" list on `/saved` (needs no email).
+- **Options for the digest, for when a domain exists:**
+  - *Resend:* needs a verified sending domain before it will send ([its docs](https://resend.com/docs/dashboard/domains)); free plan reported as 3,000 emails a month, 100 a day. Not re-checked against its terms yet: do that (terms and robots.txt first) before building.
+  - *Brevo, Gmail SMTP:* not verified. Sending "from" a gmail.com address through a third party normally fails Google's DMARC rules and lands in spam, so not a basis for a digest.
+  - *Supabase's built-in email:* meant for sign-in emails only, with a tiny send limit; not checked in detail. Not suitable.
+  - *No email at all:* in-app list (built next) or an RSS feed per saved filter.
+- **Domain prices (Vercel registrar, read-only lookup 19 Dec, availability not checked):** `rolesnipe.com` $11.90 first year and renewal; `rolesnipe.app` $9.99 then $15; `rolesnipe.dev` $9.99 then $13. Nothing bought. Recommendation when it's time: `rolesnipe.com`, then Resend on it with SPF, DKIM and DMARC records.
+- **Why defer:** the project stays at zero spend until launch; the in-app list gives returning users the same "what's new" without email.
