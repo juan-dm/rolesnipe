@@ -4,7 +4,7 @@ Source of truth for where the build is. Updated by `/wrap-up` at the end of ever
 
 **Last updated:** 20 Dec 2026 (night)
 **Name and address (19 Dec):** the product is RoleSnipe, live at https://rolesnipe.vercel.app (old address redirects). Repo renamed to `juan-dm/rolesnipe`. Search Console: verified and `/sitemap.xml` submitted (Juan, 19 Dec).
-**Current step:** 7 (accounts) is built and live; its last items are postponed to launch (see "Before going public"). Step 8 (match agent) is PARKED until after launch (Juan, 21 Dec). Model chosen: Cloudflare Workers AI, Llama 3.3 70B (decisions.md, 20 Dec). UI first pass built on branch `ui-first-pass` (committed locally, not pushed; screenshots in `private/ui-first-pass/`), waiting for Juan's review. Step 6 is live. Step 5 (evals) is done with one known gap: role family 87% on test, under the 90% target (below). Step 3 (crawler) is done (20 Dec, watch clean). Step 4 is done. Step 2 is done for now (188 companies, 159 with verified boards; next growth Aug–Sep 2027). Step 1 is done.
+**Current step:** 7 (accounts) is built and live; its last items are postponed to launch (see "Before going public"). Step 8 (match agent) is PARKED until after launch (Juan, 21 Dec). Model chosen: Cloudflare Workers AI, Llama 3.3 70B (decisions.md, 20 Dec). UI first pass built on branch `ui-first-pass` (pushed as a branch only, preview behind Vercel login; screenshots in `private/ui-first-pass/`; production untouched), waiting for Juan's review. Step 6 is live. Step 5 (evals) is done with one known gap: role family 87% on test, under the 90% target (below). Step 3 (crawler) is done (20 Dec, watch clean). Step 4 is done. Step 2 is done for now (188 companies, 159 with verified boards; next growth Aug–Sep 2027). Step 1 is done.
 
 ## Done
 - Step 1, 20–21 Nov:
@@ -197,8 +197,8 @@ Then I build the match agent: tools over the public jobs view, per-user metering
 
 ## Before going public (checklist, 21 Dec)
 The site is already indexable (19 Dec), so "going public" here means the launch push: announcing it, the digest, the UI first pass reaching `main`. Tick when done.
-- [ ] **UI first pass** (branch `ui-first-pass`): Juan reviews the before/after screenshots in `private/ui-first-pass/`, then OKs the merge to `main` (pushing `main` deploys it to the live, indexable site). Next on it: collapse the filters on phones.
-- [ ] **"N people saved this"** (needs the counts-only migration, `supabase/migrations/…_saved_counts.sql`): Juan OKs applying it, because it makes counts publicly readable. Until applied, the UI shows nothing.
+- [ ] **UI first pass** (branch `ui-first-pass`): Juan reviews the before/after screenshots in `private/ui-first-pass/`, then OKs the merge to `main` (pushing `main` deploys it to the live, indexable site). Filters now collapse behind a button on phones. Preview (Vercel login, noindex): https://rolesnipe-git-ui-first-pass-jundm-rgbs-projects.vercel.app/
+- [x] **"N people saved this"**: migration `20261221120000_saved_counts.sql` applied to production on 21 Dec (Juan's condition: only if counts show at 3+ and never expose who saved; both tested, `npm run saved-counts-check` 19/19, `rls-check` 25/25). The line only appears once a job has 3 savers, and only in the UI on `ui-first-pass`, which is not merged.
 - [ ] Juan's two-Google-account browser test, then `npm run rls-check`.
 - [ ] PostHog connector authorized; Juan signs in once on the live site; I create the weekly-active-users and 4-week-retention insights on `signed_in_visit`.
 - [ ] **GDPR basis** for identifying signed-in users in PostHog (decisions.md, "Step 7: PostHog identify"). The analytics toggle does not settle it.

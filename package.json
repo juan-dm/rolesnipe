@@ -16,7 +16,8 @@
     "crawl": "tsx scripts/crawl.ts",
     "extract": "tsx scripts/extract.ts",
     "eval": "tsx scripts/eval.ts",
-    "rls-check": "tsx scripts/rls-check.ts"
+    "rls-check": "tsx scripts/rls-check.ts",
+    "saved-counts-check": "tsx scripts/saved-counts-check.ts"
   },
   "dependencies": {
     "@google/genai": "3.11.1",
