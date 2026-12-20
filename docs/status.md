@@ -2,9 +2,9 @@
 
 Source of truth for where the build is. Updated by `/wrap-up` at the end of every session.
 
-**Last updated:** 19 Dec 2026 (night, step 7 built locally, not pushed)
+**Last updated:** 20 Dec 2026 (night)
 **Name and address (19 Dec):** the product is RoleSnipe, live at https://rolesnipe.vercel.app (old address redirects). Repo renamed to `juan-dm/rolesnipe`. Search Console: verified and `/sitemap.xml` submitted (Juan, 19 Dec).
-**Current step:** 7 (accounts), built locally and not pushed; waiting on Juan's Google OAuth setup. Step 6 is live. Step 5 (evals) is done with one known gap: role family 87% on test, under the 90% target (below). Step 3 (crawler) is still watched to 20 Dec. Step 4 is done. Step 2 is done for now (188 companies, 159 with verified boards; next growth Aug–Sep 2027). Step 1 is done.
+**Current step:** 7 (accounts) is built and live; its last items are postponed to launch (see "Before going public"). Next build step: 8 (match agent), starting with the free-model terms check. Step 6 is live. Step 5 (evals) is done with one known gap: role family 87% on test, under the 90% target (below). Step 3 (crawler) is done (20 Dec, watch clean). Step 4 is done. Step 2 is done for now (188 companies, 159 with verified boards; next growth Aug–Sep 2027). Step 1 is done.
 
 ## Done
 - Step 1, 20–21 Nov:
@@ -169,20 +169,11 @@ Source of truth for where the build is. Updated by `/wrap-up` at the end of ever
 - **Job 6014** is fixed by v3 (read on 19 Dec with the start date cut to `YYYY-MM`); it counted as a gap under v2 only.
 
 ## Next action
-0. **Step 7:** Juan does the two-Google-account browser test; then rerun `npm run rls-check`. Left in step 7's "Done when": use it weekly yourself, PostHog weekly active users and 4-week retention. Identify by user id is built and pushed (`f1b125f`, decisions.md). **Open: Juan authorizes the PostHog connector (link given in chat), then I create the two insights on `signed_in_visit`, after Juan has signed in once on the live site.** Browser test result not yet reported (Juan's message had the template text). Digest by email and the domain: deferred to launch.
+0. (Postponed to launch, see "Before going public".) **Step 7:** Juan does the two-Google-account browser test; then rerun `npm run rls-check`. Left in step 7's "Done when": use it weekly yourself, PostHog weekly active users and 4-week retention. Identify by user id is built and pushed (`f1b125f`, decisions.md). **Open: Juan authorizes the PostHog connector (link given in chat), then I create the two insights on `signed_in_visit`, after Juan has signed in once on the live site.** Browser test result not yet reported (Juan's message had the template text). Digest by email and the domain: deferred to launch.
 1. **Tomorrow after 09:00 CET (cap reset): the three open items below.** Step 6, public site, live and indexable (19 Dec).** Pages, filters, sitemap, canonicals and hard 404 are on main; `INDEXABLE = true`. Search Console done (19 Dec, Juan): site verified, `/sitemap.xml` submitted. Open: "Done when" is pages indexed there; check the Pages report once Google has crawled. Gemini stays on v3 for extraction; step 8 (match agent) must use a different free model (decisions.md).
 2. **Production's re-read of v3:** "To read" should fall from 326 to 0 over about two days (about 40–60 a run, 8 runs a day). Check `/back-to-work`'s extraction numbers: `jobs_failed_24h` near 0, no failed runs. v3 error rows: 0 so far.
-2b. **Step 5 leftover, nearly done:** the GitHub Action is built; it needs one green run, then add the badge to the README (`![eval-dev](https://github.com/juan-dm/rolesnipe/actions/workflows/eval-dev.yml/badge.svg)`). Run it with `gh workflow run eval-dev.yml -R juan-dm/rolesnipe` once the day's requests are under about 280 (check `extraction_runs`, or after the 09:00 CET reset once the v3 re-read has drained). Rerun by hand otherwise: `npm run extract -- --freeze --prompt vN`, `npm run eval -- run --prompt vN --split dev`, `python3 evals/score.py --prompt vN`; test only for a version that ships.
-3. Step 3:
-   1. **Watch 3 days of runs** (to 20 Dec) with `/back-to-work`'s crawl-health check: `last_scheduled_run` under 1 hour old, and `failed_runs_24h` and `boards_not_read_26h` at 0. Step 3 is done when the crawl runs daily without you and closed jobs disappear within 24 h.
-   2. After the Personio boards' next scheduled crawl (around 13:00 UTC on 18 Dec, the first with the page reader on Vercel), check `boards_failed` stayed 0.
-   3. The 8 boards new to the crawler: check the first scheduled run that reads them.
-      - The six from batch 3a: Airbnb 178 jobs, Okta 338, GitLab 237, Bitpanda 26, Pleo 22, Cabify 27.
-      - The two from 17 Dec night: Mistral AI 291, bunq 20.
-      - `boards_failed` should be 0, and the run should end inside its time limit.
-      - "To read" grows by a few jobs (Mistral's 4 Paris internships among them).
-
-   Also in step 3, while the runs are watched: `check-boards` reuses the crawler's readers.
+2b. **Step 5 leftover: done, 20 Dec.** CI eval run `50681977529` green (sample scored, not skipped); badge is in the README.
+3. Step 3: **done, 20 Dec.** Watch clean: 145 scheduled runs in 3 days, 0 failed, no gap over 90 min, 0 boards unread for 26 h. Still worth a glance at `boards_failed` for the 8 newer boards in `/back-to-work`.
 4. Aug–Sep 2027, when internships are posted:
    - Re-check Workday: decisions.md lists the three checks to do before building a reader.
    - Grow the company list again. Batch 3b (UK) sources: Octopus Ventures (179 companies), MMC (82), JamJar (67), Accel. The batch 3 scripts are in `private/batch3-scripts/`.
@@ -196,6 +187,13 @@ Source of truth for where the build is. Updated by `/wrap-up` at the end of ever
 
 ## Blocking
 - Nothing.
+
+## Before going public (postponed by Juan, 20 Dec)
+- Juan's two-Google-account browser test, then rerun `npm run rls-check`.
+- PostHog connector authorized, Juan signs in once on the live site, then I create the weekly-active-users and 4-week-retention insights on `signed_in_visit`.
+- Weekly email digest and the domain.
+- **Check the GDPR basis** for identifying signed-in users in PostHog (decisions.md, "Step 7: PostHog identify"). The "Allow product analytics" toggle on /account (on by default) is built but does not settle it.
+- Decide whether PostHog events already held can be removed on request.
 
 ## Before step 6
 - Domain: not now. Build on `job-radar-beryl-three.vercel.app` (Juan's call, 19 Dec); buy one later.

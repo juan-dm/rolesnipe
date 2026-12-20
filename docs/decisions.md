@@ -737,3 +737,10 @@ One entry per significant decision: what was decided, the options considered, an
 - **Deleting an account** stops identify but does not remove events PostHog already holds (random id only). `/privacy` says so and promises no removal on request: it would be a public GitHub issue, and a promise only Juan could keep. Decide a removal route before launch if wanted.
 - **Insights:** weekly active users and 4-week retention both count `signed_in_visit` (not page views). To be created in PostHog once Juan authorizes the PostHog connector; status.md says what exists.
 - **Code review:** no must-fix. Done: recordings pinned off, privacy wording corrected ("pages and clicks are tied to the id"), a ref stops a double identify in dev.
+
+### 2026-12-20: Step 7: "Allow product analytics" toggle
+- **Decision (Juan, 20 Dec):** add a toggle on `/account`, on by default. Off means no identify and PostHog capture opted out. The GDPR-basis check stays open before launch (status.md).
+- **Options:** (a) a column on `profiles` (needs a migration, and the setting would sit with profile data); (b) `localStorage` (contradicts "nothing stored in your browser", and is per device); (c) Supabase `user_metadata` (chosen).
+- **Why (c):** no migration, follows the person across devices, and is already in the session the browser loads, so no extra request.
+- **How:** `lib/analytics-consent.ts` (`analyticsAllowed`: on unless explicitly `false`; tested), `lib/analytics.ts` (`stopAnalytics` resets and opts out; `identifySignedIn` opts back in; `forgetSignedIn` clears an opt-out for the next visitor), `AuthProvider` picks identify or stop by the setting, `AccountView` saves it with `auth.updateUser`.
+- **Limit, said on /privacy:** the first page view of each page load goes out before the browser knows who is signed in, so it is anonymous, as for any visitor. The opt-out lives in memory only (cookieless), so it is reapplied on every page load.

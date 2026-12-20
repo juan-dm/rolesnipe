@@ -1,5 +1,7 @@
 # RoleSnipe
 
+![eval-dev](https://github.com/juan-dm/rolesnipe/actions/workflows/eval-dev.yml/badge.svg)
+
 Early-career tech roles in the UK, Spain, Germany, France and the Netherlands. It pulls internship, graduate and junior listings straight from company job-board feeds, and an AI agent works out who can apply to each one.
 
 **Status:** early setup. The full README (demo, architecture, decisions, eval results) comes later.
