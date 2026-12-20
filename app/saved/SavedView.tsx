@@ -50,7 +50,7 @@ export function SavedView() {
     [reloadSaved],
   );
 
-  if (loading) return <p className="text-sm opacity-70">Loading…</p>;
+  if (loading) return <p className="text-sm text-muted">Loading…</p>;
   if (!user) {
     return (
       <p className="text-sm">
@@ -62,7 +62,7 @@ export function SavedView() {
     );
   }
   if (error) return <p className="text-sm text-red-700">{error}</p>;
-  if (rows === null) return <p className="text-sm opacity-70">Loading your saved jobs…</p>;
+  if (rows === null) return <p className="text-sm text-muted">Loading your saved jobs…</p>;
   if (rows.length === 0) {
     return (
       <p className="text-sm">
@@ -75,7 +75,7 @@ export function SavedView() {
     );
   }
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col border-t border-foreground">
       {rows.map((row) => (
         <SavedRow key={row.id} row={row} onRemove={() => void remove(row.id)} />
       ))}
@@ -100,10 +100,10 @@ function SavedRow({ row, onRemove }: { row: Row; onRemove: () => void }) {
   }
 
   return (
-    <li className="rounded-lg border border-foreground/15 p-4">
+    <li className="border-b border-rule py-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="font-medium leading-snug">
+          <h2 className="font-semibold leading-snug">
             {link ? (
               <a href={link} target="_blank" rel="noopener noreferrer" className="hover:underline">
                 {row.title}
@@ -112,7 +112,7 @@ function SavedRow({ row, onRemove }: { row: Row; onRemove: () => void }) {
               row.title
             )}
           </h2>
-          <p className="text-sm opacity-70">
+          <p className="text-sm text-muted">
             {row.company_name} · saved {formatDate(row.saved_at.slice(0, 10))}
           </p>
         </div>
@@ -126,7 +126,7 @@ function SavedRow({ row, onRemove }: { row: Row; onRemove: () => void }) {
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value as Row["status"])}
-            className="rounded border border-foreground/30 bg-background px-2 py-1"
+            className="rounded-sm border border-foreground/40 bg-background px-2 py-1"
           >
             {STATUSES.map((value) => (
               <option key={value} value={value}>
@@ -141,7 +141,7 @@ function SavedRow({ row, onRemove }: { row: Row; onRemove: () => void }) {
             type="date"
             value={appliedOn}
             onChange={(event) => setAppliedOn(event.target.value)}
-            className="rounded border border-foreground/30 bg-background px-2 py-1"
+            className="rounded-sm border border-foreground/40 bg-background px-2 py-1"
           />
         </label>
       </div>
@@ -152,11 +152,11 @@ function SavedRow({ row, onRemove }: { row: Row; onRemove: () => void }) {
           maxLength={2000}
           rows={3}
           onChange={(event) => setNotes(event.target.value)}
-          className="rounded border border-foreground/30 bg-background px-2 py-1"
+          className="rounded-sm border border-foreground/40 bg-background px-2 py-1"
         />
       </label>
       <div className="mt-3 flex items-center gap-3">
-        <button type="button" onClick={() => void save()} className="rounded bg-foreground px-3 py-1 text-sm font-medium text-background">
+        <button type="button" onClick={() => void save()} className="rounded-sm bg-foreground px-3 py-1 text-sm font-semibold text-background">
           Save changes
         </button>
         {message && <span className="text-sm">{message}</span>}

@@ -31,15 +31,15 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
   return (
     <main className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{company.name}</h1>
-        <p className="mt-1 text-sm opacity-70">
-          {company.category ? `${company.category.replaceAll("_", " ")} · ` : ""}
-          {company.countries.join(", ")}
+        <h1 className="display text-3xl sm:text-4xl">{company.name}</h1>
+        <p className="mt-1 text-sm text-muted">
+          {company.category ? `${company.category.replaceAll("_", " ")}. ` : ""}
+          Offices in {company.countries.join(", ")}.
           {website && (
             <>
-              {" · "}
+              {" "}
               <a href={website} target="_blank" rel="noopener noreferrer" className="underline">
-                website
+                Company website
               </a>
             </>
           )}
@@ -49,7 +49,7 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
         <div>
           <p>No open early-career roles right now.</p>
           {otherRoles > 0 && (
-            <p className="mt-1 text-sm opacity-70">
+            <p className="mt-1 text-sm text-muted">
               {`It has ${otherRoles} other open ${otherRoles === 1 ? "role" : "roles"} that ${otherRoles === 1 ? "isn't" : "aren't"} an internship, graduate or junior role.`}
             </p>
           )}
@@ -57,7 +57,7 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
       ) : (
         <>
           <StatsPanel stats={statsOf(jobs)} />
-          <Suspense fallback={<p className="text-sm opacity-70">Loading jobs…</p>}>
+          <Suspense fallback={<p className="text-sm text-muted">Loading jobs…</p>}>
             <JobsView jobs={jobs} searchParams={searchParams} path={`/companies/${company.slug}`} showCompany={false} />
           </Suspense>
         </>

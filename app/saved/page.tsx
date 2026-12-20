@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Saved jobs", robots: { index: false,
 export default function SavedPage() {
   return (
     <main className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Saved jobs</h1>
+      <h1 className="display text-3xl sm:text-4xl">Saved jobs</h1>
       <Suspense fallback={null}>
         <NewThisWeek />
       </Suspense>

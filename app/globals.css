@@ -1,26 +1,77 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. One accent only: marker yellow, used the way a highlighter is
+ * used on a printed list: as a fill behind dark text (a deadline that is close,
+ * the filter that is on, the bar that counts). Never as text colour, because
+ * yellow on white doesn't pass contrast. Everything else is ink on paper, so
+ * the existing `border-foreground/15` and `opacity-70` classes keep working.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fafaf8;
+  --foreground: #14181a;
+  --muted: #5c6468;
+  --rule: #d9dcdb;
+  --accent: #ffd60a;
+  --on-accent: #14181a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0f1311;
+    --foreground: #ecefed;
+    --muted: #9aa3a0;
+    --rule: #2a312e;
+    --accent: #ffd60a;
+    --on-accent: #14181a;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --radius-sm: 3px;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Archivo is a variable font with a width axis: the wide, heavy cut is the
+   site's voice for headlines and big numbers; body text uses the normal width. */
+.display {
+  font-weight: 800;
+  font-variation-settings: "wdth" 118;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+.numeral {
+  font-weight: 800;
+  font-variation-settings: "wdth" 112;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* The highlighter. */
+.marker {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+a { text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
+::selection { background: var(--accent); color: var(--on-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
 }

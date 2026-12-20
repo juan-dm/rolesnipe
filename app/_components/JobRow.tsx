@@ -1,15 +1,41 @@
-// One job in a list. The title links to the company's own posting (the apply
-// link from its job board); everything else was read from the posting's text
-// by the AI extraction, so it is shown as a guide, not as the posting.
+// One job in a list, as a row. The columns are the eligibility facts the AI
+// read from the posting (graduation year, languages, visa, deadline), in the
+// same place on every row so a list can be scanned down. The title links to the
+// company's own posting. Everything but the title and company is a guide, not
+// the posting: a dash means the posting doesn't say.
 import Link from "next/link";
 import { SaveButton } from "./SaveButton";
+import { SavedBy } from "./SavedCounts";
 import { formatDate, formatPay, formatStart, LANGUAGE_NAMES, LEVEL_LABELS, safeHttpUrl, type PublicJob } from "../../lib/public/jobs";
 
-function Fact({ children }: { children: React.ReactNode }) {
-  return <li className="whitespace-nowrap">{children}</li>;
+/** Grid shared with the header row in JobsView, so the columns line up. */
+export const JOB_GRID = "md:grid-cols-[minmax(0,1fr)_5.5rem_7.5rem_8rem_6.5rem_4.5rem]";
+
+const SOON_DAYS = 14;
+
+/** True when the deadline is today or within the next 14 days. `today` is "YYYY-MM-DD". */
+export function deadlineIsSoon(deadline: string, today: string): boolean {
+  const days = (Date.parse(deadline) - Date.parse(today)) / 86_400_000;
+  return days >= 0 && days <= SOON_DAYS;
 }
 
-export function JobCard({ job, showCompany = true }: { job: PublicJob; showCompany?: boolean }) {
+function Cell({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="text-sm">
+      <span className="text-muted md:sr-only">{label} </span>
+      {children}
+    </div>
+  );
+}
+
+const DASH = (
+  <span className="text-muted">
+    <span aria-hidden="true">–</span>
+    <span className="sr-only">not stated</span>
+  </span>
+);
+
+export function JobRow({ job, showCompany = true, today }: { job: PublicJob; showCompany?: boolean; today?: string }) {
   const applyUrl = safeHttpUrl(job.url);
   const where = job.cities.length > 0 ? job.cities.join(", ") : job.location;
   const languages = job.languages_required.map((code) => LANGUAGE_NAMES[code] ?? code.toUpperCase());
@@ -17,71 +43,64 @@ export function JobCard({ job, showCompany = true }: { job: PublicJob; showCompa
     job.grad_year_min === null || job.grad_year_max === null
       ? null
       : job.grad_year_min === job.grad_year_max
-        ? `Graduating ${job.grad_year_min}`
-        : `Graduating ${job.grad_year_min}–${job.grad_year_max}`;
+        ? `${job.grad_year_min}`
+        : `${job.grad_year_min}–${job.grad_year_max}`;
+  const soon = job.deadline && today ? deadlineIsSoon(job.deadline, today) : false;
+  const details = [
+    job.start_date && `starts ${formatStart(job.start_date)}`,
+    job.duration_months && `${job.duration_months} months`,
+    job.work_mode !== "not_stated" && (job.work_mode === "onsite" ? "on site" : job.work_mode),
+    job.student_agreement === "required" && "university agreement needed",
+    job.salary_min !== null &&
+      job.salary_currency &&
+      job.salary_period &&
+      formatPay({ min: job.salary_min, max: job.salary_max ?? job.salary_min, currency: job.salary_currency, period: job.salary_period }),
+  ].filter(Boolean);
 
   return (
-    <article className="rounded-lg border border-foreground/15 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h3 className="font-medium leading-snug">
-            {applyUrl ? (
-              <a href={applyUrl} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                {job.title}
-              </a>
-            ) : (
-              job.title
-            )}
-          </h3>
-          <p className="mt-0.5 text-sm opacity-70">
-            {showCompany && (
-              <>
-                <Link href={`/companies/${job.company_slug}`} className="hover:underline">
-                  {job.company_name}
-                </Link>
-                {where ? " · " : ""}
-              </>
-            )}
-            {where}
+    <article className={`grid gap-x-4 gap-y-1.5 border-b border-rule py-3.5 ${JOB_GRID}`}>
+      <div className="min-w-0">
+        <h3 className="-my-1 font-semibold leading-snug">
+          {applyUrl ? (
+            <a href={applyUrl} target="_blank" rel="noopener noreferrer" className="inline-block py-1 underline decoration-transparent hover:decoration-foreground">
+              {job.title}
+            </a>
+          ) : (
+            job.title
+          )}
+        </h3>
+        <p className="mt-0.5 text-sm text-muted">
+          <span className="font-medium text-foreground">{LEVEL_LABELS[job.level]}</span>
+          {showCompany && (
+            <>
+              {", "}
+              <Link href={`/companies/${job.company_slug}`} className="inline-block py-1 underline decoration-rule hover:decoration-foreground">
+                {job.company_name}
+              </Link>
+            </>
+          )}
+          {where ? `, ${where}` : ""}
+        </p>
+        {(details.length > 0 || job.stack.length > 0) && (
+          <p className="mt-0.5 text-sm text-muted">
+            {details.join(", ").replace(/^./, (c) => c.toUpperCase())}
+            {details.length > 0 && job.stack.length > 0 ? ". " : ""}
+            {job.stack.length > 0 && <>Stack: {job.stack.slice(0, 6).join(", ")}</>}
           </p>
-        </div>
-        <div className="flex flex-col items-end gap-1.5">
-          <span className="rounded-full bg-foreground/10 px-2.5 py-0.5 text-xs font-medium">{LEVEL_LABELS[job.level]}</span>
-          <SaveButton job={job} />
-        </div>
-      </div>
-
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        {job.deadline && <Fact>Apply by {formatDate(job.deadline)}</Fact>}
-        {job.start_date && <Fact>Starts {formatStart(job.start_date)}</Fact>}
-        {job.duration_months && <Fact>{job.duration_months} months</Fact>}
-        {graduating && <Fact>{graduating}</Fact>}
-        {job.work_mode !== "not_stated" && <Fact>{job.work_mode === "onsite" ? "On site" : job.work_mode === "hybrid" ? "Hybrid" : "Remote"}</Fact>}
-        {languages.length > 0 && <Fact>Needs {languages.join(", ")}</Fact>}
-        {job.visa_sponsorship === "yes" && <Fact>Sponsors visas</Fact>}
-        {job.visa_sponsorship === "no" && <Fact>Right to work required</Fact>}
-        {job.student_agreement === "required" && <Fact>University agreement needed</Fact>}
-        {job.salary_min !== null && job.salary_currency && job.salary_period && (
-          <Fact>
-            {formatPay({
-              min: job.salary_min,
-              max: job.salary_max ?? job.salary_min,
-              currency: job.salary_currency,
-              period: job.salary_period,
-            })}
-          </Fact>
         )}
-      </ul>
-
-      {job.stack.length > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-1.5">
-          {job.stack.slice(0, 6).map((name) => (
-            <li key={name} className="rounded bg-foreground/5 px-2 py-0.5 text-xs">
-              {name}
-            </li>
-          ))}
-        </ul>
-      )}
+        <SavedBy jobId={job.id} />
+      </div>
+      <Cell label="Graduating">{graduating ?? DASH}</Cell>
+      <Cell label="Languages">{languages.length > 0 ? languages.join(", ") : DASH}</Cell>
+      <Cell label="Visa">
+        {job.visa_sponsorship === "yes" ? "Sponsors visas" : job.visa_sponsorship === "no" ? "Right to work needed" : DASH}
+      </Cell>
+      <Cell label="Apply by">
+        {job.deadline ? <span className={soon ? "marker px-1 font-semibold" : ""}>{formatDate(job.deadline)}</span> : DASH}
+      </Cell>
+      <div className="md:justify-self-end">
+        <SaveButton job={job} />
+      </div>
     </article>
   );
 }

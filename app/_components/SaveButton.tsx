@@ -15,8 +15,8 @@ export function SaveButton({ job }: { job: Pick<PublicJob, "id" | "title" | "com
   if (loading || !safeHttpUrl(job.url)) return null;
   if (!user) {
     return (
-      <Link href="/signin" className="text-xs underline opacity-70">
-        Sign in to save
+      <Link href="/signin" aria-label="Sign in to save this job" className="rounded-sm border border-rule px-2.5 py-0.5 text-xs font-medium text-muted hover:border-foreground hover:text-foreground">
+        Save
       </Link>
     );
   }
@@ -36,9 +36,9 @@ export function SaveButton({ job }: { job: Pick<PublicJob, "id" | "title" | "com
         onClick={() => void toggle()}
         disabled={busy}
         aria-pressed={saved}
-        className="rounded border border-foreground/30 px-2.5 py-0.5 text-xs font-medium hover:bg-foreground/5 disabled:opacity-50"
+        className={`rounded-sm border px-2.5 py-0.5 text-xs font-medium disabled:opacity-50 ${saved ? "marker border-transparent" : "border-foreground/40 hover:bg-foreground/5"}`}
       >
-        {saved ? "Saved ✓" : "Save"}
+        {saved ? "Saved" : "Save"}
       </button>
       {error && <span className="text-xs text-red-700">{error}</span>}
     </span>

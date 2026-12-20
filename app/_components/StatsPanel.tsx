@@ -6,15 +6,15 @@ import { formatPay, type Stats } from "../../lib/public/jobs";
 function Figure({ value, label }: { value: number; label: string }) {
   return (
     <div>
-      <div className="text-2xl font-semibold tabular-nums">{value}</div>
-      <div className="text-sm opacity-70">{label}</div>
+      <div className="numeral text-3xl">{value}</div>
+      <div className="mt-0.5 text-sm text-muted">{label}</div>
     </div>
   );
 }
 
 export function StatsPanel({ stats }: { stats: Stats }) {
   return (
-    <section aria-label="Numbers for this page" className="rounded-lg border border-foreground/15 p-4">
+    <section aria-label="Numbers for this page" className="border-y border-foreground py-4">
       <div className="flex flex-wrap gap-x-10 gap-y-3">
         <Figure value={stats.open} label="open roles" />
         <Figure value={stats.companies} label={stats.companies === 1 ? "company" : "companies"} />
@@ -24,12 +24,12 @@ export function StatsPanel({ stats }: { stats: Stats }) {
       </div>
       {stats.topStack.length > 0 && (
         <p className="mt-4 text-sm">
-          <span className="font-medium">Most asked for: </span>
+          <span className="font-semibold">Most asked for: </span>
           {stats.topStack.map((item) => `${item.name} (${item.count})`).join(", ")}
         </p>
       )}
-      <p className="mt-2 text-sm">
-        <span className="font-medium">Posted pay: </span>
+      <p className="mt-1 text-sm">
+        <span className="font-semibold">Posted pay: </span>
         {stats.pay
           ? `${formatPay(stats.pay)}, in ${stats.pay.count} ${stats.pay.count === 1 ? "listing" : "listings"} that state it`
           : "no listing here states pay"}

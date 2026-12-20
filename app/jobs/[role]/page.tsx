@@ -24,13 +24,13 @@ export default async function RolePage({ params }: PageProps<"/jobs/[role]">) {
   return (
     <main className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{role.label}: internships, graduate and junior roles</h1>
-        <p className="mt-1 text-sm opacity-70">{jobs.length} open roles. Pick a city.</p>
+        <h1 className="display text-3xl sm:text-4xl">{role.label}: internships, graduate and junior roles</h1>
+        <p className="mt-1 text-sm text-muted">{jobs.length} open roles. Pick a city.</p>
       </div>
       <ul className="flex flex-wrap gap-2">
         {cities.map((city) => (
           <li key={city.slug}>
-            <Link href={`/jobs/${role.slug}/${city.slug}`} className="rounded-full border border-foreground/20 px-3 py-1 text-sm hover:bg-foreground/5">
+            <Link href={`/jobs/${role.slug}/${city.slug}`} className="rounded-sm border border-rule px-3 py-1 text-sm hover:border-foreground">
               {city.name} ({city.count})
             </Link>
           </li>

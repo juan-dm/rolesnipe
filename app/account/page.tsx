@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Account", robots: { index: false, fo
 export default function AccountPage() {
   return (
     <main className="flex max-w-2xl flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Account</h1>
+      <h1 className="display text-3xl sm:text-4xl">Account</h1>
       <AccountView />
     </main>
   );

@@ -10,7 +10,8 @@ import { EMPTY_PROFILE, type Profile } from "../../lib/account/profile";
 import type { PublicJob } from "../../lib/public/jobs";
 import { getBrowserClient } from "../../lib/supabase-browser";
 import { useAuth } from "../_components/AuthProvider";
-import { JobCard } from "../_components/JobCard";
+import { JOB_GRID, JobRow } from "../_components/JobRow";
+import { SavedCountsProvider } from "../_components/SavedCounts";
 
 const MAX_SHOWN = 30;
 
@@ -53,17 +54,18 @@ export function NewForYou({ jobs }: { jobs: PublicJob[] }) {
     [jobs, profile],
   );
 
+  const today = new Date().toISOString().slice(0, 10);
   if (loading || !user) return null;
   return (
     <section aria-label="New for you this week" className="flex flex-col gap-3">
-      <h2 className="text-lg font-medium">New for you this week</h2>
+      <h2 className="text-xl font-bold">New for you this week</h2>
       {failed ? (
         <p className="text-sm">Couldn&apos;t load your profile. Reload the page to try again.</p>
       ) : profile === null ? (
-        <p className="text-sm opacity-70">Loading…</p>
+        <p className="text-sm text-muted">Loading…</p>
       ) : (
         <>
-          <p className="text-sm opacity-70">
+          <p className="text-sm text-muted">
             {profileIsEmpty(profile) ? (
               <>
                 Showing every role first seen in the last {NEW_DAYS} days.{" "}
@@ -83,14 +85,22 @@ export function NewForYou({ jobs }: { jobs: PublicJob[] }) {
             )}
           </p>
           {matches.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-foreground/30 p-4 text-sm">Nothing new fits your profile this week.</p>
+            <p className="border border-dashed border-foreground/30 p-4 text-sm">Nothing new fits your profile this week.</p>
           ) : (
-            <div className="flex flex-col gap-3">
+            <SavedCountsProvider jobIds={matches.slice(0, MAX_SHOWN).map((job) => job.id)}>
+              <div className={`hidden gap-x-4 border-y border-foreground py-1.5 text-xs font-semibold md:grid ${JOB_GRID}`} aria-hidden="true">
+                <span>Role</span>
+                <span>Graduating</span>
+                <span>Languages</span>
+                <span>Visa</span>
+                <span>Apply by</span>
+                <span />
+              </div>
               {matches.slice(0, MAX_SHOWN).map((job) => (
-                <JobCard key={job.id} job={job} />
+                <JobRow key={job.id} job={job} today={today} />
               ))}
-              {matches.length > MAX_SHOWN && <p className="text-sm opacity-70">Showing the newest {MAX_SHOWN}.</p>}
-            </div>
+              {matches.length > MAX_SHOWN && <p className="mt-2 text-sm text-muted">Showing the newest {MAX_SHOWN}.</p>}
+            </SavedCountsProvider>
           )}
         </>
       )}

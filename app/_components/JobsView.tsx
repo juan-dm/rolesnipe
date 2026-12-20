@@ -7,7 +7,8 @@ import { applyFilters, parseFilters, type PublicJob } from "../../lib/public/job
 import { listAddress } from "../../lib/public/list-address";
 import { FilterForm } from "./FilterForm";
 import Link from "next/link";
-import { JobCard } from "./JobCard";
+import { JOB_GRID, JobRow } from "./JobRow";
+import { SavedCountsProvider } from "./SavedCounts";
 import { UseMyProfile } from "./UseMyProfile";
 
 export async function JobsView({
@@ -34,31 +35,42 @@ export async function JobsView({
   await connection();
   const now = new Date();
   const shown = applyFilters(jobs, filters, now.toISOString().slice(0, 10));
+  const today = now.toISOString().slice(0, 10);
   return (
-    <div className="flex flex-col gap-6">
-      <FilterForm filters={filters} path={path} thisYear={now.getUTCFullYear()} hidden={hidden} />
-      <div className="-mt-3 flex flex-wrap items-center gap-4">
-        <UseMyProfile path={path} hidden={hidden} />
-        {share && (
-          <Link href={listAddress(filters, share)} className="text-sm underline">
-            Share this list
-          </Link>
-        )}
-      </div>
-      <section aria-label="Jobs">
-        <h2 className="mb-3 text-sm opacity-70">
+    <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
+      <aside className="flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
+        <FilterForm filters={filters} path={path} thisYear={now.getUTCFullYear()} hidden={hidden} />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <UseMyProfile path={path} hidden={hidden} />
+          {share && (
+            <Link href={listAddress(filters, share)} className="text-sm underline">
+              Share this list
+            </Link>
+          )}
+        </div>
+      </aside>
+      <section aria-label="Jobs" className="min-w-0">
+        <h2 className="mb-2 text-sm text-muted">
           {shown.length === jobs.length ? `${shown.length} roles` : `${shown.length} of ${jobs.length} roles match`}
         </h2>
         {shown.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-foreground/30 p-6 text-sm">
+          <p className="border border-dashed border-foreground/30 p-6 text-sm">
             No role matches these filters. Try removing one. Visa sponsorship and way of working only match jobs that say so; the other filters keep jobs that state nothing on that point.
           </p>
         ) : (
-          <div className="flex flex-col gap-3">
+          <SavedCountsProvider jobIds={shown.map((job) => job.id)}>
+            <div className={`hidden gap-x-4 border-y border-foreground py-1.5 text-xs font-semibold md:grid ${JOB_GRID}`} aria-hidden="true">
+              <span>Role</span>
+              <span>Graduating</span>
+              <span>Languages</span>
+              <span>Visa</span>
+              <span>Apply by</span>
+              <span />
+            </div>
             {shown.map((job) => (
-              <JobCard key={job.id} job={job} showCompany={showCompany} />
+              <JobRow key={job.id} job={job} showCompany={showCompany} today={today} />
             ))}
-          </div>
+          </SavedCountsProvider>
         )}
       </section>
     </div>

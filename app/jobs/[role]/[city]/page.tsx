@@ -48,7 +48,7 @@ export default async function RoleCityPage({ params, searchParams }: PageProps<"
   return (
     <main className="flex flex-col gap-6">
       <div>
-        <p className="text-sm opacity-70">
+        <p className="text-sm text-muted">
           <Link href="/jobs" className="hover:underline">
             Roles
           </Link>{" "}
@@ -57,12 +57,12 @@ export default async function RoleCityPage({ params, searchParams }: PageProps<"
             {role.label}
           </Link>
         </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">
+        <h1 className="display mt-2 text-3xl sm:text-4xl">
           {role.label}: internships, graduate and junior roles in {city.name}
         </h1>
       </div>
       <StatsPanel stats={statsOf(jobs)} />
-      <Suspense fallback={<p className="text-sm opacity-70">Loading jobs…</p>}>
+      <Suspense fallback={<p className="text-sm text-muted">Loading jobs…</p>}>
         <JobsView jobs={jobs} searchParams={searchParams} path={`/jobs/${role.slug}/${city.slug}`} share={{ role: role.slug, city: city.slug }} />
       </Suspense>
     </main>

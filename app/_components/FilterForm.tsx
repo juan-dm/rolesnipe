@@ -9,7 +9,7 @@ const MODE_LABELS = { onsite: "On site", hybrid: "Hybrid", remote: "Remote" } as
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1 text-sm font-medium">{title}</legend>
+      <legend className="mb-1 text-sm font-semibold">{title}</legend>
       <div className="flex flex-col gap-1 text-sm">{children}</div>
     </fieldset>
   );
@@ -18,7 +18,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 function Check({ name, value, label, checked }: { name: string; value: string; label: string; checked: boolean }) {
   return (
     <label className="flex items-center gap-2">
-      <input type="checkbox" name={name} value={value} defaultChecked={checked} className="size-4" />
+      <input type="checkbox" name={name} value={value} defaultChecked={checked} className="size-4 accent-[var(--foreground)]" />
       {label}
     </label>
   );
@@ -29,18 +29,18 @@ function Check({ name, value, label, checked }: { name: string; value: string; l
 export function FilterForm({ filters, path, thisYear, hidden }: { filters: Filters; path: string; thisYear: number; hidden?: Record<string, string> }) {
   const years = Array.from({ length: 6 }, (_, i) => thisYear + i);
   return (
-    <form method="get" action={path} className="rounded-lg border border-foreground/15 p-4">
+    <form method="get" action={path} className="border-t border-foreground pt-3">
       {Object.entries(hidden ?? {}).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-1">
         <Group title="Level">
           {EARLY_LEVELS.map((level) => (
             <Check key={level} name="level" value={level} label={LEVEL_LABELS[level]} checked={filters.levels.includes(level)} />
           ))}
         </Group>
         <Group title="I graduate in">
-          <select name="year" defaultValue={filters.gradYear ?? ""} className="rounded border border-foreground/30 bg-background px-2 py-1">
+          <select name="year" aria-label="Graduation year" defaultValue={filters.gradYear ?? ""} className="rounded-sm border border-foreground/40 bg-background px-2 py-1">
             <option value="">Any year</option>
             {years.map((year) => (
               <option key={year} value={year}>
@@ -48,7 +48,7 @@ export function FilterForm({ filters, path, thisYear, hidden }: { filters: Filte
               </option>
             ))}
           </select>
-          <span className="text-xs opacity-60">Hides jobs that state other years.</span>
+          <span className="text-xs text-muted">Hides jobs that state other years.</span>
         </Group>
         <Group title="I speak">
           {Object.entries(LANGUAGE_NAMES).map(([code, name]) => (
@@ -60,17 +60,17 @@ export function FilterForm({ filters, path, thisYear, hidden }: { filters: Filte
             <Check key={mode} name="mode" value={mode} label={MODE_LABELS[mode as keyof typeof MODE_LABELS]} checked={filters.modes.includes(mode)} />
           ))}
           <Check name="visa" value="1" label="I need visa sponsorship" checked={filters.needsVisa} />
-          <span className="text-xs opacity-60">These two only show jobs that say so.</span>
+          <span className="text-xs text-muted">These two only show jobs that say so.</span>
         </Group>
         <Group title="Sort by">
-          <select name="sort" defaultValue={filters.sort} className="rounded border border-foreground/30 bg-background px-2 py-1">
+          <select name="sort" aria-label="Sort by" defaultValue={filters.sort} className="rounded-sm border border-foreground/40 bg-background px-2 py-1">
             <option value="deadline">Deadline</option>
             <option value="newest">Newest</option>
           </select>
         </Group>
       </div>
       <div className="mt-4 flex items-center gap-4">
-        <button type="submit" className="rounded bg-foreground px-4 py-1.5 text-sm font-medium text-background">
+        <button type="submit" className="rounded-sm bg-foreground px-4 py-1.5 text-sm font-semibold text-background">
           Show jobs
         </button>
         {isFiltered(filters) && (

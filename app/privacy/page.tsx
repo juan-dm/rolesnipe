@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Privacy", alternates: { canonical: "
 export default function PrivacyPage() {
   return (
     <main className="flex max-w-2xl flex-col gap-5 text-sm leading-relaxed">
-      <h1 className="text-2xl font-semibold tracking-tight">Privacy</h1>
+      <h1 className="display text-3xl sm:text-4xl">Privacy</h1>
       <p>You can browse every job on RoleSnipe without an account. An account is only for saving jobs and keeping a profile.</p>
 
       <h2 className="text-lg font-medium">What Google tells us when you sign in</h2>
