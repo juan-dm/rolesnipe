@@ -14,6 +14,7 @@ import {
   profileListAddress,
   type Profile,
 } from "../../lib/account/profile";
+import { ANALYTICS_KEY, analyticsAllowed } from "../../lib/analytics-consent";
 import { LANGUAGE_NAMES, ROLES } from "../../lib/public/jobs";
 import { getBrowserClient } from "../../lib/supabase-browser";
 
@@ -79,6 +80,13 @@ export function AccountView() {
     setMessage("Saved.");
   }
 
+  async function setAnalytics(allowed: boolean) {
+    setMessage(null);
+    // Saved in your own account; AuthProvider sees the update and turns capture on or off.
+    const { error } = await getBrowserClient().auth.updateUser({ data: { [ANALYTICS_KEY]: allowed } });
+    if (error) setMessage("Couldn't change the analytics setting. Try again.");
+  }
+
   async function deleteAccount() {
     if (!window.confirm("Delete your account, profile and saved jobs? This can't be undone.")) return;
     setMessage(null);
@@ -140,6 +148,21 @@ export function AccountView() {
           {message && <span className="text-sm">{message}</span>}
         </div>
       </form>
+      <section className="border-t border-foreground/15 pt-6">
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            checked={analyticsAllowed(user)}
+            onChange={(event) => void setAnalytics(event.target.checked)}
+            className="size-4"
+          />
+          Allow product analytics
+        </label>
+        <p className="mt-1 text-sm opacity-80">
+          On: PostHog gets your random account id with the pages you open, so we can count returning people. Off: it gets
+          nothing tied to you. See the <Link href="/privacy" className="underline">privacy page</Link>.
+        </p>
+      </section>
       <section className="border-t border-foreground/15 pt-6">
         <h2 className="text-lg font-medium">Delete my account and data</h2>
         <p className="mt-1 text-sm opacity-80">Removes your account, profile and saved jobs at once.</p>

@@ -42,7 +42,10 @@ export default function PrivacyPage() {
         If you are signed in, we also tell PostHog your account&apos;s random user id (a code like 3f2a…, not your email, name or
         anything from your profile) each time you open a page. We do that to count how many people come back week after week.
         We don&apos;t send your saved jobs, notes or profile, but the pages you open and the buttons you click are tied to that
-        id. When you sign out, the id is forgotten in your browser. Deleting your account stops it, but does not remove events
+        id. You can switch this off with &ldquo;Allow product analytics&rdquo; on your{" "}
+        <Link href="/account" className="underline">account page</Link> (it is on by default). Off, we send no id and PostHog
+        stops receiving your events, except the first page view of each page load, which goes out anonymously before your browser
+        has checked who is signed in, as for any visitor. When you sign out, the id is forgotten in your browser. Deleting your account stops it, but does not remove events
         PostHog already holds; those carry only the random id.
       </p>
 

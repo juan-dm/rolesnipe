@@ -5,7 +5,8 @@
 // load. Used by AuthHeader, SaveButton and the account pages.
 import type { User } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { forgetSignedIn, identifySignedIn } from "../../lib/analytics";
+import { forgetSignedIn, identifySignedIn, stopAnalytics } from "../../lib/analytics";
+import { analyticsAllowed } from "../../lib/analytics-consent";
 import { safeHttpUrl } from "../../lib/public/jobs";
 import { getBrowserClient } from "../../lib/supabase-browser";
 
@@ -53,18 +54,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const userId = user?.id ?? null;
+  const allowAnalytics = analyticsAllowed(user);
 
   // The id already sent in this page load, so React's double-run in dev (and a
   // token refresh) can't send it twice.
   const identifiedId = useRef<string | null>(null);
   useEffect(() => {
     // Analytics: the user id only, once per page load (see lib/analytics.ts).
-    if (userId && identifiedId.current !== userId) {
+    // Switched off on /account: send nothing and forget the id instead.
+    if (!userId) {
+      identifiedId.current = null;
+    } else if (!allowAnalytics) {
+      identifiedId.current = null;
+      stopAnalytics();
+    } else if (identifiedId.current !== userId) {
       identifiedId.current = userId;
       identifySignedIn(userId);
     }
-    if (!userId) identifiedId.current = null;
-  }, [userId]);
+  }, [userId, allowAnalytics]);
 
   const reloadSaved = useCallback(async () => {
     if (!userId) return setSavedIds(null);
