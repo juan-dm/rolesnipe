@@ -4,7 +4,7 @@ Source of truth for where the build is. Updated by `/wrap-up` at the end of ever
 
 **Last updated:** 20 Dec 2026 (night)
 **Name and address (19 Dec):** the product is RoleSnipe, live at https://rolesnipe.vercel.app (old address redirects). Repo renamed to `juan-dm/rolesnipe`. Search Console: verified and `/sitemap.xml` submitted (Juan, 19 Dec).
-**Current step:** 7 (accounts) is built and live; its last items are postponed to launch (see "Before going public"). Next build step: 8 (match agent). Model chosen: Cloudflare Workers AI, Llama 3.3 70B (decisions.md, 20 Dec); waiting on Juan's Cloudflare account and token. Step 6 is live. Step 5 (evals) is done with one known gap: role family 87% on test, under the 90% target (below). Step 3 (crawler) is done (20 Dec, watch clean). Step 4 is done. Step 2 is done for now (188 companies, 159 with verified boards; next growth Aug–Sep 2027). Step 1 is done.
+**Current step:** 7 (accounts) is built and live; its last items are postponed to launch (see "Before going public"). Step 8 (match agent) is PARKED until after launch (Juan, 21 Dec). Model chosen: Cloudflare Workers AI, Llama 3.3 70B (decisions.md, 20 Dec). Now: UI first pass on branch `ui-first-pass` (not pushed). Step 6 is live. Step 5 (evals) is done with one known gap: role family 87% on test, under the 90% target (below). Step 3 (crawler) is done (20 Dec, watch clean). Step 4 is done. Step 2 is done for now (188 companies, 159 with verified boards; next growth Aug–Sep 2027). Step 1 is done.
 
 ## Done
 - Step 1, 20–21 Nov:
@@ -169,7 +169,7 @@ Source of truth for where the build is. Updated by `/wrap-up` at the end of ever
 - **Job 6014** is fixed by v3 (read on 19 Dec with the start date cut to `YYYY-MM`); it counted as a gap under v2 only.
 
 ## Next action
-**Step 8, blocked on Juan (Cloudflare account + token), then I build.** Click-by-click, with why:
+**Step 8 is parked until after launch (Juan, 21 Dec).** When resumed, Juan makes the Cloudflare token first. Click-by-click, with why:
 1. Go to https://dash.cloudflare.com/sign-up and make a free account (needed: Workers AI runs under an account; no card is required for the free plan).
 2. In the dashboard sidebar open **AI → Workers AI**, press **Use REST API**. Why: this page shows your **Account ID** and starts the token form.
 3. Press **Create a Workers AI API token**, keep the "Workers AI" permission only, create it, copy the token once. Why: the token is the key our server uses; least permissions means a leak can't touch anything else.
@@ -195,12 +195,20 @@ Then I build the match agent: tools over the public jobs view, per-user metering
 ## Blocking
 - Nothing.
 
-## Before going public (postponed by Juan, 20 Dec)
-- Juan's two-Google-account browser test, then rerun `npm run rls-check`.
-- PostHog connector authorized, Juan signs in once on the live site, then I create the weekly-active-users and 4-week-retention insights on `signed_in_visit`.
-- Weekly email digest and the domain.
-- **Check the GDPR basis** for identifying signed-in users in PostHog (decisions.md, "Step 7: PostHog identify"). The "Allow product analytics" toggle on /account (on by default) is built but does not settle it.
-- Decide whether PostHog events already held can be removed on request.
+## Before going public (checklist, 21 Dec)
+The site is already indexable (19 Dec), so "going public" here means the launch push: announcing it, the digest, the UI first pass reaching `main`. Tick when done.
+- [ ] **UI first pass** (branch `ui-first-pass`): Juan reviews the before/after screenshots, then OKs the merge to `main`. Nothing on the branch is deployed.
+- [ ] **"N people saved this"** (needs the counts-only migration, `supabase/migrations/…_saved_counts.sql`): Juan OKs applying it, because it makes counts publicly readable. Until applied, the UI shows nothing.
+- [ ] Juan's two-Google-account browser test, then `npm run rls-check`.
+- [ ] PostHog connector authorized; Juan signs in once on the live site; I create the weekly-active-users and 4-week-retention insights on `signed_in_visit`.
+- [ ] **GDPR basis** for identifying signed-in users in PostHog (decisions.md, "Step 7: PostHog identify"). The analytics toggle does not settle it.
+- [ ] Decide whether PostHog events already held can be removed on request.
+- [ ] Weekly email digest, and the domain (rolesnipe.vercel.app until then).
+- [ ] Gemini's terms: the doubt recorded on 19 Dec stands; re-read before announcing.
+- [ ] Search volumes for Germany, France, Netherlands (WordStream).
+- [ ] Search Console: check the Pages report for indexed pages (step 6 "Done when").
+- [ ] Role family 87% on test (target 90%): stays disclosed in the README.
+- [ ] Step 8 (parked): Cloudflare token, then build; `/privacy` must not claim EU-only processing; "Built with Llama" on the match page.
 
 ## Before step 6
 - Domain: not now. Build on `job-radar-beryl-three.vercel.app` (Juan's call, 19 Dec); buy one later.
