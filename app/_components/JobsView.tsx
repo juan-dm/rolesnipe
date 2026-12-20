@@ -3,7 +3,7 @@
 // pages render it inside <Suspense> and keep the header and numbers static.
 // `jobs` is the page's whole early-career set; the filters narrow it.
 import { connection } from "next/server";
-import { applyFilters, parseFilters, type PublicJob } from "../../lib/public/jobs";
+import { activeFilterCount, applyFilters, isFiltered, parseFilters, type PublicJob } from "../../lib/public/jobs";
 import { listAddress } from "../../lib/public/list-address";
 import { FilterForm } from "./FilterForm";
 import Link from "next/link";
@@ -38,15 +38,26 @@ export async function JobsView({
   const today = now.toISOString().slice(0, 10);
   return (
     <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
-      <aside className="flex flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
-        <FilterForm filters={filters} path={path} thisYear={now.getUTCFullYear()} hidden={hidden} />
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <UseMyProfile path={path} hidden={hidden} />
-          {share && (
-            <Link href={listAddress(filters, share)} className="text-sm underline">
-              Share this list
-            </Link>
-          )}
+      <aside className="lg:sticky lg:top-4 lg:self-start">
+        {/* Phones: a "Filters" button opens the form. A hidden checkbox does the opening, so it needs no JavaScript
+            and the page stays static. From lg up the form is always shown and the button is hidden. Open when a filter is on. */}
+        <input type="checkbox" id="filters-toggle" className="peer sr-only" defaultChecked={isFiltered(filters)} />
+        <label
+          htmlFor="filters-toggle"
+          className="flex cursor-pointer items-center border border-foreground/40 px-3 py-2.5 text-sm font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foreground peer-checked:mb-4 lg:hidden"
+        >
+          <span>{activeFilterCount(filters) > 0 ? `Filters (${activeFilterCount(filters)})` : "Filters"}</span>
+        </label>
+        <div className="hidden flex-col gap-4 peer-checked:flex lg:flex">
+          <FilterForm filters={filters} path={path} thisYear={now.getUTCFullYear()} hidden={hidden} />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <UseMyProfile path={path} hidden={hidden} />
+            {share && (
+              <Link href={listAddress(filters, share)} className="text-sm underline">
+                Share this list
+              </Link>
+            )}
+          </div>
         </div>
       </aside>
       <section aria-label="Jobs" className="min-w-0">

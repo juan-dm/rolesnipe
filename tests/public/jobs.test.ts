@@ -2,6 +2,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  activeFilterCount,
   applyFilters,
   citiesOf,
   earlyCareer,
@@ -256,5 +257,15 @@ describe("notExpired", () => {
   test("drops jobs whose deadline has passed; keeps today's and undated ones", () => {
     const jobs = [job({ deadline: "2026-12-18" }), job({ deadline: "2026-12-19" }), job()];
     assert.deepEqual(notExpired(jobs, TODAY).length, 2);
+  });
+});
+
+describe("activeFilterCount", () => {
+  test("no filters is 0", () => {
+    assert.equal(activeFilterCount(NO_FILTERS), 0);
+  });
+  test("counts each ticked box, the year, visa and a changed sort", () => {
+    const filters: Filters = { levels: ["intern", "graduate"], gradYear: 2027, languages: ["en"], needsVisa: true, modes: ["remote"], sort: "newest" };
+    assert.equal(activeFilterCount(filters), 7);
   });
 });

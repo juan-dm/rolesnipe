@@ -194,6 +194,18 @@ export function isFiltered(filters: Filters): boolean {
   );
 }
 
+/** How many choices are active, for the "Filters (2)" button on phones: each ticked box and each chosen year or sort counts one. */
+export function activeFilterCount(filters: Filters): number {
+  return (
+    filters.levels.length +
+    filters.languages.length +
+    filters.modes.length +
+    (filters.gradYear !== null ? 1 : 0) +
+    (filters.needsVisa ? 1 : 0) +
+    (filters.sort !== "deadline" ? 1 : 0)
+  );
+}
+
 /** Jobs whose deadline has not passed (`today` as "YYYY-MM-DD"); a job with no deadline stays. */
 export function notExpired(jobs: PublicJob[], today: string): PublicJob[] {
   return jobs.filter((job) => job.deadline === null || job.deadline >= today);
