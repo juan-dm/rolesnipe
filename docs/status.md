@@ -4,7 +4,7 @@ Source of truth for where the build is. Updated by `/wrap-up` at the end of ever
 
 **Last updated:** 20 Dec 2026 (night)
 **Name and address (19 Dec):** the product is RoleSnipe, live at https://rolesnipe.vercel.app (old address redirects). Repo renamed to `juan-dm/rolesnipe`. Search Console: verified and `/sitemap.xml` submitted (Juan, 19 Dec).
-**Current step:** 7 (accounts) is built and live; its last items are postponed to launch (see "Before going public"). Next build step: 8 (match agent), starting with the free-model terms check. Step 6 is live. Step 5 (evals) is done with one known gap: role family 87% on test, under the 90% target (below). Step 3 (crawler) is done (20 Dec, watch clean). Step 4 is done. Step 2 is done for now (188 companies, 159 with verified boards; next growth Aug–Sep 2027). Step 1 is done.
+**Current step:** 7 (accounts) is built and live; its last items are postponed to launch (see "Before going public"). Next build step: 8 (match agent). Model chosen: Cloudflare Workers AI, Llama 3.3 70B (decisions.md, 20 Dec); waiting on Juan's Cloudflare account and token. Step 6 is live. Step 5 (evals) is done with one known gap: role family 87% on test, under the 90% target (below). Step 3 (crawler) is done (20 Dec, watch clean). Step 4 is done. Step 2 is done for now (188 companies, 159 with verified boards; next growth Aug–Sep 2027). Step 1 is done.
 
 ## Done
 - Step 1, 20–21 Nov:
@@ -169,6 +169,13 @@ Source of truth for where the build is. Updated by `/wrap-up` at the end of ever
 - **Job 6014** is fixed by v3 (read on 19 Dec with the start date cut to `YYYY-MM`); it counted as a gap under v2 only.
 
 ## Next action
+**Step 8, blocked on Juan (Cloudflare account + token), then I build.** Click-by-click, with why:
+1. Go to https://dash.cloudflare.com/sign-up and make a free account (needed: Workers AI runs under an account; no card is required for the free plan).
+2. In the dashboard sidebar open **AI → Workers AI**, press **Use REST API**. Why: this page shows your **Account ID** and starts the token form.
+3. Press **Create a Workers AI API token**, keep the "Workers AI" permission only, create it, copy the token once. Why: the token is the key our server uses; least permissions means a leak can't touch anything else.
+4. Put both in `.env.local` as `CLOUDFLARE_ACCOUNT_ID=` and `CLOUDFLARE_API_TOKEN=` and add the two names (no values) to `.env.example`. Never commit `.env.local`. For production, add them in Vercel project settings too.
+Then I build the match agent: tools over the public jobs view, per-user metering and daily caps, a match eval set, "Built with Llama" and `/privacy` text. Free allowance is about a few dozen matches a day across all users (decisions.md); more means paying, which is Juan's call.
+
 0. (Postponed to launch, see "Before going public".) **Step 7:** Juan does the two-Google-account browser test; then rerun `npm run rls-check`. Left in step 7's "Done when": use it weekly yourself, PostHog weekly active users and 4-week retention. Identify by user id is built and pushed (`f1b125f`, decisions.md). **Open: Juan authorizes the PostHog connector (link given in chat), then I create the two insights on `signed_in_visit`, after Juan has signed in once on the live site.** Browser test result not yet reported (Juan's message had the template text). Digest by email and the domain: deferred to launch.
 1. **Tomorrow after 09:00 CET (cap reset): the three open items below.** Step 6, public site, live and indexable (19 Dec).** Pages, filters, sitemap, canonicals and hard 404 are on main; `INDEXABLE = true`. Search Console done (19 Dec, Juan): site verified, `/sitemap.xml` submitted. Open: "Done when" is pages indexed there; check the Pages report once Google has crawled. Gemini stays on v3 for extraction; step 8 (match agent) must use a different free model (decisions.md).
 2. **Production's re-read of v3:** "To read" should fall from 326 to 0 over about two days (about 40–60 a run, 8 runs a day). Check `/back-to-work`'s extraction numbers: `jobs_failed_24h` near 0, no failed runs. v3 error rows: 0 so far.

@@ -762,3 +762,10 @@ One entry per significant decision: what was decided, the options considered, an
   - Limit to know: 10k neurons a day is a few dozen match requests across all users. Fine for a demo and the eval; a real launch needs the paid plan (a money decision for Juan).
 - **Groq stays the fallback** if Cloudflare's licence or residency check fails, once its free-tier wording is confirmed in the console.
 - **Sources of error:** the readers' summaries of long pages were partly model-extracted, so quotes above come from the parts they read verbatim.
+
+### 2026-12-20: Step 8: Cloudflare conditions checked
+- **Llama 3.3 licence (read on github.com; robots.txt has no rule for the blob pages):** no UK or EEA restriction on the grant. The USE_POLICY's EU domicile restriction is written for multimodal models and says it "does not apply to end users of a product or service that incorporates" them; Llama 3.3 is text-only (not stated on the pages read, so confirm on the model card before launch). No ban on recruitment or CV use, but the policy forbids "discrimination or other unlawful or harmful conduct in the provision of employment" and processing personal information beyond what law allows: so the agent ranks listings for the user, never ranks or scores people for an employer.
+- **"Built with Llama"** must be shown where the product is made available: the match page will carry it, and `/privacy` names the model.
+- **Under 700M monthly users:** no licence request needed.
+- **EU-only processing: not available or not documented for Workers AI** (Data Localization Suite is an Enterprise add-on and doesn't mention Workers AI). `/privacy` will say CVs are processed by Cloudflare under its DPA, with no region claim. Open for launch, with the GDPR-basis check.
+- **Needs Juan:** a Cloudflare account and an API token (Workers AI permission) saved in `.env.local` as `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Steps are in status.md.
