@@ -47,20 +47,28 @@ export default async function RoleCityPage({ params, searchParams }: PageProps<"
 
   return (
     <main className="flex flex-col gap-6">
-      <div>
-        <p className="text-sm text-muted">
-          <Link href="/jobs" className="hover:underline">
-            Roles
-          </Link>{" "}
-          /{" "}
-          <Link href={`/jobs/${role.slug}`} className="hover:underline">
-            {role.label}
-          </Link>
-        </p>
-        <h1 className="display mt-2 text-3xl sm:text-4xl">
-          {role.label}: internships, graduate and junior roles in {city.name}
+      <header>
+        <nav aria-label="Breadcrumb" className="text-sm text-muted">
+          <ol className="flex flex-wrap items-center gap-x-2">
+            <li>
+              <Link href="/jobs" className="inline-block py-1.5 text-foreground underline decoration-rule hover:decoration-foreground">
+                Roles
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link href={`/jobs/${role.slug}`} className="inline-block py-1.5 text-foreground underline decoration-rule hover:decoration-foreground">
+                {role.label}
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page">{city.name}</li>
+          </ol>
+        </nav>
+        <h1 className="display mt-2 text-3xl sm:text-5xl">
+          <span className="serif">{role.label}</span>: internships, graduate and junior roles in <span className="serif">{city.name}</span>
         </h1>
-      </div>
+      </header>
       <StatsPanel stats={statsOf(jobs)} />
       <Suspense fallback={<p className="text-sm text-muted">Loading jobs…</p>}>
         <JobsView jobs={jobs} searchParams={searchParams} path={`/jobs/${role.slug}/${city.slug}`} share={{ role: role.slug, city: city.slug }} />

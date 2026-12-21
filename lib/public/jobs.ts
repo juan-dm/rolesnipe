@@ -320,3 +320,9 @@ export function formatDate(date: string): string {
   const [year, month, day] = date.split("-").map(Number);
   return `${day} ${MONTHS[month - 1]} ${year}`;
 }
+
+/** True when the deadline is today or within the next 14 days (`today` as "YYYY-MM-DD"). */
+export function deadlineIsSoon(deadline: string, today: string): boolean {
+  const days = (Date.parse(deadline) - Date.parse(today)) / 86_400_000;
+  return days >= 0 && days <= 14;
+}

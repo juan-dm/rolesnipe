@@ -5,6 +5,7 @@ import {
   activeFilterCount,
   applyFilters,
   citiesOf,
+  deadlineIsSoon,
   earlyCareer,
   formatDate,
   formatPay,
@@ -267,5 +268,14 @@ describe("activeFilterCount", () => {
   test("counts each ticked box, the year, visa and a changed sort", () => {
     const filters: Filters = { levels: ["intern", "graduate"], gradYear: 2027, languages: ["en"], needsVisa: true, modes: ["remote"], sort: "newest" };
     assert.equal(activeFilterCount(filters), 7);
+  });
+});
+
+describe("deadlineIsSoon", () => {
+  test("today and the next 14 days, not later and not past", () => {
+    assert.equal(deadlineIsSoon("2026-12-19", TODAY), true);
+    assert.equal(deadlineIsSoon("2027-01-02", TODAY), true);
+    assert.equal(deadlineIsSoon("2027-01-03", TODAY), false);
+    assert.equal(deadlineIsSoon("2026-12-18", TODAY), false);
   });
 });

@@ -13,7 +13,9 @@ export const metadata: Metadata = { title: "Browse early-career roles", alternat
 export default function JobsIndex() {
   return (
     <main className="flex flex-col gap-6">
-      <h1 className="display text-3xl sm:text-4xl">Browse roles</h1>
+      <h1 className="display text-3xl sm:text-5xl">
+        Browse <span className="serif">roles</span>
+      </h1>
       <Suspense fallback={<p className="text-sm opacity-70">Loading roles…</p>}>
         <Roles />
       </Suspense>
