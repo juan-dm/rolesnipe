@@ -1,0 +1,421 @@
+{
+ "comment": "Sites whose terms a person/agent read and found no ban on automated access. Stage 2 of fetch-logos may request these (data/logo-approved.json). Verdicts: private/logos/review-*.json",
+ "slugs": [
+  "fin",
+  "pigment",
+  "nfon",
+  "flanks",
+  "ore-energy",
+  "userlane",
+  "scalable-capital",
+  "ottonova",
+  "proxima-fusion",
+  "plancraft",
+  "ceezer",
+  "packmatic",
+  "cybervadis",
+  "neotaste",
+  "kaiko",
+  "damae-medical",
+  "urban-sports-club",
+  "the-exploration-company",
+  "marvel-fusion",
+  "tradelink",
+  "degura",
+  "ibm",
+  "factorial",
+  "enter",
+  "novicap",
+  "workwize",
+  "skello",
+  "epsor",
+  "b2x",
+  "smava",
+  "avelios-medical",
+  "robco",
+  "spread",
+  "trawa",
+  "m0",
+  "voize",
+  "cabify",
+  "synthesia",
+  "mews",
+  "amenitiz",
+  "viabill",
+  "poolside",
+  "bioptimus",
+  "thermondo",
+  "raisin",
+  "vay",
+  "nvision-imaging-technologies",
+  "charles",
+  "finmid",
+  "wayve",
+  "shippeo",
+  "playbook",
+  "upslide",
+  "atolls",
+  "finn",
+  "upvest",
+  "alpine-eagle",
+  "celonis",
+  "hive",
+  "qphox",
+  "seven-senders",
+  "blacklane",
+  "aleph-alpha",
+  "one-data",
+  "lanch",
+  "node-energy",
+  "remberg",
+  "workerbase",
+  "salesforce"
+ ],
+ "detail": [
+  {
+   "slug": "fin",
+   "termsUrl": "https://www.intercom.com/legal/website-terms-of-use",
+   "note": "Intercom Website Terms cover fin.ai; no bot/scraping ban, only copy/redistribute restrictions."
+  },
+  {
+   "slug": "pigment",
+   "termsUrl": "https://www.pigment.com/legal-notices",
+   "note": "Legal notices and blog terms have no automated-access ban; online MSA is for customers."
+  },
+  {
+   "slug": "nfon",
+   "termsUrl": "https://www.nfon.com/en/legal/legal-notice/",
+   "note": "Legal notice only restricts copying/distribution of content; no bot ban."
+  },
+  {
+   "slug": "flanks",
+   "termsUrl": "https://www.flanks.io/terms-conditions",
+   "note": "Ban is on harmful/disruptive bots, not a general automated-access ban; one polite GET is not covered. Borderline."
+  },
+  {
+   "slug": "ore-energy",
+   "termsUrl": "https://www.oreenergy.com/disclaimer",
+   "note": "Disclaimer page only covers liability/IP; no automated-access ban."
+  },
+  {
+   "slug": "userlane",
+   "termsUrl": "https://www.userlane.com/service-provider/",
+   "note": "Site legal page only restricts copying/commercial use; MSA is customer contract."
+  },
+  {
+   "slug": "scalable-capital",
+   "termsUrl": "https://de.scalable.capital/en/nutzungsbedingungen",
+   "note": "Website terms of use have no bot/scraping ban, only copyright."
+  },
+  {
+   "slug": "ottonova",
+   "termsUrl": "https://www.ottonova.de/impressum",
+   "note": "Only an Impressum exists; no website terms with a ban."
+  },
+  {
+   "slug": "proxima-fusion",
+   "termsUrl": "https://www.proximafusion.com/legal/imprint",
+   "note": "Only imprint and privacy pages; no ban."
+  },
+  {
+   "slug": "plancraft",
+   "termsUrl": "https://plancraft.com/de-de/agb",
+   "note": "AGB are customer contract; only bars unauthorised data retrieval by customers, no bot/crawler ban."
+  },
+  {
+   "slug": "ceezer",
+   "termsUrl": "https://www.ceezer.earth/imprint",
+   "note": "Imprint has no ban; platform agreement bans data mining but only for registered platform users."
+  },
+  {
+   "slug": "packmatic",
+   "termsUrl": "https://www.packmatic.io/imprint",
+   "note": "Imprint and delivery terms; no automated-access ban."
+  },
+  {
+   "slug": "cybervadis",
+   "termsUrl": "https://cybervadis.com/legal",
+   "note": "Legal page has no bot/crawler ban; only substantial database extraction."
+  },
+  {
+   "slug": "neotaste",
+   "termsUrl": "https://neotaste.com/de/en/terms-and-conditions",
+   "note": "Member/app terms; TDM clause concerns app content, no bot ban on website."
+  },
+  {
+   "slug": "kaiko",
+   "termsUrl": "https://www.kaiko.com/terms",
+   "note": "General T&Cs are a data-licence customer agreement; no bot/scraping ban; separate on-chain terms not read."
+  },
+  {
+   "slug": "damae-medical",
+   "termsUrl": "https://www.damae-medical.com/mentions-legales.html",
+   "note": "Legal notice read, no automated-access restriction."
+  },
+  {
+   "slug": "urban-sports-club",
+   "termsUrl": "https://shop.urbansportsclub.com/policies/terms-of-service",
+   "note": "Only shop terms found/read; no bot ban. Main membership AGB not read."
+  },
+  {
+   "slug": "the-exploration-company",
+   "termsUrl": "https://www.exploration.space/imprint",
+   "note": "Imprint has only copyright/cookie text; T&C page is supplier purchasing terms."
+  },
+  {
+   "slug": "marvel-fusion",
+   "termsUrl": "https://www.marvelfusion.com/imprint",
+   "note": "Imprint read; only purchasing T&Cs exist, no website bot ban."
+  },
+  {
+   "slug": "tradelink",
+   "termsUrl": "https://www.tradelink.co/en-gb/imprint",
+   "note": "Legal notice only; no automated-access ban."
+  },
+  {
+   "slug": "degura",
+   "termsUrl": "https://www.degura.de/impressum/",
+   "note": "Impressum only; no bot/scraping ban."
+  },
+  {
+   "slug": "ibm",
+   "termsUrl": "https://www.ibm.com/legal/terms",
+   "note": "Crawling permitted per robots.txt, which allows us; separate rule bars posting robots via IBM Websites."
+  },
+  {
+   "slug": "factorial",
+   "termsUrl": "https://factorial.com/terms-of-use",
+   "note": "No robot/crawler ban; data-mining clause is about content databases, not fetching a logo."
+  },
+  {
+   "slug": "enter",
+   "termsUrl": "https://www.enter.de/waermepumpe-agb",
+   "note": "Only customer sales AGB (heat pumps) found; no website terms, no bot clause."
+  },
+  {
+   "slug": "novicap",
+   "termsUrl": "https://novicap.com/en/legal-notice/",
+   "note": "No bot/crawler/automated-access language; only reproduction needs written consent and no overloading."
+  },
+  {
+   "slug": "workwize",
+   "termsUrl": "https://www.goworkwize.com/terms-and-conditions",
+   "note": "Customer agreement for the Platform (product), not the marketing site; no website bot ban."
+  },
+  {
+   "slug": "skello",
+   "termsUrl": "https://www.skello.io/en/landing/general-term-of-use",
+   "note": "No robot/scraper clause; only bans decompilation/extraction of the Solution and bypassing access controls."
+  },
+  {
+   "slug": "epsor",
+   "termsUrl": "https://www.epsor.fr/mentions-legales",
+   "note": "Mentions l\u00e9gales: personal-use clause and no reproduction without consent; no automated-access ban."
+  },
+  {
+   "slug": "b2x",
+   "termsUrl": "https://www.b2x.com/legal-notice",
+   "note": "Legal notice only restricts copying/reuse of content; no bot clause."
+  },
+  {
+   "slug": "smava",
+   "termsUrl": "https://www.smava.de/agb",
+   "note": "AGB web page has no bot/scraping clause (PDF version unreadable)."
+  },
+  {
+   "slug": "avelios-medical",
+   "termsUrl": "https://www.avelios.com/en/imprint",
+   "note": "Only imprint read; no prohibition. Patient-portal terms PDF not read (different service)."
+  },
+  {
+   "slug": "robco",
+   "termsUrl": "https://www.rob.co/imprint",
+   "note": "Only imprint read (robco.de redirects to rob.co); no prohibition. GTC not read."
+  },
+  {
+   "slug": "spread",
+   "termsUrl": "https://www.spread.ai/imprint",
+   "note": "Only imprint found; copyright note, no automated-access ban."
+  },
+  {
+   "slug": "trawa",
+   "termsUrl": "https://www.trawa.de/en/impressum",
+   "note": "Only imprint found; copyright note, no automated-access ban."
+  },
+  {
+   "slug": "m0",
+   "termsUrl": "https://www.m0.org/terms-conditions",
+   "note": "Website terms require personal use; no bot/crawler language."
+  },
+  {
+   "slug": "voize",
+   "termsUrl": "https://www.voize.ai/impressum",
+   "note": "Only Impressum read (voize.de redirects to voize.ai); no prohibition. No separate website terms found."
+  },
+  {
+   "slug": "cabify",
+   "termsUrl": "https://cabify.com/es/legal/terminos-y-condiciones",
+   "note": "Spain T&C read in full; no robot/scraper ban, only generic authorised-access and overload clauses."
+  },
+  {
+   "slug": "synthesia",
+   "termsUrl": "https://www.synthesia.io/legal/acceptable-use-policy",
+   "note": "Customer ToS + AUP read; ban is only on scraping for AI training."
+  },
+  {
+   "slug": "mews",
+   "termsUrl": "https://www.mews.com/en/legal/acceptable-use-policy",
+   "note": "AUP binds customers of the Mews Platform/Services; does not mention public marketing site. Borderline."
+  },
+  {
+   "slug": "amenitiz",
+   "termsUrl": "https://amenitiz.com/en/legal/terms-conditions",
+   "note": "No bot/scraper wording; platform T&C for subscribers."
+  },
+  {
+   "slug": "viabill",
+   "termsUrl": "https://viabill.com/es/terminos-y-condiciones-de-viabill-split/",
+   "note": "Product T&C (Spain) has only IP copying clause; no separate website terms found."
+  },
+  {
+   "slug": "poolside",
+   "termsUrl": "https://poolside.ai/legal/eula",
+   "note": "Terms of Use and AUP read; no robot/scraper ban, only probing/disruption/circumvention."
+  },
+  {
+   "slug": "bioptimus",
+   "termsUrl": "https://www.bioptimus.com/policies",
+   "note": "Terms of Use have IP extraction/copy clause but no automated-access ban."
+  },
+  {
+   "slug": "thermondo",
+   "termsUrl": "https://www.thermondo.de/intern/agb/",
+   "note": "Ban is only in customer portal my.thermondo terms (s.3.2), not the public site."
+  },
+  {
+   "slug": "raisin",
+   "termsUrl": "https://www.raisin.com/en/corporate/terms/",
+   "note": "Terms page has no automated-access wording; linked full T&C PDF not read."
+  },
+  {
+   "slug": "vay",
+   "termsUrl": "https://vay.io/legal/terms-and-conditions-for-customers/",
+   "note": "Ban names the mobile app only; website clause just forbids bypassing robot exclusion headers (robots.txt allows us)."
+  },
+  {
+   "slug": "nvision-imaging-technologies",
+   "termsUrl": "https://www.nvision-quantum.com/imprint",
+   "note": "Site moved to nvision-quantum.com; imprint only has copyright clause, no bot ban."
+  },
+  {
+   "slug": "charles",
+   "termsUrl": "https://www.hello-charles.com/legal-notice",
+   "note": "Legal notice has only copyright/consent clause; no automated-access wording."
+  },
+  {
+   "slug": "finmid",
+   "termsUrl": "https://finmid.com/legal",
+   "note": "Only a legal notice/imprint exists; no automated-access wording."
+  },
+  {
+   "slug": "wayve",
+   "termsUrl": "https://wayve.ai/terms-of-use/",
+   "note": "No robot/scraper clause; only a ban on bypassing access-restriction measures."
+  },
+  {
+   "slug": "shippeo",
+   "termsUrl": "https://www.shippeo.com/legal-documents/terms-of-use",
+   "note": "Platform terms only restrict database extraction by licensees; legal statement has no bot ban."
+  },
+  {
+   "slug": "playbook",
+   "termsUrl": "https://www.playbookapp.io/terms-of-service",
+   "note": "No automated-access clause."
+  },
+  {
+   "slug": "upslide",
+   "termsUrl": "https://upslide.com/website-terms/",
+   "note": "Only personal-data collection and copying content; no bot ban."
+  },
+  {
+   "slug": "atolls",
+   "termsUrl": "https://atolls.com/imprint/",
+   "note": "Imprint has only copyright/private-use text; no separate terms page found."
+  },
+  {
+   "slug": "finn",
+   "termsUrl": "https://www.finn.com/de-DE/terms-of-use",
+   "note": "Usage rules bar unauthorized access/copying/commercial use but no bots clause."
+  },
+  {
+   "slug": "upvest",
+   "termsUrl": "https://upvest.co/legal/company-information",
+   "note": "Only imprint/disclaimer found, no bot ban; no website terms page located."
+  },
+  {
+   "slug": "alpine-eagle",
+   "termsUrl": "https://alpineeagle.com/imprint/",
+   "note": "Only imprint exists; no bot ban, no terms page found."
+  },
+  {
+   "slug": "celonis",
+   "termsUrl": "https://www.celonis.com/legal/terms-and-conditions",
+   "note": "Customer MSA terms; no robot/scraper/automated-access clause."
+  },
+  {
+   "slug": "hive",
+   "termsUrl": "https://www.hive.app/general-terms-conditions",
+   "note": "B2B GTCs for customers; no automated-access ban."
+  },
+  {
+   "slug": "qphox",
+   "termsUrl": "https://qphox.eu/imprint/",
+   "note": "Imprint read; no automated-access clause. Sales T&C PDF is for product sales only (not read in full)."
+  },
+  {
+   "slug": "seven-senders",
+   "termsUrl": "https://www.sevensenders.com/legal-notice",
+   "note": "Only imprint/privacy found; no website terms of use, no automated-access clause."
+  },
+  {
+   "slug": "blacklane",
+   "termsUrl": "https://www.blacklane.com/en/terms/",
+   "note": "Only account registration by automation banned; no browsing/crawl ban."
+  },
+  {
+   "slug": "aleph-alpha",
+   "termsUrl": "https://aleph-alpha.com/imprint/",
+   "note": "Imprint read, no clause; /terms-conditions page was just the homepage; privacy/model docs not relevant."
+  },
+  {
+   "slug": "one-data",
+   "termsUrl": "https://onedata.ai/general-terms-and-conditions/",
+   "note": "B2B GTCs; no website automated-access clause."
+  },
+  {
+   "slug": "lanch",
+   "termsUrl": "https://www.lanch.com/agb",
+   "note": "Partner AGB only; no website terms, no bot clause."
+  },
+  {
+   "slug": "node-energy",
+   "termsUrl": "https://www.node.energy/legal/agb",
+   "note": "SaaS customer AGB; no website automated-access clause."
+  },
+  {
+   "slug": "remberg",
+   "termsUrl": "https://remberg.com/legal/8uasd-82e2-das-asd32ri-terms-2026-01-14",
+   "note": "Software customer terms; no website bot clause."
+  },
+  {
+   "slug": "workerbase",
+   "termsUrl": "https://www.workerbase.com/en/imprint",
+   "note": "Imprint only (copyright: private-use copies ok); no bot clause, no separate terms found."
+  },
+  {
+   "slug": "salesforce",
+   "termsUrl": "https://www.salesforce.com/company/legal/sfdc-website-terms-of-service/",
+   "note": "Website ToS read; only general misuse/interference clauses, no explicit bot ban."
+  }
+ ]
+}

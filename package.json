@@ -18,7 +18,9 @@
     "eval": "tsx scripts/eval.ts",
     "rls-check": "tsx scripts/rls-check.ts",
     "make-logo-paths": "tsx scripts/make-logo-paths.ts",
-    "saved-counts-check": "tsx scripts/saved-counts-check.ts"
+    "saved-counts-check": "tsx scripts/saved-counts-check.ts",
+    "fetch-logos": "tsx scripts/fetch-logos.ts",
+    "logo-sheet": "tsx scripts/logo-contact-sheet.tsx"
   },
   "dependencies": {
     "@google/genai": "3.11.1",
