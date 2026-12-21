@@ -54,7 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/" aria-label="RoleSnipe home">
                 <Logo />
               </Link>
-              <div className="flex items-center gap-5 text-sm">
+              <div className="flex items-center gap-3 whitespace-nowrap text-sm sm:gap-5">
                 <Link href="/search" className="hover:underline">
                   Search
                 </Link>

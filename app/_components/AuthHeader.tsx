@@ -12,7 +12,7 @@ export function AuthHeader() {
   if (!user) {
     return (
       <Link href="/signin" className="text-sm hover:underline">
-        Sign in with Google
+        Sign in<span className="hidden sm:inline"> with Google</span>
       </Link>
     );
   }
