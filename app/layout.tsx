@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${archivo.variable} ${serif.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="atmosphere min-h-full flex flex-col">
         <AuthProvider>
           <header>
             <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
