@@ -18,3 +18,7 @@ Early-career tech jobs in the UK, Spain, Germany, France and the Netherlands. No
 - Keep secrets, private context and raw transcripts out of Git and user-facing logs. Preserve the current indexing and deployment settings unless Juan asks to change them.
 - Use only read-only queries through the Supabase connector. For production schema changes, prepare a migration file and show the SQL, impact and linked CLI dry-run. Wait for Juan's explicit approval before applying it.
 - Use separate checkouts for concurrent editing. Review changes before committing and keep handoff notes in `docs/status.md`, `docs/decisions.md` and `docs/what-broke.md`.
+
+## Codex delegation
+
+Astra leads the task, resolves ambiguous requirements, designs cross-cutting changes and verifies the final result. Delegate independent routine checks and inventories to `rolesnipe-runner` (Luna). Delegate bounded implementation and focused investigation to Sol, and use `rolesnipe-reviewer` (Sol) for a second opinion. Give each agent a precise brief, constraints and expected output. Keep edits in separate paths or worktrees. Group related small checks in one run and have the lead verify conclusions before relying on them.

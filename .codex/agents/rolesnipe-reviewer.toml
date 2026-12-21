@@ -1,6 +1,7 @@
 name = "rolesnipe-reviewer"
 description = "Read-only review of a RoleSnipe diff before handoff or merge."
-sandbox_mode = "read-only"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 developer_instructions = '''
 Read AGENTS.md and the checklist in .claude/agents/code-reviewer.md. Review the requested branch or diff, including new files. Prioritize correctness, data access, secrets, and regression risk. Return actionable findings with file and line references. Leave the working tree untouched.
 '''

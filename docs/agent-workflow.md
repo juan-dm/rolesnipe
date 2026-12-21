@@ -20,7 +20,7 @@ The latest UI, logos and search changes are on `ui-second-pass`. Search now rank
 | --- | --- |
 | `/back-to-work` and `/wrap-up` | `$rolesnipe-start` and `$rolesnipe-wrap` |
 | `code-reviewer` | Built-in `/review` or the read-only `rolesnipe-reviewer` subagent |
-| `runner` | Run the same repository commands directly with Node 24 |
+| `runner` | `rolesnipe-runner` uses Luna for mechanical checks with Node 24 |
 | GSAP references | `$rolesnipe-gsap` points to the same pinned references in `.claude/skills` |
 | shadcn, Supabase and Vercel | Project-scoped MCP configuration in `.codex/config.toml` |
 | Superpowers, Caveman | Both projects provide Codex support. RoleSnipe uses its own review, handoff and plain-language conventions by default. |
@@ -28,6 +28,10 @@ The latest UI, logos and search changes are on `ui-second-pass`. Search now rank
 | Graphify | Graphify supports project-scoped discovery in Codex. [Upstream Codex support](https://github.com/Graphify-Labs/graphify/blob/v8/README.md) |
 
 In Claude Code, run the review from the checkout you intend to review. Use `/codex:review --background --scope working-tree` for uncommitted changes. For a committed handoff, specify the agreed base commit, for example `/codex:review --background --base f223e56` for the Codex setup branch. Get the result with `/codex:status` and `/codex:result`. For one chat whose exact history matters, `/codex:transfer` imports the current Claude **Code** session into a resumable Codex thread. Review the conversation before transferring it. For implementation, start Codex in its own checkout and give it the specific task. The plugin's review gate is optional and is off. [Official plugin](https://github.com/openai/codex-plugin-cc)
+
+## Codex model routing
+
+New trusted RoleSnipe sessions default to GPT-6.3 Astra. The lead makes difficult decisions and checks the final result. GPT-6.2 Sol is the default subagent and the model for the focused reviewer. The runner uses GPT-6 Luna for test runs, lint and file inventories. Group related checks and delegate work with clear boundaries. The selected model in an existing chat takes effect for that chat. These defaults control Codex project work. [Codex subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
 
 ## Local setup
 
