@@ -1,0 +1,19 @@
+{"id": "t01", "q": "gmt", "kind": "typo", "intended": "gtm", "how": "swap, 3 letters"}
+{"id": "t02", "q": "aa content", "kind": "typo", "intended": "ai content", "how": "one letter, 2 letters"}
+{"id": "t03", "q": "swe intren", "kind": "typo", "intended": "swe intern", "how": "swap"}
+{"id": "t04", "q": "mahcine learning", "kind": "typo", "intended": "machine learning", "how": "swap in phrase"}
+{"id": "t05", "q": "pyhton", "kind": "typo", "intended": "python", "how": "swap"}
+{"id": "t06", "q": "ml engeneer", "kind": "typo", "intended": "ml engineer", "how": "one letter"}
+{"id": "t07", "q": "dtaa scientist", "kind": "typo", "intended": "data scientist", "how": "swap, 4 letters"}
+{"id": "t08", "q": "prodcut manager", "kind": "typo", "intended": "product manager", "how": "swap"}
+{"id": "t09", "q": "markting", "kind": "typo", "intended": "marketing", "how": "missing letter"}
+{"id": "t10", "q": "devopps", "kind": "typo", "intended": "devops", "how": "extra letter"}
+{"id": "t11", "q": "londn intern", "kind": "typo", "intended": "london intern", "how": "missing letter in city"}
+{"id": "t12", "q": "berln", "kind": "typo", "intended": "berlin", "how": "missing letter in city"}
+{"id": "t13", "q": "prácitcas madrid", "kind": "typo", "intended": "prácticas madrid", "how": "swap, Spanish"}
+{"id": "t14", "q": "prkatikum", "kind": "typo", "intended": "praktikum", "how": "swap, German"}
+{"id": "t15", "q": "ux desing", "kind": "typo", "intended": "ux design", "how": "swap"}
+{"id": "t16", "q": "sals intern", "kind": "typo", "intended": "sales intern", "how": "missing letter, 4 letters"}
+{"id": "t17", "q": "backned", "kind": "typo", "intended": "backend", "how": "swap"}
+{"id": "t18", "q": "gtm managr", "kind": "typo", "intended": "gtm manager", "how": "missing letter"}
+{"id": "t19", "q": "xqzvbn", "kind": "typo", "intended": "(nothing)", "how": "nonsense: no role should match"}

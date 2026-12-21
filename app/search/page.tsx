@@ -17,7 +17,9 @@ import { SavedCountsProvider } from "../_components/SavedCounts";
 import { SearchBar } from "../_components/SearchBar";
 import { citiesOf, earlyCareer, type Filters } from "../../lib/public/jobs";
 import { getPublicJobs } from "../../lib/public/queries";
-import { NEXT_LIMIT_STEP, resultLimit, runSearch, searchHref, selectedJobId } from "../../lib/public/search";
+import { fetchDescriptionScores } from "../../lib/public/description-scores";
+import { NEXT_LIMIT_STEP, parseSearchQuery, resultLimit, runSearch, searchHref, selectedJobId } from "../../lib/public/search";
+import { createPublicClient } from "../../lib/supabase-public";
 import { queryWithout } from "../../lib/public/search-rank";
 
 export const metadata: Metadata = { title: "Search roles", robots: { index: false, follow: false } };
@@ -55,7 +57,9 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
   const allJobs = await getPublicJobs();
-  const result = runSearch(allJobs, raw, today);
+  // Descriptions are searched in the database (ids and scores come back, never text); if that fails the search still works on titles and fields.
+  const descriptions = await fetchDescriptionScores(createPublicClient(), parseSearchQuery(allJobs, raw));
+  const result = runSearch(allJobs, raw, today, descriptions);
   const { query } = result;
   const limit = resultLimit(raw);
   // The address only carries a limit once someone asked for more than the first page.
@@ -100,9 +104,32 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
               {result.q ? <> for “{result.q}”</> : null}
             </h2>
             {shown.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-foreground/30 p-6 text-sm">
-                No role matches. Remove a tag or a filter, or try fewer words, or another spelling. Visa sponsorship, way of working and deadline only match jobs that say so; the other filters keep jobs that state nothing on that point.
-              </p>
+              <div className="flex flex-col gap-4">
+                <p className="rounded-2xl border border-dashed border-foreground/30 p-6 text-sm">
+                  {result.suggestion && (
+                    <span className="mb-2 block text-base">
+                      Did you mean:{" "}
+                      <Link href={searchHref(raw, { q: result.suggestion })} className="font-semibold underline underline-offset-4">
+                        {result.suggestion}
+                      </Link>
+                      ?
+                    </span>
+                  )}
+                  No role matches{result.q ? <> “{result.q}”</> : null}. Remove a tag or a filter, or try fewer words, or another spelling. Visa sponsorship, way of working and deadline only match jobs that say so; the other filters keep jobs that state nothing on that point.
+                </p>
+                {result.closest.length > 0 && (
+                  <SavedCountsProvider jobIds={result.closest.map((job) => job.id)}>
+                    <h3 className="text-sm text-muted">Closest matches: these fit some of your words, not all of them.</h3>
+                    <ul className="flex flex-col gap-3">
+                      {result.closest.map((job) => (
+                        <li key={job.id}>
+                          <JobCard job={job} today={today} href={searchHref(raw, { job: job.id })} selected={job.id === selectedId} />
+                        </li>
+                      ))}
+                    </ul>
+                  </SavedCountsProvider>
+                )}
+              </div>
             ) : (
               <SavedCountsProvider jobIds={shown.map((job) => job.id)}>
                 <ul className="flex flex-col gap-3">

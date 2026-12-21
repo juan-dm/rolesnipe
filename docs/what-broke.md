@@ -113,3 +113,9 @@ One entry per real failure: what happened, the cause, the fix, and what changed 
 - **Cause:** `HomeMotion` runs GSAP as soon as it mounts. The hero card and the "Live" sections are streamed inside `<Suspense>` and hydrate a little later, so GSAP had already set the counters to "0" and put a `transform` on the hero card when React compared them with the server's HTML. `main` has neither `HomeMotion` nor `RoleTable`, so it never had this.
 - **Fix:** `HydrationMark` (new) is rendered at the end of each streamed part; `HomeMotion` waits until both "hero" and "live" have hydrated before it starts GSAP. Checked in a browser: no hydration warning in 3 loads, counts end on their real numbers, the hero card still floats.
 - **Prevention:** anything that edits server-rendered elements directly (GSAP, Lenis, DOM measuring) must wait for the hydration marks of the parts it touches.
+
+### 2026-12-21: First `search_job_descriptions` timed out for the public key
+- **What happened:** the first version of the function, called with the public key, failed with "canceling statement due to statement timeout". The same query as the owner took 850 ms.
+- **Cause:** it rebuilt a full-text vector from every description (about 6 KB each) on every call, and the public key is cut off at 3 s (`anon` role setting), tighter than the owner's 2 min.
+- **Fix:** store each job's vector once in `job_search_text` (kept current by a trigger on `jobs`), index it, and let the function read that. Same call now 81 ms.
+- **Prevention:** test any new database function with the public key, not only through the SQL editor, which runs as the owner with a longer limit.

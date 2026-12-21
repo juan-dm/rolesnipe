@@ -1,9 +1,10 @@
 /**
  * Official early-career / student pages of big employers whose job boards we
  * can't read (data/companies.csv: ats = unknown). Links only: we never fetch
- * these sites or their job data. `deepLinkUnchecked: true` means the address
- * was written from memory (and never opened by us); `false` means it is the
- * careers address already recorded in data/companies.csv.
+ * these sites or their job data. `deepLinkUnchecked: true` marks an address
+ * written from memory and not opened by anyone; Juan opened the seven student
+ * pages (Google … Oracle) on 21 Dec and they are fine, so none is flagged now.
+ * The rest are the careers addresses already recorded in data/companies.csv.
  */
 export type BigTechProgramme = {
   name: string;
@@ -16,13 +17,13 @@ export type BigTechProgramme = {
 };
 
 export const BIG_TECH_PROGRAMMES: BigTechProgramme[] = [
-  { name: "Google", slug: "google", url: "https://buildyourfuture.withgoogle.com/", note: "Students and graduates", deepLinkUnchecked: true },
-  { name: "Amazon", slug: "amazon", url: "https://www.amazon.jobs/en/landing_pages/students", note: "Internships and graduate programmes", deepLinkUnchecked: true },
-  { name: "Apple", slug: "apple", url: "https://www.apple.com/careers/us/students.html", note: "Students page (US-hosted, links to Europe)", deepLinkUnchecked: true },
-  { name: "Meta", slug: "meta", url: "https://www.metacareers.com/careerprograms/students", deepLinkUnchecked: true },
-  { name: "Microsoft", slug: "microsoft", url: "https://careers.microsoft.com/students/us/en", note: "Students and graduates", deepLinkUnchecked: true },
-  { name: "Nvidia", slug: "nvidia", url: "https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/", note: "University recruiting", deepLinkUnchecked: true },
-  { name: "Oracle", slug: "oracle", url: "https://www.oracle.com/careers/students-grads/", note: "Students and graduates", deepLinkUnchecked: true },
+  { name: "Google", slug: "google", url: "https://buildyourfuture.withgoogle.com/", note: "Students and graduates", deepLinkUnchecked: false },
+  { name: "Amazon", slug: "amazon", url: "https://www.amazon.jobs/en/landing_pages/students", note: "Internships and graduate programmes", deepLinkUnchecked: false },
+  { name: "Apple", slug: "apple", url: "https://www.apple.com/careers/us/students.html", note: "Students page (US-hosted, links to Europe)", deepLinkUnchecked: false },
+  { name: "Meta", slug: "meta", url: "https://www.metacareers.com/careerprograms/students", deepLinkUnchecked: false },
+  { name: "Microsoft", slug: "microsoft", url: "https://careers.microsoft.com/students/us/en", note: "Students and graduates", deepLinkUnchecked: false },
+  { name: "Nvidia", slug: "nvidia", url: "https://www.nvidia.com/en-us/about-nvidia/careers/university-recruiting/", note: "University recruiting", deepLinkUnchecked: false },
+  { name: "Oracle", slug: "oracle", url: "https://www.oracle.com/careers/students-grads/", note: "Students and graduates", deepLinkUnchecked: false },
   { name: "SAP", slug: "sap", url: "https://jobs.sap.com", note: "Careers site: filter for students and graduates", deepLinkUnchecked: false },
   { name: "Salesforce", slug: "salesforce", url: "https://www.salesforce.com", note: "Company home page: careers link in the footer", deepLinkUnchecked: false },
   { name: "IBM", slug: "ibm", url: "https://www.ibm.com", note: "Company home page: careers link in the footer", deepLinkUnchecked: false },

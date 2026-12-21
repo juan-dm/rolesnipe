@@ -101,3 +101,28 @@ describe("addresses", () => {
     assert.equal(selectedJobId({ job: "-3" }), null);
   });
 });
+
+describe("when nothing matches", () => {
+  const software = job({ title: "Software Engineer Intern" });
+  const pool = [software, job({ title: "Data Analyst Intern" })];
+  test("a misspelt word gets a suggestion that finds roles", () => {
+    const result = runSearch(pool, { q: "sotfwre" }, TODAY);
+    assert.equal(result.jobs.length, 0);
+    assert.equal(result.suggestion, "software");
+  });
+  test("no suggestion when the correction finds nothing", () => {
+    const result = runSearch(pool, { q: "plumber" }, TODAY);
+    assert.equal(result.suggestion, null);
+  });
+  test("closest matches are separate from the results, and nonsense has none", () => {
+    const result = runSearch(pool, { q: "software plumber" }, TODAY);
+    assert.equal(result.jobs.length, 0);
+    assert.equal(result.closest[0].id, software.id, "the job that fits the word best comes first");
+    assert.equal(runSearch(pool, { q: "xqzvbn" }, TODAY).closest.length, 0);
+  });
+  test("a result list has no suggestion or closest matches", () => {
+    const result = runSearch(pool, { q: "software" }, TODAY);
+    assert.equal(result.suggestion, null);
+    assert.deepEqual(result.closest, []);
+  });
+});

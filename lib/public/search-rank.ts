@@ -30,9 +30,13 @@ import { citySlug, type Level, type PublicJob, type RoleFamily, type WorkMode } 
 
 // --- Folding ---
 
-/** Lower case and no accents: "Zürich" → "zurich". */
+/**
+ * Lower case and no accents: "Zürich" → "zurich", "Straße" → "strasse". The
+ * database function search_job_descriptions folds the same way (translate +
+ * replace in supabase/migrations/20261221190000_*.sql): change both together.
+ */
 export function fold(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/ß/g, "ss");
 }
 
 /** Words of a folded text: letters, digits, + and # (so "c++" and "c#" survive). */
@@ -149,6 +153,26 @@ function fuzzyAlias(phrase: string): Alias | undefined {
   return undefined;
 }
 
+/**
+ * A short typed word one slip away from a short alias key ("gmt" → "gtm",
+ * "aa" → "ai"). Skipped when the word is one the jobs use ("data", "java"),
+ * and when two keys are equally close (then we don't guess).
+ */
+function shortFuzzyAlias(token: string, vocab?: ReadonlySet<string>): Alias | undefined {
+  if (token.length < 2 || token.length > 5 || /\d/.test(token) || STOPWORDS.has(token) || vocab?.has(token)) return undefined;
+  const found = new Map<Alias, number>();
+  for (const [key, alias] of ALIAS_BY_KEY) {
+    if (key.includes(" ") || key.length < 2 || key.length > 5 || Math.abs(key.length - token.length) > 1) continue;
+    // Two letters swapped fits any length; other slips only from 3 letters on, never changing the first letter of a short word.
+    const close = isSwap(token, key) || (key[0] === token[0] && editDistance(token, key) === 1) || (token.length === 2 && key.length === 2 && editDistance(token, key) === 1);
+    if (close) found.set(alias, Math.min(found.get(alias) ?? 9, isSwap(token, key) ? 0 : 1));
+  }
+  if (found.size === 0) return undefined;
+  const best = Math.min(...found.values());
+  const top = [...found].filter(([, rank]) => rank === best);
+  return top.length === 1 ? top[0][0] : undefined;
+}
+
 /** A search longer than this many concepts ignores the rest: keeps the work per request small. */
 const MAX_CONCEPTS = 8;
 
@@ -164,6 +188,8 @@ export type Concept = {
   meta: Meta;
   /** A city this word names (canonical slug), when it matches a city we list. */
   city?: string;
+  /** Several cities typed side by side ("berlin madrid"): any of them matches. */
+  cities?: string[];
   /** A level, place, way of working, visa or language: a missing one only demotes a job, never hides it. */
   modifier: boolean;
   /** Other writings shown in the tag's tooltip ("also matches growth, sales"). */
@@ -189,7 +215,7 @@ function aliasesOfCity(canonical: string): string[] {
   return [...names];
 }
 
-export function parseQuery(query: string, cities: string[] = []): Query {
+export function parseQuery(query: string, cities: string[] = [], vocab?: ReadonlySet<string>): Query {
   const words = query.trim().split(/\s+/).filter(Boolean);
   // Every typed word, folded; a word like "go-to-market" gives several tokens that share a position.
   const tokens: { token: string; at: number }[] = words.flatMap((word, at) => wordsOf(word).map((token) => ({ token, at })));
@@ -200,7 +226,7 @@ export function parseQuery(query: string, cities: string[] = []): Query {
     let taken = 0;
     for (let length = Math.min(LONGEST_KEY, tokens.length - i); length >= 1 && taken === 0; length--) {
       const phrase = tokens.slice(i, i + length).map((t) => t.token).join(" ");
-      const alias = ALIAS_BY_KEY.get(phrase) ?? fuzzyAlias(phrase);
+      const alias = ALIAS_BY_KEY.get(phrase) ?? fuzzyAlias(phrase) ?? (length === 1 && !cityNames.has(phrase) ? shortFuzzyAlias(phrase, vocab) : undefined);
       if (alias && !(length === 1 && STOPWORDS.has(phrase))) {
         const span = tokens.slice(i, i + length);
         const alts: Weighted[] = [{ words: phrase.split(" "), weight: 1, fuzzy: true }];
@@ -258,7 +284,26 @@ export function parseQuery(query: string, cities: string[] = []): Query {
       also: city ? aliasesOfCity(city).filter((name) => name !== span.join(" ")).slice(0, 4) : [],
     });
   }
-  return { words, concepts };
+  return { words, concepts: mergeCities(concepts) };
+}
+
+/** "berlin madrid" (cities side by side) is one concept: a job in either place matches. */
+function mergeCities(concepts: Concept[]): Concept[] {
+  const merged: Concept[] = [];
+  for (const concept of concepts) {
+    const last = merged[merged.length - 1];
+    if (concept.city && last?.city) {
+      merged[merged.length - 1] = {
+        ...last,
+        text: `${last.text} ${concept.text}`,
+        at: [...new Set([...last.at, ...concept.at])],
+        alts: dedupe([...last.alts, ...concept.alts]),
+        cities: [...(last.cities ?? [last.city]), concept.city],
+        also: [...last.also, ...concept.also].slice(0, 6),
+      };
+    } else merged.push(concept);
+  }
+  return merged;
 }
 
 function dedupe(alts: Weighted[]): Weighted[] {
@@ -277,6 +322,9 @@ export function queryWithout(query: Query, concept: Concept): string {
   return query.words.filter((_, at) => !gone.has(at)).join(" ");
 }
 
+/** Single-word alias keys ("gtm", "swe", "marketing"): what a misspelt word may have been. */
+export const ALIAS_WORDS: string[] = [...ALIAS_BY_KEY.keys()].filter((key) => !key.includes(" "));
+
 // --- Matching a word to a field's words ---
 
 /** Edit distance with swaps of neighbours counted as one change ("teh" → "the"). */
@@ -294,6 +342,25 @@ export function editDistance(a: string, b: string): number {
   return rows[a.length][b.length];
 }
 
+/** Two words that differ only by two neighbouring letters swapped ("gmt" / "gtm"). */
+export function isSwap(a: string, b: string): boolean {
+  if (a.length !== b.length || a === b) return false;
+  let i = 0;
+  while (a[i] === b[i]) i++;
+  return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+}
+
+/**
+ * A slip a typist makes in a short word: two letters swapped, or (4+ letters)
+ * one letter wrong, missing or extra with the first letter right. Short words
+ * are matched this loosely only when they are not themselves a word we know.
+ */
+export function shortTypo(typed: string, found: string): boolean {
+  if (typed.length < 3 || typed.length > 4 || found.length < 3) return false;
+  if (isSwap(typed, found)) return true;
+  return typed.length === 4 && typed[0] === found[0] && editDistance(typed, found) === 1;
+}
+
 /** How well a typed word matches a word in the job: 1 exact … 0 not at all. */
 export function wordQuality(typed: string, found: string, fuzzy: boolean): number {
   if (typed === found) return 1;
@@ -306,6 +373,7 @@ export function wordQuality(typed: string, found: string, fuzzy: boolean): numbe
     const allowed = typed.length >= 9 ? 2 : 1;
     if (editDistance(typed, found) <= allowed) return 0.6;
   }
+  if (fuzzy && shortTypo(typed, found)) return 0.55;
   return 0;
 }
 
@@ -343,7 +411,7 @@ function phraseQuality(alt: Weighted, field: string[]): number {
 
 // --- The job's fields ---
 
-const WEIGHT = { title: 10, company: 8, city: 8, location: 5, stack: 5, level: 6, family: 4, country: 6, mode: 5, visa: 5, lang: 3 } as const;
+const WEIGHT = { title: 10, company: 8, city: 8, location: 5, stack: 5, level: 6, family: 4, country: 6, mode: 5, visa: 5, lang: 3, description: 3 } as const;
 
 export type JobIndex = {
   job: PublicJob;
@@ -369,7 +437,7 @@ export function indexJob(job: PublicJob): JobIndex {
 }
 
 /** How well one concept fits one job (0: not at all), and the best field it matched in. */
-export function conceptScore(concept: Concept, index: JobIndex): number {
+export function conceptScore(concept: Concept, index: JobIndex, descScore = 0): number {
   const { job } = index;
   const hits: number[] = [];
   const fields: [keyof typeof WEIGHT, string[]][] = [
@@ -388,7 +456,9 @@ export function conceptScore(concept: Concept, index: JobIndex): number {
   if (meta.mode && job.work_mode === meta.mode) hits.push(WEIGHT.mode);
   if (meta.visa && job.visa_sponsorship === "yes") hits.push(WEIGHT.visa);
   if (meta.lang && job.languages_required.includes(meta.lang)) hits.push(WEIGHT.lang);
-  if (concept.city && index.citySlugs.includes(concept.city)) hits.push(WEIGHT.city);
+  if (concept.city && (concept.cities ?? [concept.city]).some((city) => index.citySlugs.includes(city))) hits.push(WEIGHT.city);
+  // Description: only for plain words ("python"), never for a place or level (a London job may name Berlin as its sister office). Weaker than any title hit.
+  if (descScore > 0 && !concept.modifier) hits.push(WEIGHT.description * Math.min(1, 0.4 + descScore * 2));
   if (hits.length === 0) return 0;
   hits.sort((a, b) => b - a);
   // The best match counts in full; other fields that also match add a little.
@@ -416,14 +486,18 @@ export type SearchRanking = {
   matchedBy: number[];
 };
 
-export function rankJobs(jobs: PublicJob[], query: Query): SearchRanking {
+/** For each job id, how well each concept fits its description (0..1), from the database function. */
+export type DescriptionScores = ReadonlyMap<number, number[]>;
+
+export function rankJobs(jobs: PublicJob[], query: Query, descriptions?: DescriptionScores): SearchRanking {
   const { concepts } = query;
   const full: Ranked[] = [];
   const partial: Ranked[] = [];
   const matchedBy = concepts.map(() => 0);
   for (const job of jobs) {
     const index = indexJob(job);
-    const scores = concepts.map((concept) => conceptScore(concept, index));
+    const fromText = descriptions?.get(job.id);
+    const scores = concepts.map((concept, at) => conceptScore(concept, index, fromText?.[at] ?? 0));
     scores.forEach((score, i) => {
       if (score > 0) matchedBy[i]++;
     });
@@ -435,4 +509,23 @@ export function rankJobs(jobs: PublicJob[], query: Query): SearchRanking {
   }
   const byScore = (a: Ranked, b: Ranked) => b.score - a.score || a.job.id - b.job.id;
   return { full: full.sort(byScore), partial: partial.sort(byScore), matchedBy };
+}
+
+
+/**
+ * For a search with no full or partial match: jobs that fit at least one of the
+ * words, the ones fitting most words (then best score) first. Shown under "Closest
+ * matches", never counted as results.
+ */
+export function closestJobs(jobs: PublicJob[], query: Query, descriptions?: DescriptionScores, limit = 10): Ranked[] {
+  const found: (Ranked & { fits: number })[] = [];
+  for (const job of jobs) {
+    const index = indexJob(job);
+    const fromText = descriptions?.get(job.id);
+    const scores = query.concepts.map((concept, at) => conceptScore(concept, index, fromText?.[at] ?? 0));
+    const fits = scores.filter((score) => score > 0).length;
+    if (fits > 0) found.push({ job, fits, score: scores.reduce((a, b) => a + b, 0) });
+  }
+  found.sort((a, b) => b.fits - a.fits || b.score - a.score || a.job.id - b.job.id);
+  return found.slice(0, limit);
 }

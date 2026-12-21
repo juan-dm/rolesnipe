@@ -1,7 +1,7 @@
 // Tests for the ranked text search (lib/public/search-rank.ts). Run: npm test
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { editDistance, fold, parseQuery, queryWithout, rankJobs, wordQuality } from "../../lib/public/search-rank";
+import { closestJobs, editDistance, fold, isSwap, parseQuery, queryWithout, rankJobs, shortTypo, wordQuality } from "../../lib/public/search-rank";
 import type { PublicJob } from "../../lib/public/jobs";
 
 let nextId = 1;
@@ -21,6 +21,7 @@ const order = (jobs: PublicJob[], q: string, cities: string[] = ["Berlin", "Muni
 describe("folding and distance", () => {
   test("fold removes accents and case", () => {
     assert.equal(fold("MÜNCHEN Zürich Köln"), "munchen zurich koln");
+    assert.equal(fold("Straße"), "strasse", "the database function folds ß to ss too");
   });
   test("a swap of neighbours is one change", () => {
     assert.equal(editDistance("teh", "the"), 1);
@@ -103,5 +104,76 @@ describe("rankJobs", () => {
   test("stack words match the stack", () => {
     const python = job({ title: "Intern", stack: ["Python", "Kubernetes"] });
     assert.deepEqual(order([python, job()], "kubernetes"), [python.id]);
+  });
+});
+
+describe("typos in short words", () => {
+  test("swapped neighbours are detected", () => {
+    assert.equal(isSwap("gmt", "gtm"), true);
+    assert.equal(isSwap("gtm", "gtm"), false);
+    assert.equal(isSwap("abc", "bca"), false);
+  });
+  test("short typos: a swap in 3 letters, one slip in 4 with the first letter right", () => {
+    assert.equal(shortTypo("sals", "sale"), true);
+    assert.equal(shortTypo("dtaa", "data"), true);
+    assert.equal(shortTypo("cfo", "cof"), true);
+    assert.equal(shortTypo("cat", "car"), false, "3 letters: swaps only");
+    assert.equal(shortTypo("dota", "data"), true);
+    assert.equal(shortTypo("zata", "data"), false, "first letter wrong");
+  });
+  test("gmt reads as gtm and aa as ai", () => {
+    assert.equal(parseQuery("gmt").concepts[0].alts.some((alt) => alt.words.join(" ") === "go to market"), true);
+    assert.equal(parseQuery("aa content").concepts[0].alts.some((alt) => alt.words.join(" ") === "artificial intelligence"), true);
+  });
+  test("a short word the jobs use is left alone", () => {
+    const vocab = new Set(["aa"]);
+    assert.equal(parseQuery("aa", [], vocab).concepts[0].alts.some((alt) => alt.words.join(" ") === "artificial intelligence"), false);
+  });
+  test("a typo in a short word still finds the job, below an exact match", () => {
+    const exact = job({ title: "Sales Intern" });
+    const typo = job({ title: "Sale Intern" });
+    const found = order([typo, exact], "sals");
+    assert.equal(found[0], exact.id, "the exact word ranks first");
+    assert.equal(found.includes(exact.id) && found.includes(typo.id), true);
+  });
+});
+
+describe("several cities", () => {
+  test("two cities side by side are one OR concept", () => {
+    const query = parseQuery("intern berlin munich", ["Berlin", "Munich"]);
+    assert.equal(query.concepts.length, 2);
+    assert.deepEqual(query.concepts[1].cities, ["berlin", "munich"]);
+  });
+  test("a job in either city is a full match; another city is not", () => {
+    const berlin = job({ title: "Backend Intern", cities: ["Berlin"] });
+    const munich = job({ title: "Backend Intern", cities: ["Munich"] });
+    const london = job({ title: "Backend Intern", cities: ["London"], countries: ["GB"] });
+    const { full, partial } = rankJobs([berlin, munich, london], parseQuery("intern berlin munich", ["Berlin", "Munich", "London"]));
+    assert.deepEqual(full.map((r) => r.job.id).sort(), [berlin.id, munich.id].sort());
+    assert.deepEqual(partial.map((r) => r.job.id), [london.id]);
+  });
+});
+
+describe("description scores and closest matches", () => {
+  test("a description match counts for a plain word, weaker than a title match", () => {
+    const inTitle = job({ title: "Terraform Engineer" });
+    const inText = job({ title: "Platform Engineer" });
+    const none = job({ title: "Platform Engineer" });
+    const query = parseQuery("terraform", ["Berlin"]);
+    const { full } = rankJobs([inText, none, inTitle], query, new Map([[inText.id, [0.3]]]));
+    assert.deepEqual(full.map((r) => r.job.id), [inTitle.id, inText.id]);
+  });
+  test("a description never satisfies a place or a level", () => {
+    const london = job({ title: "Backend Intern", cities: ["London"], countries: ["GB"] });
+    const query = parseQuery("berlin", ["Berlin", "London"]);
+    const { full } = rankJobs([london], query, new Map([[london.id, [0.9]]]));
+    assert.equal(full.length, 0);
+  });
+  test("closestJobs lists jobs that fit some words, most words first", () => {
+    const both = job({ title: "Backend Engineer" });
+    const one = job({ title: "Backend Analyst" });
+    const query = parseQuery("backend engineer plumber", []);
+    assert.deepEqual(closestJobs([one, both], query).map((r) => r.job.id), [both.id, one.id]);
+    assert.deepEqual(closestJobs([one, both], parseQuery("zzzqx", [])), []);
   });
 });

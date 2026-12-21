@@ -50,13 +50,19 @@ A listing counts as right only when the whole field matches (for lists, the same
 
 ## Search results
 
-Search is ranked text search (synonyms, typo tolerance, title above other fields, phrase bonus; words never hide roles). It is scored on 325 frozen jobs with queries and relevance labels made by Claude subagents that never saw the search code. Run `npm run search-eval` (add `-- --heldout` for the second set).
+Search is ranked text search (synonyms, typo tolerance, title above other fields, phrase bonus; words never hide roles). It is scored on 325 frozen jobs with queries and relevance labels made by Claude subagents that never saw the search code. Run `npm run search-eval` (add `-- --heldout`, `-- --typos`, or `-- --no-desc`; the description scores call the public database function, so load `.env.local`).
 
 | Set | Search | recall@10 | precision@5 | first hit at #1 | MRR |
 |---|---|---|---|---|---|
 | Held-out (36 queries + 4 nonsense) | old (words became filters) | 53.9% | 51.9% | 58.3% | 0.604 |
-| Held-out | new, first run | 79.6% | 80.6% | 88.9% | 0.890 |
-| Held-out | new, after vocabulary fixes found in its misses and review fixes | 90.4% | 89.4% | 88.9% | 0.925 |
+| **Held-out, clean first run** | new | **79.6%** | 80.6% | 88.9% | 0.890 |
+| Held-out, after fixes from its own misses | new (vocabulary + review fixes) | 90.4% | 89.4% | 88.9% | 0.925 |
+| Typos (18 queries + 1 nonsense) | new, title and fields | 85.8% | 85.3% | 94.4% | 0.963 |
+| Typos | new, plus description scores | 86.9% | 85.3% | 94.4% | 0.963 |
+
+**79.6% is the honest number**: the held-out set was written and labelled after the ranking was frozen, and this was the first and only look. The 90.4% row is the same queries after I fixed the causes of their misses (new vocabulary such as "g2m" and "finance"), so it is no longer a clean test; it is shown as "after fixes". A fresh held-out set of 20 queries is still to be made. The typo set is new (written for the typo fixes) and its own labels were made blind; it is a dev set, not clean.
+
+Search also looks inside job descriptions through a database function that returns only job ids and scores, never text (`supabase/migrations/20261221154047_job_search_text.sql`). It counts for plain words only, weaker than any title match. Effect on the old sets (recall@10 / precision@5, without → with): dev 98.0 / 99.0 → 98.0 / 98.5, test 89.2 / 94.4 → 87.2 / 90.0, held-out 90.4 / 89.4 → 91.3 / 90.0: no clear gain on 325 jobs, so it stays weak on purpose.
 
 The first 64 queries were used to tune and are not clean (dev 98.0% recall, test 89.2%, see `docs/decisions.md`). Labels are Claude's, the job set is small, and one query is worth about 2.5 points.
 

@@ -28,6 +28,7 @@ If create-next-app refuses because the folder isn't empty, scaffold in a temp fo
 - Log LLM token usage and cost on every extraction run. User-facing AI features get per-user metering and caps.
 - Any change to extraction prompts or the model means rerunning the evals and updating the README results table.
 - Never commit `CLAUDE.local.md` or `private/`. Keep both in `.gitignore`.
+- **No schema changes on production through the Supabase MCP** (`apply_migration`, or DDL through `execute_sql`). Put every change in a file in `supabase/migrations/`, show Juan the exact SQL and say what each `drop`, `delete`, `alter` and `revoke` does, run `npx supabase db push --dry-run` (linked project) and show its output, and apply only after Juan says yes. A declined migration stays declined: no workaround through another tool. The MCP is for read-only `select` queries.
 
 ## How to work in this repo
 1. Before writing code, explain the plan in plain words and list the files you'll create or change. Wait for an OK.
