@@ -1,6 +1,6 @@
 "use client";
 // The homepage's motion: the big numbers count up and the role bars draw in,
-// once, together; the hero card floats gently (yoyo) for as long as the page is open. Also starts Lenis (smooth scrolling) for
+// once, together; the sections under the hero ease in as they scroll into view; the hero card floats gently (yoyo) for as long as the page is open. Also starts Lenis (smooth scrolling) for
 // this page only: it is mounted by app/page.tsx and nowhere else, never on the
 // job lists. Both are skipped when the visitor prefers reduced motion. The
 // server renders the final numbers, so without JavaScript the page is complete.
@@ -44,9 +44,29 @@ export function HomeMotion({ children }: { children: React.ReactNode }) {
           );
         });
         timeline.from(root.current?.querySelectorAll("[data-bar]") ?? [], { scaleX: 0, duration: 0.9, ease: "power3.out", stagger: 0.07 }, 0.15);
+        // Sections below the fold ease in once as they scroll into view. The cards' tilt is the CSS
+        // `rotate` property, so moving them with transform keeps it.
+        const revealed = root.current?.querySelectorAll<HTMLElement>("[data-reveal]") ?? [];
+        gsap.set(revealed, { opacity: 0, y: 28 });
+        const seen = new IntersectionObserver(
+          (entries) => {
+            entries
+              .filter((entry) => entry.isIntersecting)
+              .forEach((entry, index) => {
+                gsap.to(entry.target, { opacity: 1, y: 0, duration: 0.8, delay: index * 0.1, ease: "power2.out" });
+                seen.unobserve(entry.target);
+              });
+          },
+          { threshold: 0.15 },
+        );
+        revealed.forEach((el) => seen.observe(el));
         const card = root.current?.querySelector("[data-float]");
         if (card) gsap.to(card, { y: -10, duration: 3, ease: "sine.inOut", yoyo: true, repeat: -1 });
-        return () => lenis.destroy();
+        return () => {
+          seen.disconnect();
+          gsap.set(revealed, { clearProps: "opacity,transform" });
+          lenis.destroy();
+        };
       });
       return () => mm.revert();
     },

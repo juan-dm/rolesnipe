@@ -1,46 +1,64 @@
-// The six roles as a table: how many early-career jobs each has (the bar is
-// that count against the biggest role) and the cities with the most of them.
-// Used on the home page and on /jobs. The numbers and bars are plain HTML; on
-// the home page HomeMotion draws them in once (data-count, data-bar).
+// The six roles as cards: how many early-career jobs each has (the bar is that
+// count against the biggest role) and its top cities as links to the role × city
+// pages. Used on the home page and on /jobs. The title and each city pill are
+// separate links (no link inside a link); numbers and bars are plain HTML and,
+// on the home page, HomeMotion draws them in once (data-count, data-bar).
 import Link from "next/link";
 import { formatCount } from "../../lib/public/home";
-import { citiesOf, earlyCareer, ROLES, type PublicJob } from "../../lib/public/jobs";
+import { roleCards, splitLastWord } from "../../lib/public/home-sections";
+import type { PublicJob } from "../../lib/public/jobs";
 
-export function RoleTable({ jobs }: { jobs: PublicJob[] }) {
-  const early = earlyCareer(jobs);
-  const rows = ROLES.map((role) => {
-    const ofRole = early.filter((job) => job.role_family === role.family);
-    return { role, count: ofRole.length, cities: citiesOf(ofRole).slice(0, 5) };
-  });
-  const biggest = Math.max(1, ...rows.map((row) => row.count));
+// Pastel tags from the tokens; ink text on all of them.
+const TAGS = ["bg-tag-mint", "bg-tag-peach", "bg-tag-blush"] as const;
+
+export function RoleTable({ jobs, heading = "h2" }: { jobs: PublicJob[]; heading?: "h2" | "h3" }) {
+  const cards = roleCards(jobs);
+  const biggest = Math.max(1, ...cards.map((card) => card.count));
+  const Heading = heading;
   return (
-    <ul className="border-t border-foreground">
-      {rows.map(({ role, count, cities }) => (
-        <li key={role.slug} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-b border-rule py-3 md:grid-cols-[minmax(0,15rem)_minmax(0,12rem)_1fr] md:items-center">
-          <h2 className="font-semibold">
-            <Link href={`/jobs/${role.slug}`} className="hover:underline">
-              {role.label}
-            </Link>
-          </h2>
-          <div className="flex items-center gap-3 justify-self-end md:justify-self-stretch">
-            <span className="min-w-9 text-right text-lg font-bold tabular-nums" data-count={count}>
-              {formatCount(count)}
-            </span>
-            <span className="hidden h-2.5 flex-1 md:block" aria-hidden="true">
-              <span className="bar block h-full origin-left rounded-r-sm" data-bar style={{ width: `${Math.max(3, (count / biggest) * 100)}%` }} />
-            </span>
-          </div>
-          <ul className="col-span-2 flex flex-wrap gap-x-4 text-sm md:col-span-1">
-            {cities.map((city) => (
-              <li key={city.slug}>
-                <Link href={`/jobs/${role.slug}/${city.slug}`} className="inline-block py-1.5 text-muted underline decoration-rule hover:text-foreground hover:decoration-foreground">
-                  {city.name} <span className="tabular-nums">{city.count}</span>
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {cards.map(({ role, count, share, cities }, index) => {
+        const [lead, last] = splitLastWord(role.label);
+        return (
+          <li
+            key={role.slug}
+            className="group flex flex-col rounded-3xl border border-rule bg-surface p-6 shadow-[0_18px_40px_-28px_rgba(22,25,26,0.5)] motion-safe:transition-transform motion-safe:duration-300 hover:-translate-y-1 focus-within:-translate-y-1"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <Heading className="display text-xl text-balance sm:text-2xl">
+                <Link href={`/jobs/${role.slug}`} className="underline decoration-transparent hover:decoration-foreground">
+                  {lead}
+                  <span className="serif text-[1.1em]">{last}</span>
                 </Link>
-              </li>
-            ))}
-          </ul>
-        </li>
-      ))}
+              </Heading>
+              <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold text-tag-ink ${TAGS[index % TAGS.length]}`}>
+                {Math.round(share * 100)}% of roles
+              </span>
+            </div>
+            <div className="mt-6 flex items-baseline gap-2">
+              <span className="numeral text-6xl" data-count={count}>
+                {formatCount(count)}
+              </span>
+              <span className="text-sm text-muted">open roles</span>
+            </div>
+            <div className="mt-4 h-2 rounded-full bg-rule/60" aria-hidden="true">
+              <span className="bar block h-full origin-left rounded-full" data-bar style={{ width: `${Math.max(3, (count / biggest) * 100)}%` }} />
+            </div>
+            <ul className="mt-6 flex flex-wrap gap-2" aria-label={`Top cities for ${role.label}`}>
+              {cities.map((city) => (
+                <li key={city.slug}>
+                  <Link
+                    href={`/jobs/${role.slug}/${city.slug}`}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-rule px-4 text-sm hover:border-foreground"
+                  >
+                    {city.name} <span className="font-bold tabular-nums">{city.count}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </li>
+        );
+      })}
     </ul>
   );
 }
