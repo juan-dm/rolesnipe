@@ -1,0 +1,25 @@
+HELD-OUT 2 set (no descriptions): 17 queries with answers, 3 with none
+recall@10        58.8%
+precision@5     50.0%
+first hit at #1  47.1%   in top 3 52.9%   MRR 0.500   never found 7
+nonsense -> 0    3/3
+h201 role, city, typo "compliace analyst internship in London" recall 100% first 1 prec 100% returned 2
+h202 role, level, city "juridische stage in Amsterdam"    recall 100% first 6 prec 0% returned 11
+h203 role, level, city "prácticas de ingeniería de datos en Barcelona" recall 100% first 1 prec 100% returned 1
+h204 role alternatives, level, city "Werkstudent Einkauf oder Logistik München" recall 0% first - prec 0% returned 0
+h205 role, apprenticeship, city "alternance en recrutement à Paris" recall 100% first 1 prec 100% returned 3
+h206 specialty, level, city "entry-level embedded software jobs in Karlsruhe" recall 100% first 1 prec 100% returned 7
+h207 role, level, city "junior iOS developer in Helsinki" none, returned 0
+h208 role, duration, city "six-month event planning placement in Paris" recall 0% first - prec 0% returned 0
+h209 role, city, language "redactor junior en Madrid que hable noruego" recall 0% first - prec 0% returned 0
+h210 specialty, level, city "Praktikum für Robotik in Stuttgart" recall 100% first 3 prec 50% returned 7
+h211 role, season, city "any summer coding internships in Vienna" recall 0% first - prec 0% returned 0
+h212 specialty, work mode, country "cybersécurité GRC junior en télétravail en France" recall 100% first 1 prec 100% returned 1
+h213 role, apprenticeship, city "Ausbildung zum Mediengestalter in Leipzig" none, returned 0
+h214 role, city, work mode "junior accountmanager Amsterdam hybride" recall 100% first 1 prec 100% returned 3
+h215 industry, level, country "insurance graduate programme in France" recall 100% first 1 prec 100% returned 3
+h216 role, city, typo "junior maintenance enginer in Derby" recall 100% first 1 prec 100% returned 1
+h217 role, level, city "stage en contrôle de gestion à Bordeaux" recall 0% first - prec 0% returned 1
+h218 role, student status, city "Teilzeit neben dem Studium im IT-Support in Berlin" recall 0% first - prec 0% returned 0
+h219 specialty, level, city "prácticas de animación 3D en Sevilla" none, returned 0
+h220 specialty, city, degree level "AI research internship in Warsaw for a master's student" recall 0% first - prec 0% returned 0

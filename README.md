@@ -50,7 +50,7 @@ A listing counts as right only when the whole field matches (for lists, the same
 
 ## Search results
 
-Search is ranked text search (synonyms, typo tolerance, title above other fields, phrase bonus; words never hide roles). It is scored on 325 frozen jobs with queries and relevance labels made by Claude subagents that never saw the search code. Run `npm run search-eval` (add `-- --heldout`, `-- --typos`, or `-- --no-desc`; the description scores call the public database function, so load `.env.local`).
+Search is ranked text search (synonyms, typo tolerance, title above other fields, phrase bonus; words never hide roles). The search eval uses 325 frozen jobs. Claude subagents labelled the earlier sets. Separate Codex Sol agents wrote and labelled the fresh set without access to the search code or its results. Run `npm run search-eval -- --heldout2 --no-desc --verbose` for the frozen title-and-fields benchmark. The older sets use `--heldout` or `--typos`. Description scoring calls the public database function and needs `.env.local` loaded.
 
 | Set | Search | recall@10 | precision@5 | first hit at #1 | MRR |
 |---|---|---|---|---|---|
@@ -59,8 +59,11 @@ Search is ranked text search (synonyms, typo tolerance, title above other fields
 | Held-out, after fixes from its own misses | new (vocabulary + review fixes) | 90.4% | 89.4% | 88.9% | 0.925 |
 | Typos (18 queries + 1 nonsense) | new, title and fields | 85.8% | 85.3% | 94.4% | 0.963 |
 | Typos | new, plus description scores | 86.9% | 85.3% | 94.4% | 0.963 |
+| **Fresh held-out (17 with answers + 3 without)** | current, title and fields | **58.8%** | 50.0% | 47.1% | 0.500 |
 
-**79.6% is the honest number**: the held-out set was written and labelled after the ranking was frozen, and this was the first and only look. The 90.4% row is the same queries after I fixed the causes of their misses (new vocabulary such as "g2m" and "finance"), so it is no longer a clean test; it is shown as "after fixes". A fresh held-out set of 20 queries is still to be made. The typo set is new (written for the typo fixes) and its own labels were made blind; it is a dev set, not clean.
+The first run on the original held-out set scored 79.6% recall@10. Its 90.4% row followed fixes informed by that set's misses. The typo set is also a development set.
+
+The fresh held-out set includes more specific requests across five languages, including city, level, language and working-arrangement combinations. Relevant jobs appeared in the first ten for 10 of 17 answerable queries and at rank one for 8. Six answerable searches returned nothing, and all three queries with no known match returned zero. These results come from a different query set and use frozen titles and fields. The labels are model judgments on catalog fields and have no full human validation. See [the queries](evals/search/queries-heldout2.jsonl), [blind labels](evals/search/h2labels.jsonl), and [first run](evals/search/heldout2-first-run.txt).
 
 Search also looks inside job descriptions through a database function that returns only job ids and scores, never text (`supabase/migrations/20261221154047_job_search_text.sql`). It counts for plain words only, weaker than any title match. Effect on the old sets (recall@10 / precision@5, without → with): dev 98.0 / 99.0 → 98.0 / 98.5, test 89.2 / 94.4 → 87.2 / 90.0, held-out 90.4 / 89.4 → 91.3 / 90.0: no clear gain on 325 jobs, so it stays weak on purpose.
 

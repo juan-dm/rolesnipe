@@ -913,3 +913,10 @@ Juan's new direction: search-first, editorial, warm. First pass (`ui-first-pass`
 - Use the existing Git repo and its handoff notes as the shared record. Separate worktrees let both agents run without switching branches or changing files under each other.
 - Install OpenAI's Claude Code plugin for on-demand review and session transfer. Use Codex directly from the separate checkout for edits.
 - Port the two RoleSnipe session workflows and the review checklist. Reuse the pinned GSAP references and adapt pinned React and Postgres guidance from the maintainers already used by the app into short project skills. Keep the product dependencies and deployment configuration as they are.
+
+### 2026-12-21: Fresh held-out search benchmark
+
+- **Decision.** Reuse the frozen 325-job catalog and the existing scoring script. Freeze the 20 new queries and all relevance labels before the first run. Separate Sol agents wrote and labelled them without seeing the ranking code or output. The lead checked the IDs and label evidence against the catalog before scoring.
+- **Scope.** The first run evaluates titles and structured fields from the snapshot. Description scores use the current database, so they are outside this baseline. The new queries have more explicit constraints than the earlier set. Compare future variants on this set using the same mode.
+- **Result.** Of 17 answerable queries, 10 had a relevant job in the top ten and 8 had one first. Recall@10 was 58.8%, precision@5 was 50.0%, and MRR was 0.500. Three queries with no relevant job returned zero. Full output is in `evals/search/heldout2-first-run.txt`.
+- **Follow-up.** Long or constraint-heavy queries missed jobs that were present. Diagnose and tune on separate development queries, then measure a frozen candidate on a fresh set. Preserve this first run.
