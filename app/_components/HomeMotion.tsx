@@ -11,14 +11,18 @@ import "lenis/dist/lenis.css"; // only loaded with this component, so only on th
 import "./home.css"; // homepage-only styles, same reason
 import { useRef } from "react";
 import { formatCount } from "../../lib/public/home";
+import { useHydrated } from "./HydrationMark";
 
 gsap.registerPlugin(useGSAP);
 
 export function HomeMotion({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
+  // Wait until the streamed parts (hero card, live sections) have hydrated, then animate.
+  const hydrated = useHydrated(["hero", "live"]);
 
   useGSAP(
     () => {
+      if (!hydrated) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const lenis = new Lenis({ autoRaf: true });
@@ -70,7 +74,7 @@ export function HomeMotion({ children }: { children: React.ReactNode }) {
       });
       return () => mm.revert();
     },
-    { scope: root },
+    { scope: root, dependencies: [hydrated] },
   );
 
   return <div ref={root}>{children}</div>;

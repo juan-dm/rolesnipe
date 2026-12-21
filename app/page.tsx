@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { CompanyLogo } from "./_components/CompanyLogo";
 import { CanApplyChecker } from "./_components/CanApplyChecker";
 import { HeroRotator } from "./_components/HeroRotator";
+import { HydrationMark } from "./_components/HydrationMark";
 import { HomeMotion } from "./_components/HomeMotion";
 import { RoleTable } from "./_components/RoleTable";
 import { SearchBox } from "./_components/SearchBox";
@@ -29,7 +30,12 @@ const CHIPS = [
 
 async function HeroCard() {
   const pool = pickHeroPool(await getPublicJobs());
-  return pool.length > 0 ? <HeroRotator pool={pool} /> : null;
+  return (
+    <>
+      {pool.length > 0 && <HeroRotator pool={pool} />}
+      <HydrationMark name="hero" />
+    </>
+  );
 }
 
 async function Live() {
@@ -51,6 +57,7 @@ async function Live() {
         </h2>
         <RoleTable jobs={jobs} heading="h3" />
       </section>
+      <HydrationMark name="live" />
       {companies.length > 0 && (
         <section aria-labelledby="companies" className="mt-24 lg:mt-32">
           <h2 id="companies" className="display mb-8 text-balance text-3xl sm:text-5xl">
