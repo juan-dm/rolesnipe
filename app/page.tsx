@@ -43,7 +43,7 @@ function Stat({ label, value, unit, tone }: { label: string; value: number; unit
         <span className="numeral text-4xl sm:text-6xl" data-count={value}>
           {formatCount(value)}
         </span>
-        <span className="text-sm opacity-70">{unit}</span>
+        <span className="text-sm opacity-85">{unit}</span>
       </div>
     </div>
   );

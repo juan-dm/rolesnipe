@@ -1,26 +1,26 @@
 import type { Metadata } from "next";
-import { Archivo, Instrument_Serif } from "next/font/google";
+import { Fraunces, Hanken_Grotesk } from "next/font/google";
 import Link from "next/link";
 import { AuthHeader } from "./_components/AuthHeader";
 import { AuthProvider } from "./_components/AuthProvider";
 import { INDEXABLE, SITE_URL } from "../lib/public/site";
 import "./globals.css";
 
-// One family, two voices: the width axis gives a wide heavy cut for headlines
-// and numbers (see .display in globals.css) and a normal cut for reading.
-const archivo = Archivo({
-  variable: "--font-archivo",
+// Two voices (style tile option 2, 21 Dec): Hanken Grotesk for the interface and body,
+// Fraunces (a soft, high-contrast serif) for a few italic words in each headline.
+// Both are free (SIL OFL) and served by next/font from our own domain.
+const sans = Hanken_Grotesk({
+  variable: "--font-hanken",
   subsets: ["latin"],
-  axes: ["wdth"],
   display: "swap",
 });
 
-// The editorial voice: a few words of each headline are set in this italic serif.
-const serif = Instrument_Serif({
+// `opsz` is Fraunces' optical-size axis: big headline text gets the sharper, higher-contrast cut.
+const serif = Fraunces({
   variable: "--font-serif",
   subsets: ["latin"],
-  weight: "400",
-  style: ["italic", "normal"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
   display: "swap",
 });
 
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       // The page gradient lives on <html> and <html> grows with the content, so the gradient
       // is laid over the whole document, not just the first screen (globals.css, .atmosphere).
-      className={`${archivo.variable} ${serif.variable} atmosphere min-h-full antialiased`}
+      className={`${sans.variable} ${serif.variable} atmosphere min-h-full antialiased`}
     >
       <body className="flex min-h-dvh flex-col">
         <AuthProvider>

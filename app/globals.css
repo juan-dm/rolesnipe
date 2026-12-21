@@ -1,34 +1,28 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. One accent only: marker yellow, used the way a highlighter is
- * used on a printed list: as a fill behind dark text (a deadline that is close,
- * the filter that is on, the bar that counts). Never as text colour, because
- * yellow on white doesn't pass contrast. Everything else is ink on paper, so
- * the existing `border-foreground/15` and `opacity-70` classes keep working.
- */
-/*
- * Design tokens, second pass. A warm paper base with a soft sage-and-sand
- * atmosphere behind the top of each page (no purple, no blue glass). One
- * accent, signal red-orange, used for fills, marks and the crosshair, never as
- * small text: for text use --accent-ink, which passes contrast on paper.
- * --accent-soft is a pale tint for highlights behind dark text.
+ * Design tokens (style tile option 2, "Teal & Marigold", chosen by Juan 21 Dec).
+ * A cool mist page with a teal wash at the top and a cream wash at the bottom,
+ * deep teal ink, and one saturated colour: marigold. Marigold is a FILL colour
+ * (buttons, bars, dots, the crosshair) with dark ink on it, never small text:
+ * for text use --accent-ink, which passes contrast on mist. --accent-soft is a
+ * pale tint behind dark text. Fonts: Hanken Grotesk + Fraunces (layout.tsx).
  */
 :root {
-  --background: #f6f3ec;
-  --foreground: #16191a;
-  --muted: #5a6164;
-  --rule: #d8d4c8;
-  --surface: #fffdf8;
-  --accent: #e5431d;
-  --accent-ink: #b52d0b;
-  --accent-soft: #ffd9cc;
-  --on-accent: #ffffff;
-  --sage: #cfdcd2;
-  --sand: #efe2c9;
-  /* Deep forest green: map land, dark stat cards. Pastel tags (from the TeamUnity ref), always with ink text. */
-  --forest: #1d3a2c;
-  --on-forest: #f3f0e6;
+  --background: #eef2ef;
+  --foreground: #0e2a2e;
+  --muted: #3a4f53;
+  --rule: #cdd8d4;
+  --surface: #fbfcfb;
+  --accent: #f08a1c;
+  --accent-ink: #9a4f00;
+  --accent-soft: #fde3bf;
+  --on-accent: #0e2a2e;
+  --sage: #9db8ba;
+  --sand: #f3ead8;
+  /* Deep teal: map land, dark stat cards. Pastel tags (from the TeamUnity ref), always with ink text. */
+  --forest: #0f4b52;
+  --on-forest: #f1f6f4;
   --tag-blush: #fbd9d9;
   --tag-peach: #fde3cf;
   --tag-mint: #d4efe5;
@@ -39,19 +33,19 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #101412;
-    --foreground: #ecefec;
-    --muted: #a0a8a4;
-    --rule: #2b322f;
-    --surface: #171c1a;
-    --accent: #ff6a45;
-    --accent-ink: #ff8a6b;
-    --accent-soft: #4a2418;
-    --on-accent: #16191a;
-    --sage: #1d2a23;
+    --background: #0b1b1e;
+    --foreground: #e8efed;
+    --muted: #9db0b3;
+    --rule: #244043;
+    --surface: #112629;
+    --accent: #f5a042;
+    --accent-ink: #f7b366;
+    --accent-soft: #4a3218;
+    --on-accent: #0e2a2e;
+    --sage: #14363a;
     --sand: #2a2519;
-    --forest: #14261d;
-    --on-forest: #ecefec;
+    --forest: #0a3b41;
+    --on-forest: #e8efed;
     --tag-blush: #4a2a2a;
     --tag-peach: #4a3322;
     --tag-mint: #1f3a31;
@@ -67,6 +61,8 @@
   --color-muted: var(--muted);
   --color-rule: var(--rule);
   --color-surface: var(--surface);
+  --color-sage: var(--sage);
+  --color-sand: var(--sand);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
@@ -79,7 +75,7 @@
   --color-tag-ice: var(--tag-ice);
   --color-tag-lilac: var(--tag-lilac);
   --color-tag-ink: var(--tag-ink);
-  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
   --font-serif: var(--font-serif), Georgia, serif;
   --radius-sm: 3px;
 }
@@ -87,7 +83,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-archivo), system-ui, sans-serif;
+  font-family: var(--font-hanken), system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
@@ -142,9 +138,8 @@ body::after {
   background-size: 180px 180px;
 }
 
-/* Archivo is a variable font with a width axis: the wide, heavy cut is the
-   voice for big numbers; headlines use the normal width in a lighter weight
-   and mix in the serif (.serif) for a few words, like an editorial title. */
+/* Hanken Grotesk is a variable font: headlines are bold with tight tracking and
+   mix in the serif (.serif) for a few words, like an editorial title. */
 .display {
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -152,7 +147,6 @@ body::after {
 }
 .numeral {
   font-weight: 800;
-  font-variation-settings: "wdth" 112;
   letter-spacing: -0.03em;
   line-height: 1;
 }
