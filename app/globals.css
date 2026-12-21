@@ -26,6 +26,15 @@
   --on-accent: #ffffff;
   --sage: #cfdcd2;
   --sand: #efe2c9;
+  /* Deep forest green: map land, dark stat cards. Pastel tags (from the TeamUnity ref), always with ink text. */
+  --forest: #1d3a2c;
+  --on-forest: #f3f0e6;
+  --tag-blush: #fbd9d9;
+  --tag-peach: #fde3cf;
+  --tag-mint: #d4efe5;
+  --tag-ice: #d8e6fb;
+  --tag-lilac: #ead9f5;
+  --tag-ink: #1d2124;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -41,6 +50,14 @@
     --on-accent: #16191a;
     --sage: #1d2a23;
     --sand: #2a2519;
+    --forest: #14261d;
+    --on-forest: #ecefec;
+    --tag-blush: #4a2a2a;
+    --tag-peach: #4a3322;
+    --tag-mint: #1f3a31;
+    --tag-ice: #26364f;
+    --tag-lilac: #3a2c48;
+    --tag-ink: #ecefec;
   }
 }
 
@@ -54,6 +71,14 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
+  --color-forest: var(--forest);
+  --color-on-forest: var(--on-forest);
+  --color-tag-blush: var(--tag-blush);
+  --color-tag-peach: var(--tag-peach);
+  --color-tag-mint: var(--tag-mint);
+  --color-tag-ice: var(--tag-ice);
+  --color-tag-lilac: var(--tag-lilac);
+  --color-tag-ink: var(--tag-ink);
   --font-sans: var(--font-archivo), system-ui, sans-serif;
   --font-serif: var(--font-serif), Georgia, serif;
   --radius-sm: 3px;
@@ -68,13 +93,53 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* The soft atmosphere: two blurred washes behind the top of the page. Pure CSS,
-   no image, no JavaScript. Pages that want it add .atmosphere to their wrapper. */
+/* One continuous page background, set once on <body> and shared by every page:
+   a sage wash fading into paper over the first screen and a half, a sand wash
+   rising from the bottom, nothing in between. No section paints its own
+   background gradient, so there are no seams to scroll past. Both washes end in
+   the page colour exactly, and the stops follow a smooth S-curve (not a straight
+   line) so the fade has no visible start or end. A fine noise layer on top
+   (body::after) dithers the 8-bit steps of a slow gradient, which is what
+   shows up as "chunks" when scrolling. Pure CSS, no image file, no JavaScript. */
 .atmosphere {
-  background:
-    radial-gradient(60rem 28rem at 15% -8%, var(--sage), transparent 70%),
-    radial-gradient(48rem 26rem at 90% 0%, var(--sand), transparent 70%),
-    var(--background);
+  background-color: var(--background);
+  background-image:
+    linear-gradient(
+      0deg,
+      var(--sand) 0%,
+      color-mix(in srgb, var(--sand) 83%, var(--background)) 8%,
+      color-mix(in srgb, var(--sand) 50%, var(--background)) 25%,
+      color-mix(in srgb, var(--sand) 17%, var(--background)) 50%,
+      color-mix(in srgb, var(--sand) 3%, var(--background)) 75%,
+      var(--background) 100%
+    ),
+    linear-gradient(
+      180deg,
+      var(--sage) 0%,
+      color-mix(in srgb, var(--sage) 83%, var(--background)) 8%,
+      color-mix(in srgb, var(--sage) 50%, var(--background)) 25%,
+      color-mix(in srgb, var(--sage) 17%, var(--background)) 50%,
+      color-mix(in srgb, var(--sage) 3%, var(--background)) 75%,
+      var(--background) 100%
+    );
+  background-repeat: no-repeat;
+  background-size: 100% 760px, 100% 1500px;
+  background-position: bottom, top;
+}
+
+/* The dither: grey noise, blended softly over everything and fixed to the
+   window so it never scrolls or tiles visibly. It changes a pixel by a few
+   levels at most; text and borders stay crisp. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 180px 180px;
 }
 
 /* Archivo is a variable font with a width axis: the wide, heavy cut is the

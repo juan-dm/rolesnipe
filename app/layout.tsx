@@ -42,9 +42,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${serif.variable} h-full antialiased`}
+      // The page gradient lives on <html> and <html> grows with the content, so the gradient
+      // is laid over the whole document, not just the first screen (globals.css, .atmosphere).
+      className={`${archivo.variable} ${serif.variable} atmosphere min-h-full antialiased`}
     >
-      <body className="atmosphere min-h-full flex flex-col">
+      <body className="flex min-h-dvh flex-col">
         <AuthProvider>
           <header>
             <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
