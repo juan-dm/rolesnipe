@@ -7,23 +7,40 @@
  * yellow on white doesn't pass contrast. Everything else is ink on paper, so
  * the existing `border-foreground/15` and `opacity-70` classes keep working.
  */
+/*
+ * Design tokens, second pass. A warm paper base with a soft sage-and-sand
+ * atmosphere behind the top of each page (no purple, no blue glass). One
+ * accent, signal red-orange, used for fills, marks and the crosshair, never as
+ * small text: for text use --accent-ink, which passes contrast on paper.
+ * --accent-soft is a pale tint for highlights behind dark text.
+ */
 :root {
-  --background: #fafaf8;
-  --foreground: #14181a;
-  --muted: #5c6468;
-  --rule: #d9dcdb;
-  --accent: #ffd60a;
-  --on-accent: #14181a;
+  --background: #f6f3ec;
+  --foreground: #16191a;
+  --muted: #5a6164;
+  --rule: #d8d4c8;
+  --surface: #fffdf8;
+  --accent: #e5431d;
+  --accent-ink: #b52d0b;
+  --accent-soft: #ffd9cc;
+  --on-accent: #ffffff;
+  --sage: #cfdcd2;
+  --sand: #efe2c9;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0f1311;
-    --foreground: #ecefed;
-    --muted: #9aa3a0;
-    --rule: #2a312e;
-    --accent: #ffd60a;
-    --on-accent: #14181a;
+    --background: #101412;
+    --foreground: #ecefec;
+    --muted: #a0a8a4;
+    --rule: #2b322f;
+    --surface: #171c1a;
+    --accent: #ff6a45;
+    --accent-ink: #ff8a6b;
+    --accent-soft: #4a2418;
+    --on-accent: #16191a;
+    --sage: #1d2a23;
+    --sand: #2a2519;
   }
 }
 
@@ -32,9 +49,13 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-rule: var(--rule);
+  --color-surface: var(--surface);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
   --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-serif: var(--font-serif), Georgia, serif;
   --radius-sm: 3px;
 }
 
@@ -47,12 +68,21 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* The soft atmosphere: two blurred washes behind the top of the page. Pure CSS,
+   no image, no JavaScript. Pages that want it add .atmosphere to their wrapper. */
+.atmosphere {
+  background:
+    radial-gradient(60rem 28rem at 15% -8%, var(--sage), transparent 70%),
+    radial-gradient(48rem 26rem at 90% 0%, var(--sand), transparent 70%),
+    var(--background);
+}
+
 /* Archivo is a variable font with a width axis: the wide, heavy cut is the
-   site's voice for headlines and big numbers; body text uses the normal width. */
+   voice for big numbers; headlines use the normal width in a lighter weight
+   and mix in the serif (.serif) for a few words, like an editorial title. */
 .display {
-  font-weight: 800;
-  font-variation-settings: "wdth" 118;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1.02;
 }
 .numeral {
@@ -61,16 +91,26 @@ body {
   letter-spacing: -0.03em;
   line-height: 1;
 }
+.serif {
+  font-family: var(--font-serif), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
 
-/* The highlighter. */
+/* A pale highlight behind dark text (a deadline that is close, a filter that is on). */
 .marker {
+  background: var(--accent-soft);
+  color: var(--foreground);
+}
+/* A solid accent fill with no text on it (bars, dots). */
+.bar {
   background: var(--accent);
-  color: var(--on-accent);
 }
 
 a { text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; }
-::selection { background: var(--accent); color: var(--on-accent); }
+::selection { background: var(--accent-soft); color: var(--foreground); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }

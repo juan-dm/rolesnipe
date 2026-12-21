@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
+import { Archivo, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import { AuthHeader } from "./_components/AuthHeader";
 import { AuthProvider } from "./_components/AuthProvider";
@@ -12,6 +12,15 @@ const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
   axes: ["wdth"],
+  display: "swap",
+});
+
+// The editorial voice: a few words of each headline are set in this italic serif.
+const serif = Instrument_Serif({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["italic", "normal"],
   display: "swap",
 });
 
@@ -33,16 +42,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${archivo.variable} h-full antialiased`}
+      className={`${archivo.variable} ${serif.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <AuthProvider>
-          <header className="border-b border-rule">
-            <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-              <Link href="/" className="display text-lg">
+          <header>
+            <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+              {/* Plain-text placeholder: the logo is not chosen yet (private/ui-second-pass/logo/). */}
+              <Link href="/" className="display text-xl">
                 RoleSnipe
               </Link>
               <div className="flex items-center gap-5 text-sm">
+                <Link href="/search" className="hover:underline">
+                  Search
+                </Link>
                 <Link href="/jobs" className="hover:underline">
                   Roles
                 </Link>
