@@ -1,7 +1,7 @@
 // Tests for lib/public/hero.ts: which job and companies the homepage shows. Run: npm test
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { eligibilityScore, heroScore, pickHeroJob, topCompanies } from "../../lib/public/hero";
+import { eligibilityScore, heroScore, pickHeroJob, pickHeroPool, topCompanies } from "../../lib/public/hero";
 import type { PublicJob } from "../../lib/public/jobs";
 
 function job(over: Partial<PublicJob>): PublicJob {
@@ -75,5 +75,43 @@ describe("topCompanies", () => {
       { slug: "a", name: "A", count: 1 },
       { slug: "b", name: "B", count: 1 },
     ]);
+  });
+});
+
+describe("pickHeroPool", () => {
+  const wk = (id: number, slug: string, over: Partial<PublicJob> = {}) => job({ id, company_slug: slug, company_name: slug, ...over });
+
+  test("covers each role type before repeating one, one job per company", () => {
+    const pool = pickHeroPool([
+      wk(1, "stripe", { role_family: "swe", level: "intern" }),
+      wk(2, "google", { role_family: "swe", level: "intern" }),
+      wk(3, "palantir", { role_family: "ai", level: "intern" }),
+      wk(4, "databricks", { role_family: "product", level: "graduate" }),
+      wk(5, "stripe", { role_family: "data", level: "intern" }),
+    ], 3, 1);
+    assert.deepEqual(pool.map((j) => j.id).sort(), [1, 3, 4]);
+    assert.equal(new Set(pool.map((j) => j.company_slug)).size, pool.length);
+  });
+  test("the best-read job of a type goes first", () => {
+    const pool = pickHeroPool([wk(1, "stripe"), wk(2, "google", FULL)], 1, 1);
+    assert.equal(pool[0].id, 2);
+  });
+  test("skips unknown companies, growth roles, other levels, no city", () => {
+    const pool = pickHeroPool([
+      wk(1, "nobody-co"),
+      wk(2, "stripe", { role_family: "growth_gtm" }),
+      wk(3, "google", { level: "other" }),
+      wk(4, "meta", { cities: [] }),
+    ], 12, 0);
+    assert.deepEqual(pool, []);
+  });
+  test("fills with other tech jobs when well-known companies give too few", () => {
+    const pool = pickHeroPool([wk(1, "stripe"), wk(2, "nobody-co"), wk(3, "other-co")], 12, 3);
+    assert.deepEqual(pool.map((j) => j.id).sort(), [1, 2, 3]);
+  });
+  test("a closed job is gone once the input no longer has it", () => {
+    const open = [wk(1, "stripe"), wk(2, "google")];
+    assert.equal(pickHeroPool(open, 12, 1).length, 2);
+    assert.equal(pickHeroPool(open.slice(1), 12, 1).length, 1);
   });
 });

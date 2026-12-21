@@ -7,13 +7,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CompanyLogo } from "./_components/CompanyLogo";
 import { CanApplyChecker } from "./_components/CanApplyChecker";
-import { HeroJobCard } from "./_components/HeroJobCard";
+import { HeroRotator } from "./_components/HeroRotator";
 import { HomeMotion } from "./_components/HomeMotion";
 import { RoleTable } from "./_components/RoleTable";
 import { SearchBox } from "./_components/SearchBox";
 import { WhatWeRead } from "./_components/WhatWeRead";
 import { checkJobs } from "../lib/public/can-apply";
-import { pickHeroJob, topCompanies } from "../lib/public/hero";
+import { pickHeroPool, topCompanies } from "../lib/public/hero";
 import { getPublicJobs } from "../lib/public/queries";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -28,8 +28,8 @@ const CHIPS = [
 ];
 
 async function HeroCard() {
-  const hero = pickHeroJob(await getPublicJobs());
-  return hero ? <HeroJobCard job={hero} /> : null;
+  const pool = pickHeroPool(await getPublicJobs());
+  return pool.length > 0 ? <HeroRotator pool={pool} /> : null;
 }
 
 async function Live() {

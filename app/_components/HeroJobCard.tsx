@@ -19,7 +19,7 @@ function Fact({ label, value, stated }: { label: string; value: string; stated: 
       <dt className="text-xs text-muted">{label}</dt>
       <dd className="mt-0.5 flex items-center gap-1.5 text-sm font-semibold">
         {stated && <Check />}
-        {value}
+        <span className="truncate">{value}</span>
       </dd>
     </div>
   );
@@ -36,7 +36,7 @@ export function HeroJobCard({ job }: { job: PublicJob }) {
   const languages = job.languages_required.map((code) => LANGUAGE_NAMES[code] ?? code.toUpperCase()).join(", ");
   const visa = job.visa_sponsorship === "yes" ? "Sponsored" : job.visa_sponsorship === "no" ? "Not sponsored" : "Not stated";
   const title = applyUrl ? (
-    <a href={applyUrl} target="_blank" rel="noopener noreferrer" className="inline-block py-1 underline decoration-transparent hover:decoration-foreground">
+    <a href={applyUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-transparent hover:decoration-foreground">
       {job.title}
     </a>
   ) : (
@@ -48,10 +48,10 @@ export function HeroJobCard({ job }: { job: PublicJob }) {
       <article data-float className="home-tilt home-card mx-auto w-full max-w-[34rem] rounded-3xl border border-rule bg-surface p-5 sm:p-6">
         <div className="flex items-start gap-3">
           <CompanyLogo name={job.company_name} slug={job.company_slug} size={44} />
-          <div className="min-w-0">
-            <p className="text-lg leading-snug font-semibold">{title}</p>
-            <p className="text-sm text-muted">
-              <Link href={`/companies/${job.company_slug}`} className="inline-block py-1 underline decoration-rule hover:decoration-foreground">
+          <div className="min-w-0 flex-1">
+            <p className="line-clamp-2 min-h-[3.1rem] text-lg leading-snug font-semibold">{title}</p>
+            <p className="truncate text-sm text-muted">
+              <Link href={`/companies/${job.company_slug}`} className="underline decoration-rule hover:decoration-foreground">
                 {job.company_name}
               </Link>
               {" · "}
@@ -65,7 +65,7 @@ export function HeroJobCard({ job }: { job: PublicJob }) {
           <Fact label="Visa" value={visa} stated={job.visa_sponsorship !== "not_stated"} />
           <Fact label="Deadline" value={job.deadline ? formatDate(job.deadline) : "Not stated"} stated={job.deadline !== null} />
         </dl>
-        <p className="marker mt-4 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold">
+        <p className="marker mt-4 inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-semibold">
           <Check />
           {years ? `Open to ${years} graduates` : "Eligibility read from the posting"}
         </p>
