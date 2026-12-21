@@ -23,15 +23,33 @@ export default async function RolePage({ params }: PageProps<"/jobs/[role]">) {
   const cities = citiesOf(jobs);
   return (
     <main className="flex flex-col gap-6">
-      <div>
-        <h1 className="display text-3xl sm:text-4xl">{role.label}: internships, graduate and junior roles</h1>
-        <p className="mt-1 text-sm text-muted">{jobs.length} open roles. Pick a city.</p>
-      </div>
+      <header>
+        <nav aria-label="Breadcrumb" className="text-sm text-muted">
+          <ol className="flex flex-wrap items-center gap-x-2">
+            <li>
+              <Link href="/jobs" className="inline-block py-1.5 text-foreground underline decoration-rule hover:decoration-foreground">
+                Roles
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page">{role.label}</li>
+          </ol>
+        </nav>
+        <h1 className="display mt-2 text-3xl sm:text-5xl">
+          <span className="serif">{role.label}</span>: internships, graduate and junior roles
+        </h1>
+        <p className="mt-3 text-muted">
+          <span className="numeral text-xl text-foreground">{jobs.length}</span> open roles. Pick a city.
+        </p>
+      </header>
       <ul className="flex flex-wrap gap-2">
         {cities.map((city) => (
           <li key={city.slug}>
-            <Link href={`/jobs/${role.slug}/${city.slug}`} className="rounded-sm border border-rule px-3 py-1 text-sm hover:border-foreground">
-              {city.name} ({city.count})
+            <Link
+              href={`/jobs/${role.slug}/${city.slug}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-rule bg-surface px-4 text-sm hover:border-foreground"
+            >
+              {city.name} <span className="text-muted">{city.count}</span>
             </Link>
           </li>
         ))}

@@ -9,16 +9,16 @@ const MODE_LABELS = { onsite: "On site", hybrid: "Hybrid", remote: "Remote" } as
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-1 text-sm font-semibold">{title}</legend>
-      <div className="flex flex-col gap-1 text-sm">{children}</div>
+      <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">{title}</legend>
+      <div className="flex flex-col gap-0.5 text-sm">{children}</div>
     </fieldset>
   );
 }
 
 function Check({ name, value, label, checked }: { name: string; value: string; label: string; checked: boolean }) {
   return (
-    <label className="flex items-center gap-2">
-      <input type="checkbox" name={name} value={value} defaultChecked={checked} className="size-4 accent-[var(--foreground)]" />
+    <label className="flex min-h-11 cursor-pointer items-center gap-2.5 lg:min-h-8">
+      <input type="checkbox" name={name} value={value} defaultChecked={checked} className="size-5 accent-[var(--foreground)] lg:size-4" />
       {label}
     </label>
   );
@@ -29,7 +29,7 @@ function Check({ name, value, label, checked }: { name: string; value: string; l
 export function FilterForm({ filters, path, thisYear, hidden }: { filters: Filters; path: string; thisYear: number; hidden?: Record<string, string> }) {
   const years = Array.from({ length: 6 }, (_, i) => thisYear + i);
   return (
-    <form method="get" action={path} className="border-t border-foreground pt-3">
+    <form method="get" action={path} className="rounded-2xl border border-rule bg-surface p-4">
       {Object.entries(hidden ?? {}).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
@@ -40,7 +40,7 @@ export function FilterForm({ filters, path, thisYear, hidden }: { filters: Filte
           ))}
         </Group>
         <Group title="I graduate in">
-          <select name="year" aria-label="Graduation year" defaultValue={filters.gradYear ?? ""} className="rounded-sm border border-foreground/40 bg-background px-2 py-1">
+          <select name="year" aria-label="Graduation year" defaultValue={filters.gradYear ?? ""} className="min-h-11 rounded-lg border border-foreground/40 bg-background px-2 lg:min-h-9">
             <option value="">Any year</option>
             {years.map((year) => (
               <option key={year} value={year}>
@@ -63,18 +63,18 @@ export function FilterForm({ filters, path, thisYear, hidden }: { filters: Filte
           <span className="text-xs text-muted">These two only show jobs that say so.</span>
         </Group>
         <Group title="Sort by">
-          <select name="sort" aria-label="Sort by" defaultValue={filters.sort} className="rounded-sm border border-foreground/40 bg-background px-2 py-1">
+          <select name="sort" aria-label="Sort by" defaultValue={filters.sort} className="min-h-11 rounded-lg border border-foreground/40 bg-background px-2 lg:min-h-9">
             <option value="deadline">Deadline</option>
             <option value="newest">Newest</option>
           </select>
         </Group>
       </div>
-      <div className="mt-4 flex items-center gap-4">
-        <button type="submit" className="rounded-sm bg-foreground px-4 py-1.5 text-sm font-semibold text-background">
+      <div className="mt-5 flex items-center gap-4">
+        <button type="submit" className="min-h-11 rounded-full bg-foreground px-5 text-sm font-semibold text-background hover:opacity-90 lg:min-h-9">
           Show jobs
         </button>
         {isFiltered(filters) && (
-          <Link href={hidden && Object.keys(hidden).length > 0 ? `${path}?${new URLSearchParams(hidden).toString()}` : path} className="text-sm underline">
+          <Link href={hidden && Object.keys(hidden).length > 0 ? `${path}?${new URLSearchParams(hidden).toString()}` : path} className="inline-flex min-h-11 items-center text-sm underline lg:min-h-0">
             Reset
           </Link>
         )}

@@ -6,18 +6,12 @@
 import Link from "next/link";
 import { SaveButton } from "./SaveButton";
 import { SavedBy } from "./SavedCounts";
-import { formatDate, formatPay, formatStart, LANGUAGE_NAMES, LEVEL_LABELS, safeHttpUrl, type PublicJob } from "../../lib/public/jobs";
+import { deadlineIsSoon, formatDate, formatPay, formatStart, LANGUAGE_NAMES, LEVEL_LABELS, safeHttpUrl, type PublicJob } from "../../lib/public/jobs";
 
 /** Grid shared with the header row in JobsView, so the columns line up. */
 export const JOB_GRID = "md:grid-cols-[minmax(0,1fr)_5.5rem_7.5rem_8rem_6.5rem_4.5rem]";
 
-const SOON_DAYS = 14;
-
-/** True when the deadline is today or within the next 14 days. `today` is "YYYY-MM-DD". */
-export function deadlineIsSoon(deadline: string, today: string): boolean {
-  const days = (Date.parse(deadline) - Date.parse(today)) / 86_400_000;
-  return days >= 0 && days <= SOON_DAYS;
-}
+export { deadlineIsSoon };
 
 function Cell({ label, children }: { label: string; children: React.ReactNode }) {
   return (
