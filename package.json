@@ -17,6 +17,7 @@
     "extract": "tsx scripts/extract.ts",
     "eval": "tsx scripts/eval.ts",
     "rls-check": "tsx scripts/rls-check.ts",
+    "make-logo-paths": "tsx scripts/make-logo-paths.ts",
     "saved-counts-check": "tsx scripts/saved-counts-check.ts"
   },
   "dependencies": {
@@ -44,6 +45,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "shadcn": "^4.24.1",
+    "simple-icons": "^16.41.0",
     "supabase": "^3.6.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",

@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { JobsView } from "../../_components/JobsView";
-import { StatsPanel } from "../../_components/StatsPanel";
+import { CompanyLogo } from "../../_components/CompanyLogo";
+import { CompanyStats } from "../../_components/CompanyStats";
 import { earlyCareer, safeHttpUrl, statsOf } from "../../../lib/public/jobs";
 import { getCompany, getPublicJobs } from "../../../lib/public/queries";
 import { companyParams } from "../../../lib/public/static-params";
@@ -30,21 +31,26 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
 
   return (
     <main className="flex flex-col gap-6">
-      <div>
-        <h1 className="display text-3xl sm:text-4xl">{company.name}</h1>
-        <p className="mt-1 text-sm text-muted">
-          {company.category ? `${company.category.replaceAll("_", " ")}. ` : ""}
-          Offices in {company.countries.join(", ")}.
-          {website && (
-            <>
-              {" "}
-              <a href={website} target="_blank" rel="noopener noreferrer" className="underline">
-                Company website
-              </a>
-            </>
-          )}
-        </p>
-      </div>
+      <header className="flex items-center gap-4">
+        <CompanyLogo name={company.name} slug={company.slug} size={64} />
+        <div>
+          <h1 className="display text-3xl sm:text-5xl">
+            <span className="serif font-normal">Early careers at</span> {company.name}
+          </h1>
+          <p className="mt-1.5 text-sm text-muted">
+            {company.category ? `${company.category.replaceAll("_", " ")} · ` : ""}
+            Offices in {company.countries.join(", ")}
+            {website && (
+              <>
+                {" · "}
+                <a href={website} target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">
+                  Company website
+                </a>
+              </>
+            )}
+          </p>
+        </div>
+      </header>
       {jobs.length === 0 ? (
         <div>
           <p>No open early-career roles right now.</p>
@@ -56,7 +62,7 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
         </div>
       ) : (
         <>
-          <StatsPanel stats={statsOf(jobs)} />
+          <CompanyStats jobs={jobs} stats={statsOf(jobs)} />
           <Suspense fallback={<p className="text-sm text-muted">Loading jobs…</p>}>
             <JobsView jobs={jobs} searchParams={searchParams} path={`/companies/${company.slug}`} showCompany={false} />
           </Suspense>
