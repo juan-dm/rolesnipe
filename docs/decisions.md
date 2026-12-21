@@ -907,3 +907,9 @@ Juan's new direction: search-first, editorial, warm. First pass (`ui-first-pass`
 - **Public key check (anon key, 21 Dec):** `select description`, `select description_hash`, `select *` on `jobs`, `public_jobs.description` and `job_search_text` are all refused; the function works (81 ms) and returns only job_id, term_idx, score; 20 terms are cut to 8. Known limit: a score above 0 tells a caller the description contains a word (an oracle on public text), the reason the function never returns text or positions.
 - **Eval:** typo set `evals/search/queries-typos.jsonl` + `tlabels.jsonl` (19 queries, labelled blind by a subagent): recall@10 85.8% (86.9% with descriptions), first hit #1 94.4%, nothing never found. Its weakest rows equal the same query spelt right ("ml engineer" favours "AI … Value Engineer" titles; "praktikum" has a broad label), so those are ranking limits, not typo handling. Description effect on the older sets is mixed (see README), so its weight stays small. Without descriptions the old numbers did not move (98.0 / 89.2 / 90.4).
 - **README:** leads with 79.6% as the clean held-out score; 90.4% is shown as "after fixes from held-out misses". A fresh 20-query held-out set is still to do.
+
+### 2026-12-21: Share RoleSnipe context across Claude Code and Codex
+
+- Use the existing Git repo and its handoff notes as the shared record. Separate worktrees let both agents run without switching branches or changing files under each other.
+- Install OpenAI's Claude Code plugin for on-demand review and session transfer. Use Codex directly from the separate checkout for edits.
+- Port the two RoleSnipe session workflows and the review checklist. Reuse the pinned GSAP references and adapt pinned React and Postgres guidance from the maintainers already used by the app into short project skills. Keep the product dependencies and deployment configuration as they are.

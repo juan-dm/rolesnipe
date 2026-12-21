@@ -1,0 +1,11 @@
+[mcp_servers.shadcn]
+command = "node"
+args = ["node_modules/shadcn/dist/index.js", "mcp"]
+
+[mcp_servers.rolesnipe_supabase]
+url = "https://mcp.supabase.com/mcp?project_ref=vosaysttcucknfvttyvt&read_only=true&features=database,docs"
+enabled_tools = ["execute_sql", "list_tables", "list_migrations", "search_docs"]
+
+[mcp_servers.rolesnipe_vercel]
+url = "https://mcp.vercel.com"
+default_tools_approval_mode = "prompt"

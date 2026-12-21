@@ -6,6 +6,8 @@ Source of truth for where the build is. Updated by `/wrap-up` at the end of ever
 **Name and address (19 Dec):** the product is RoleSnipe, live at https://rolesnipe.vercel.app (old address redirects). Repo renamed to `juan-dm/rolesnipe`. Search Console: verified and `/sitemap.xml` submitted (Juan, 19 Dec).
 **Current step:** 7 (accounts) is built and live; its last items are postponed to launch (see "Before going public"). Step 8 (match agent) is PARKED until after launch (Juan, 21 Dec). Model chosen: Cloudflare Workers AI, Llama 3.3 70B (decisions.md, 20 Dec). UI first pass built on branch `ui-first-pass` (pushed as a branch only, preview behind Vercel login; screenshots in `private/ui-first-pass/`; production untouched), waiting for Juan's review. Step 6 is live. Step 5 (evals) is done with one known gap: role family 87% on test, under the 90% target (below). Step 3 (crawler) is done (20 Dec, watch clean). Step 4 is done. Step 2 is done for now (188 companies, 159 with verified boards; next growth Aug–Sep 2027). Step 1 is done.
 
+**21 Dec handoff on `ui-second-pass`.** The branch reached `f223e56` with ranked search, typo suggestions, multi-city search, and description scores. The last Claude Code report left the preview browser check open and the search-text hardening migration pending Juan's approval. See `docs/agent-workflow.md` for the Codex checkout and the handoff routine.
+
 ## Done
 - Step 1, 20–21 Nov:
   - GitHub repo, Next.js 16.4 + TypeScript + Tailwind, placeholder homepage.
