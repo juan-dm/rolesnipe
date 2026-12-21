@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Hanken_Grotesk } from "next/font/google";
 import Link from "next/link";
 import { AuthHeader } from "./_components/AuthHeader";
+import { Logo } from "./_components/Logo";
 import { AuthProvider } from "./_components/AuthProvider";
 import { INDEXABLE, SITE_URL } from "../lib/public/site";
 import "./globals.css";
@@ -50,9 +51,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>
           <header>
             <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-              {/* Plain-text placeholder: the logo is not chosen yet (private/ui-second-pass/logo/). */}
-              <Link href="/" className="display text-xl">
-                RoleSnipe
+              <Link href="/" aria-label="RoleSnipe home">
+                <Logo />
               </Link>
               <div className="flex items-center gap-5 text-sm">
                 <Link href="/search" className="hover:underline">
