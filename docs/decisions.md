@@ -791,3 +791,31 @@ One entry per significant decision: what was decided, the options considered, an
 - **Tested after applying:** new `scripts/saved-counts-check.ts` (`npm run saved-counts-check`): 3 real throwaway users through the public API: X (3 savers) shows 3, Y (2) never appears, each row has only `job_id` and `people`, no title or user id anywhere in the answer, signed-out still can't read `saved_jobs`, >200 ids returns nothing, one unsave drops X below the line and it vanishes, and exactly those three users are deleted with their rows. 19 of 19. `rls-check` rerun: 25 of 25. No test users remain.
 - **If it ever needs undoing:** `drop function public.saved_counts(bigint[]);` (nothing else depends on it; the old site never calls it).
 - **Preview:** branch pushed; Vercel builds it as a Preview. It is behind Vercel login (HTTP 302 to Vercel SSO) and sends `X-Robots-Tag: noindex`, and PostHog's key is Production-only, so previews send no analytics. `main` is untouched, so the live site still shows the old design. I could not open the preview myself (login) or read its settings (the Vercel connector needs a team re-authorisation).
+
+## UI second pass (21 Dec 2026, branch `ui-second-pass`, not merged, not public)
+
+Juan's new direction: search-first, editorial, warm. First pass (`ui-first-pass`) stays as the base; this builds on it. References and what was borrowed or avoided: `private/ui-references/notes.md` (private, not committed).
+
+**Look: warm paper, soft sage/sand atmosphere, serif + sans.**
+- Options: dark glass like Zyricon/Sviatoslav; purple/blue glass; warm light paper (DoseIQ). Chose warm paper: Juan said no purple-blue glass, and dark glow reads as a template.
+- Fonts: Archivo (kept) + Instrument Serif italic (free, OFL, `next/font`) for a few words per headline, like the DoseIQ and regatta refs.
+- Accent: signal red-orange `#e5431d` replaces marker yellow. Used only for fills and marks; text uses `--accent-ink` (#b52d0b) because the fill colour fails contrast as small text. `--accent-soft` is a pale tint behind dark text (soon deadlines, tags).
+
+**Logo: not chosen yet.** Round 1 (letter in a rounded tile) was rejected by Juan as generic. Round 2: 15 solid-black sketches, 4 refined (A scope-eye snipe head, B R-snipe, C facet R, D probing snipe); `private/ui-second-pass/logo2/board.html`. The app shows a plain-text "RoleSnipe" until Juan picks. No logo file is wired in.
+
+**Search-first flow.**
+- `/search` is dynamic, `noindex`, not in the sitemap; role × city and company pages stay static and indexable and are linked from the homepage (role table, top-24 company list, city list under the map).
+- URL contract: `q`, `level`, `year`, `lang`, `visa`, `mode`, `sort`, `job`, `limit`. The selected job is in the URL (`job=`), so the detail panel is server-rendered, linkable and works without JavaScript.
+- `q` is parsed by a deterministic keyword parser (`lib/public/search-intent.ts`), not an AI: no cost, no latency, testable. The parsed meaning is shown as removable tags; address filters win over parsed ones, and an overridden tag is shown struck through. Known gap: no city alias table ("München" will not match "Munich").
+- "Can I apply?" ✓/✗/? (`lib/public/eligibility.ts`): visa is shown but does not count in the overall verdict, because the profile has no visa field and it would make nearly every verdict "Unclear". Not tested with a real sign-in (pure function tested; component rendered with a mocked profile).
+- Cards on role, company and `/list` pages link to the company's posting; only `/search` has the panel.
+
+**Homepage.** Real job card as hero (picked by most stated facts), Europe map with a moving crosshair (GSAP, off under reduced motion). Map geometry is generated once from `world-atlas` (Natural Earth, public domain) by `scripts/make-europe-map.ts` and committed (34 KB), so the site ships no map library and makes no request. City dots are `aria-hidden`; a real link list under the map is the accessible version (30 tiny dots fail touch-target rules).
+
+**Company logos.** Source: the `simple-icons` package (CC0 icon data, committed generated paths, no runtime network request) plus a hashed-tint monogram. Alternatives read: Brandfetch and logo.dev (robots.txt allows; both need a signup token and hotlink from visitors' browsers, which sends visitor IPs to a third party; logo.dev's terms state nothing on attribution or limits); per-site favicons (would need a robots.txt check per site). Cost: 48 of 188 companies (26%) get a real logo, 140 a monogram; Amazon, Microsoft, OpenAI, IBM, Salesforce, Oracle and Bloomberg are not in simple-icons v16. The package's disclaimer says trademarks stay with the brands, so marks are shown only to identify the company. Brand colour is used only at 3:1 contrast on both the light and dark tile.
+
+**/saved board.** Columns Saved, Applied, Interview, Offer, plus a collapsed Rejected section (no status lost). Drag with mouse, keyboard (Space picks up, Left/Right move, Space drops, Escape cancels, with live announcements), and a "Move to" select on every card, which is the guaranteed path on touch and screen readers. Native HTML5 drag is not reliable on phones and was not built around. No ordering inside a column (no position column in the schema). Moves update `saved_jobs` through the existing browser client under RLS, optimistic with rollback. Not tested against the real database (no login in the build session); run `npm run rls-check` after merge.
+
+**Performance and accessibility.** Lighthouse mobile on the production build, run by me on the merged branch: `/` 100/100, `/search?...&job=` 100/100, `/companies/stripe` 100/100, `/jobs/software-engineering/london` 100/100, `/saved` (signed out) 100/100. The `/search` h1 is deliberately large: a small heading let Lighthouse pick the first streamed card title as the largest paint and charge it for all the JavaScript (score 81). 540 tests pass, lint and build clean.
+
+**Not done well, said plainly.** Touch drag-and-drop on the board; signed-in states untested with a real login; sheet focus/Escape on `/search` tested only by markup and screenshots; logo coverage 26%; hero card currently shows "Not stated" for deadline and visa because the picked job states neither.
