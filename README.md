@@ -48,6 +48,18 @@ A listing counts as right only when the whole field matches (for lists, the same
 
 **Rerun** (for the repo owner: it needs the frozen listings in the project's Supabase, `SUPABASE_SECRET_KEY` and, for new answers, `GEMINI_API_KEY`; the listing text stays out of git, since companies wrote it): `npm run eval -- export` and `npm run eval -- answers --prompt v2`, then `python3 evals/score.py --split test`. A new prompt is tried on the dev set with `npm run eval -- run --prompt v3 --split dev` and `python3 evals/score.py --prompt v3`. Only a version that ships is run on the test set (`--split test`) and added to the table.
 
+## Search results
+
+Search is ranked text search (synonyms, typo tolerance, title above other fields, phrase bonus; words never hide roles). It is scored on 325 frozen jobs with queries and relevance labels made by Claude subagents that never saw the search code. Run `npm run search-eval` (add `-- --heldout` for the second set).
+
+| Set | Search | recall@10 | precision@5 | first hit at #1 | MRR |
+|---|---|---|---|---|---|
+| Held-out (36 queries + 4 nonsense) | old (words became filters) | 53.9% | 51.9% | 58.3% | 0.604 |
+| Held-out | new, first run | 79.6% | 80.6% | 88.9% | 0.890 |
+| Held-out | new, after vocabulary fixes found in its misses and review fixes | 90.4% | 89.4% | 88.9% | 0.925 |
+
+The first 64 queries were used to tune and are not clean (dev 98.0% recall, test 89.2%, see `docs/decisions.md`). Labels are Claude's, the job set is small, and one query is worth about 2.5 points.
+
 ## Run locally
 
 Needs Node.js 24 (`package.json` pins `24.x`; `nvm use` reads `.nvmrc`).

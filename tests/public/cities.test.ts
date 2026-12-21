@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { canonicalCitySlug, retiredCitySlugs } from "../../lib/public/cities";
 import { citiesOf, citySlug, inCity, type PublicJob } from "../../lib/public/jobs";
-import { parseIntent } from "../../lib/public/search-intent";
+import { parseQuery } from "../../lib/public/search-rank";
 
 const job = (id: number, cities: string[]) => ({ id, cities }) as PublicJob;
 
@@ -28,14 +28,13 @@ describe("city spellings", () => {
 });
 
 describe("search understands other spellings", () => {
-  const cities = [{ slug: "munich", name: "Munich", count: 5 }, { slug: "vienna", name: "Vienna", count: 1 }];
+  const cities = ["Munich", "Vienna"];
   test("'SWE internship in München' finds Munich", () => {
-    const intent = parseIntent("SWE internship in München", cities);
-    assert.equal(intent.citySlug, "munich");
-    assert.equal(intent.facets.find((f) => f.kind === "city")?.label, "Munich");
-    assert.deepEqual(intent.leftover, []);
+    const query = parseQuery("SWE internship in München", cities);
+    assert.equal(query.concepts.find((c) => c.city)?.city, "munich");
+    assert.equal(query.concepts.length, 3);
   });
   test("'junior jobs Wien' finds Vienna", () => {
-    assert.equal(parseIntent("junior jobs Wien", cities).citySlug, "vienna");
+    assert.equal(parseQuery("junior jobs Wien", cities).concepts.find((c) => c.city)?.city, "vienna");
   });
 });

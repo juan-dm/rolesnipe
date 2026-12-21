@@ -34,7 +34,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/list">["search
         {role ? role.label : "Early-career tech"} roles{cityName ? ` in ${cityName}` : ""}
       </h1>
       <p className="-mt-3 text-sm opacity-70">A list someone shared with you. The filters below are the ones they chose; change them as you like.</p>
-      <JobsView jobs={jobs} searchParams={searchParams} path="/list" hidden={hidden} />
+      <JobsView jobs={jobs} searchParams={searchParams} path="/list" hidden={hidden} hide={["role", "city"]} />
     </>
   );
 }

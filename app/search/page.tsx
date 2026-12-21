@@ -8,16 +8,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { BigTechProgrammes } from "../_components/BigTechProgrammes";
 import { FilterRail } from "../_components/FilterRail";
 import { JobCard } from "../_components/JobCard";
 import { JobPanel } from "../_components/JobPanel";
 import { ProfileProvider } from "../_components/ProfileProvider";
 import { SavedCountsProvider } from "../_components/SavedCounts";
 import { SearchBar } from "../_components/SearchBar";
-import { earlyCareer, type Filters } from "../../lib/public/jobs";
+import { citiesOf, earlyCareer, type Filters } from "../../lib/public/jobs";
 import { getPublicJobs } from "../../lib/public/queries";
 import { NEXT_LIMIT_STEP, resultLimit, runSearch, searchHref, selectedJobId } from "../../lib/public/search";
-import { queryWithout, queryWithoutWord } from "../../lib/public/search-intent";
+import { queryWithout } from "../../lib/public/search-rank";
 
 export const metadata: Metadata = { title: "Search roles", robots: { index: false, follow: false } };
 
@@ -26,23 +27,23 @@ type Raw = Record<string, string | string[] | undefined>;
 /** The filters in the address as hidden fields, so a new text search keeps them. */
 function filterFields(raw: Raw): [string, string][] {
   const fields: [string, string][] = [];
-  for (const name of ["level", "year", "lang", "visa", "mode", "sort"]) {
+  for (const name of ["level", "year", "lang", "visa", "mode", "role", "country", "city", "closes", "sort"]) {
     for (const value of [raw[name]].flat()) if (value) fields.push([name, value]);
   }
   return fields;
 }
 
-function Tag({ label, href, ignored }: { label: string; href: string; ignored?: boolean }) {
+function Tag({ label, href, note, dim }: { label: string; href: string; note?: string; dim?: boolean }) {
   return (
     <li>
       <Link
         href={href}
-        title={ignored ? "Ignored: the filters on the left decide this" : undefined}
-        className={`inline-flex min-h-9 items-center gap-2 rounded-full border border-foreground/30 bg-surface py-1 pl-3.5 pr-2.5 text-sm hover:border-foreground ${ignored ? "text-muted line-through" : ""}`}
+        title={note}
+        className={`inline-flex min-h-9 items-center gap-2 rounded-full border border-foreground/30 bg-surface py-1 pl-3.5 pr-2.5 text-sm hover:border-foreground ${dim ? "text-muted" : ""}`}
       >
         {label}
         <span aria-hidden="true" className="text-base leading-none text-muted">×</span>
-        <span className="sr-only">: remove{ignored ? " (ignored, the filters decide this)" : ""}</span>
+        <span className="sr-only">: remove</span>
       </Link>
     </li>
   );
@@ -55,7 +56,7 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
   const today = now.toISOString().slice(0, 10);
   const allJobs = await getPublicJobs();
   const result = runSearch(allJobs, raw, today);
-  const { intent } = result;
+  const { query } = result;
   const limit = resultLimit(raw);
   // The address only carries a limit once someone asked for more than the first page.
   const keepLimit = limit > NEXT_LIMIT_STEP ? limit : null;
@@ -64,7 +65,7 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
   const selected = selectedId === null ? null : (earlyCareer(allJobs).find((job) => job.id === selectedId) ?? null);
   const filterForForm: Filters = result.addressFilters;
   const hidden = result.q ? { q: result.q } : undefined;
-  const hasTags = intent.facets.length > 0 || intent.leftover.length > 0;
+  const hasTags = query.concepts.length > 0;
 
   return (
     <ProfileProvider>
@@ -72,25 +73,26 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
         <SearchBar q={result.q} keep={filterFields(raw)} />
         {hasTags && (
           <div>
-            <p className="mb-2 text-sm text-muted">What I understood. Remove a tag to widen the search.</p>
+            <p className="mb-2 text-sm text-muted">Searching for these words, with close spellings and other names for each. Remove one to widen the search.</p>
             <ul className="flex flex-wrap gap-2">
-              {intent.facets.map((facet) => (
+              {query.concepts.map((concept, at) => (
                 <Tag
-                  key={`${facet.kind}-${facet.label}`}
-                  label={facet.label}
-                  href={searchHref(raw, { q: queryWithout(intent, facet) })}
-                  ignored={result.overridden.has(facet.kind)}
+                  key={`${concept.text}-${at}`}
+                  label={concept.text}
+                  href={searchHref(raw, { q: queryWithout(query, concept) })}
+                  dim={result.matchedBy[at] === 0}
+                  note={
+                    (result.matchedBy[at] === 0 ? "No role matches this word. " : "") +
+                    (concept.also.length > 0 ? `Also looks for: ${concept.also.join(", ")}` : "")
+                  }
                 />
-              ))}
-              {intent.leftover.map((word) => (
-                <Tag key={`word-${word}`} label={`Contains “${word}”`} href={searchHref(raw, { q: queryWithoutWord(intent, word) })} />
               ))}
             </ul>
           </div>
         )}
 
         <div className="grid gap-x-8 gap-y-5 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_25rem]">
-          <FilterRail filters={filterForForm} path="/search" thisYear={now.getUTCFullYear()} hidden={hidden} />
+          <FilterRail filters={filterForForm} path="/search" thisYear={now.getUTCFullYear()} hidden={hidden} cities={citiesOf(earlyCareer(allJobs)).slice(0, 12)} />
 
           <section aria-label="Results" className="min-w-0">
             <h2 className="mb-3 text-sm text-muted" aria-live="polite">
@@ -99,13 +101,18 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
             </h2>
             {shown.length === 0 ? (
               <p className="rounded-2xl border border-dashed border-foreground/30 p-6 text-sm">
-                No role matches. Remove a tag or a filter, or try fewer words. Visa sponsorship and way of working only match jobs that say so; the other filters keep jobs that state nothing on that point.
+                No role matches. Remove a tag or a filter, or try fewer words, or another spelling. Visa sponsorship, way of working and deadline only match jobs that say so; the other filters keep jobs that state nothing on that point.
               </p>
             ) : (
               <SavedCountsProvider jobIds={shown.map((job) => job.id)}>
                 <ul className="flex flex-col gap-3">
-                  {shown.map((job) => (
+                  {shown.map((job, at) => (
                     <li key={job.id}>
+                      {at === result.fullCount && result.q && (
+                        <p className="mb-3 mt-2 text-sm text-muted">
+                          Partial matches: these fit every word except a place, level or similar word.
+                        </p>
+                      )}
                       <JobCard job={job} today={today} href={searchHref(raw, { job: job.id, limit: keepLimit })} selected={job.id === selectedId} />
                     </li>
                   ))}
@@ -123,6 +130,7 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
                 )}
               </SavedCountsProvider>
             )}
+            <BigTechProgrammes />
           </section>
 
           {selected ? (

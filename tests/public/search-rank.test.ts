@@ -1,0 +1,107 @@
+// Tests for the ranked text search (lib/public/search-rank.ts). Run: npm test
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { editDistance, fold, parseQuery, queryWithout, rankJobs, wordQuality } from "../../lib/public/search-rank";
+import type { PublicJob } from "../../lib/public/jobs";
+
+let nextId = 1;
+function job(changes: Partial<PublicJob> = {}): PublicJob {
+  const id = nextId++;
+  return {
+    id, title: `Job ${id}`, url: `https://example.com/${id}`, location: null, countries: ["DE"], posted_at: null,
+    first_seen_at: "2026-12-10T10:00:00Z", company_id: 1, company_name: "Acme", company_slug: "acme", company_category: null,
+    level: "intern", role_family: "swe", cities: ["Berlin"], work_mode: "not_stated", grad_year_min: null, grad_year_max: null,
+    languages_required: [], duration_months: null, start_date: null, visa_sponsorship: "not_stated", student_agreement: "not_stated",
+    deadline: null, salary_min: null, salary_max: null, salary_currency: null, salary_period: null, stack: [], ...changes,
+  };
+}
+const order = (jobs: PublicJob[], q: string, cities: string[] = ["Berlin", "Munich"]) =>
+  rankJobs(jobs, parseQuery(q, cities)).full.map((ranked) => ranked.job.id);
+
+describe("folding and distance", () => {
+  test("fold removes accents and case", () => {
+    assert.equal(fold("MÜNCHEN Zürich Köln"), "munchen zurich koln");
+  });
+  test("a swap of neighbours is one change", () => {
+    assert.equal(editDistance("teh", "the"), 1);
+    assert.equal(editDistance("palentir", "palantir"), 1);
+  });
+  test("word quality: exact > start of word > typo, and no matches by accident", () => {
+    assert.equal(wordQuality("data", "data", false), 1);
+    assert.equal(wordQuality("market", "marketing", false) > wordQuality("markting", "marketing", true), true);
+    assert.equal(wordQuality("data", "databricks", true), 0, "a short word is not the start of a long company name");
+    assert.equal(wordQuality("ai", "air", true), 0, "short words match exactly only");
+    assert.equal(wordQuality("praktikum", "pflichtpraktikum", false) > 0, true);
+  });
+});
+
+describe("parseQuery", () => {
+  test("filler words are dropped, phrases kept together", () => {
+    const query = parseQuery("jobs in go to market for the intern", []);
+    assert.deepEqual(query.concepts.map((c) => c.text), ["go to market", "intern"]);
+  });
+  test("a city in another language is the same city", () => {
+    const query = parseQuery("praktikum münchen", ["Munich"]);
+    assert.equal(query.concepts[1].city, "munich");
+    assert.equal(query.concepts[1].modifier, true);
+  });
+  test("a typo in a known phrase still finds the phrase", () => {
+    assert.equal(parseQuery("machin learning", []).concepts.length, 1);
+  });
+  test("queryWithout takes only that concept's words out", () => {
+    const query = parseQuery("swe intern berlin", ["Berlin"]);
+    assert.equal(queryWithout(query, query.concepts[1]), "swe berlin");
+  });
+});
+
+describe("rankJobs", () => {
+  test("synonyms: gtm finds growth and sales titles, and the growth family", () => {
+    const growth = job({ title: "Growth Intern", role_family: "growth_gtm" });
+    const sales = job({ title: "Sales Intern", role_family: "growth_gtm" });
+    const swe = job({ title: "Backend Intern" });
+    const found = order([swe, growth, sales], "gtm");
+    assert.equal(found.includes(growth.id) && found.includes(sales.id), true);
+    assert.equal(found.includes(swe.id), false);
+  });
+  test("ai finds machine learning and the ai family", () => {
+    const ml = job({ title: "Machine Learning Engineer Intern" });
+    const family = job({ title: "Research Intern", role_family: "ai" });
+    assert.equal(order([ml, family, job()], "ai").length, 2);
+  });
+  test("the exact word beats a synonym", () => {
+    const sdr = job({ title: "SDR Intern", role_family: "growth_gtm" });
+    const bdr = job({ title: "BDR Intern", role_family: "growth_gtm" });
+    assert.equal(order([bdr, sdr], "sdr")[0], sdr.id);
+  });
+  test("a phrase in the title beats the same words apart", () => {
+    const apart = job({ title: "Content Specialist, AI Tools" });
+    const together = job({ title: "AI Content Intern" });
+    assert.equal(order([apart, together], "ai content")[0], together.id);
+  });
+  test("typos and accents", () => {
+    const marketing = job({ title: "Marketing Intern" });
+    assert.deepEqual(order([marketing, job()], "markting"), [marketing.id]);
+    const munich = job({ cities: ["München"] });
+    assert.deepEqual(order([munich, job()], "MUNCHEN", ["München"]), [munich.id]);
+  });
+  test("a missing modifier lands in partial, a missing plain word hides the job", () => {
+    const jobs = [job({ title: "Data Analyst", cities: ["Paris"], countries: ["FR"] })];
+    const berlin = rankJobs(jobs, parseQuery("data analyst berlin", ["Berlin", "Paris"]));
+    assert.equal(berlin.full.length, 0);
+    assert.equal(berlin.partial.length, 1);
+    const plumber = rankJobs(jobs, parseQuery("data plumber", []));
+    assert.equal(plumber.full.length + plumber.partial.length, 0);
+  });
+  test("one unknown word in a longer search does not empty the list", () => {
+    const hit = job({ title: "Software Engineer Intern" });
+    const result = rankJobs([hit], parseQuery("software engineer intern please", ["Berlin"]));
+    assert.equal(result.partial.length, 1);
+  });
+  test("very long searches are capped", () => {
+    assert.equal(parseQuery(Array.from({ length: 50 }, (_, i) => `word${i}`).join(" "), []).concepts.length, 8);
+  });
+  test("stack words match the stack", () => {
+    const python = job({ title: "Intern", stack: ["Python", "Kubernetes"] });
+    assert.deepEqual(order([python, job()], "kubernetes"), [python.id]);
+  });
+});

@@ -23,3 +23,14 @@ describe("list address", () => {
     assert.deepEqual(back, filters);
   });
 });
+
+describe("list address: role, country, city, closes", () => {
+  test("new filters are written and round trip", () => {
+    const filters = parseFilters({ role: ["ai", "data"], country: "GB", city: "london", closes: "7" });
+    assert.equal(filtersToQuery(filters), "role=ai&role=data&country=GB&city=london&closes=7");
+  });
+  test("when the path fixes role and city, their params stay the slugs", () => {
+    const filters = parseFilters({ role: "ai", city: "london", country: "GB" });
+    assert.equal(listAddress(filters, { role: "data", city: "paris" }), "/list?role=data&city=paris&country=GB");
+  });
+});

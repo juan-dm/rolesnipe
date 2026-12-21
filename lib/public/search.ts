@@ -1,25 +1,27 @@
 /**
- * The search page's logic in one plain function: the typed words (`q`) are
- * parsed into facets (search-intent.ts), merged with the filters in the address
- * (explicit address filters win over what was parsed from the words), applied
- * to the jobs, and the leftover words searched as plain text. No database and
- * no React: tested in tests/public/search.test.ts.
+ * The search page's logic in one plain function: the filters in the address
+ * are applied as hard filters (they are explicit choices), then the typed words
+ * rank what is left (search-rank.ts). Words never become hidden filters: every
+ * early-career job stays reachable, a word only moves jobs up or, for place and
+ * level words, down into "partial matches". No database and no React: tested in
+ * tests/public/search.test.ts.
  */
-import { applyFilters, citiesOf, earlyCareer, inCity, parseFilters, type Filters, type PublicJob } from "./jobs";
-import { matchesLeftover, parseIntent, type Intent } from "./search-intent";
+import { applyFilters, citiesOf, earlyCareer, parseFilters, sortJobs, type Filters, type PublicJob } from "./jobs";
+import { parseQuery, queryWithout, rankJobs, type Query } from "./search-rank";
 
 type RawParams = Record<string, string | string[] | undefined>;
 
 export type SearchResult = {
   q: string;
-  intent: Intent;
-  /** Only the filters in the address: what the filter form shows as ticked. */
+  query: Query;
+  /** The filters in the address: what the filter form shows as ticked. */
   addressFilters: Filters;
-  /** The filters really applied: the address's filters, with the words' facets filling any gap. */
-  filters: Filters;
-  /** Facet kinds that the typed words named but an address filter overrode. */
-  overridden: Set<string>;
+  /** How many jobs each typed concept matched on its own (0: nothing matches that word). */
+  matchedBy: number[];
+  /** Jobs matching every word, then (partial) jobs missing one place or level word. */
   jobs: PublicJob[];
+  /** How many of `jobs` match every word; the rest are partial matches. */
+  fullCount: number;
 };
 
 function first(value: string | string[] | undefined): string {
@@ -29,31 +31,22 @@ function first(value: string | string[] | undefined): string {
 export function runSearch(allJobs: PublicJob[], raw: RawParams, today: string): SearchResult {
   const q = first(raw.q).slice(0, 200).trim();
   const early = earlyCareer(allJobs);
-  const intent = parseIntent(q, citiesOf(early));
-  const fromAddress = parseFilters(raw);
-  const overridden = new Set<string>();
-
-  const filters: Filters = { ...fromAddress };
-  if (intent.levels.length > 0) {
-    if (fromAddress.levels.length > 0) overridden.add("level");
-    else filters.levels = intent.levels;
+  const addressFilters = parseFilters(raw);
+  const pool = applyFilters(early, addressFilters, today);
+  const query = parseQuery(q, citiesOf(early).map((city) => city.name));
+  if (query.concepts.length === 0) {
+    return { q, query, addressFilters, matchedBy: [], jobs: pool, fullCount: pool.length };
   }
-  if (intent.language) {
-    if (fromAddress.languages.length > 0) overridden.add("language");
-    else filters.languages = [intent.language];
-  }
-  if (intent.modes.length > 0) {
-    if (fromAddress.modes.length > 0) overridden.add("mode");
-    else filters.modes = intent.modes;
-  }
-  if (intent.needsVisa) filters.needsVisa = true;
-
-  let pool = early;
-  if (intent.family) pool = pool.filter((job) => job.role_family === intent.family);
-  if (intent.citySlug) pool = inCity(pool, intent.citySlug);
-  const jobs = applyFilters(pool, filters, today).filter((job) => matchesLeftover(job, intent.leftover));
-  return { q, intent, addressFilters: fromAddress, filters, overridden, jobs };
+  const ranking = rankJobs(pool, query);
+  // Best match first, unless the address asks for a sort (?sort=deadline|newest): then the same sort inside each group.
+  const sortAsked = first(raw.sort) !== "";
+  const full = ranking.full.map((ranked) => ranked.job);
+  const partial = ranking.partial.map((ranked) => ranked.job);
+  const jobs = sortAsked ? [...sortJobs(full, addressFilters.sort), ...sortJobs(partial, addressFilters.sort)] : [...full, ...partial];
+  return { q, query, addressFilters, matchedBy: ranking.matchedBy, jobs, fullCount: full.length };
 }
+
+export { queryWithout };
 
 const PAGE_SIZE = 30;
 const MAX_LIMIT = 300;
@@ -84,10 +77,10 @@ export function searchHref(raw: RawParams, changes: Changes = {}): string {
   const params = new URLSearchParams();
   const q = changes.q ?? first(raw.q);
   if (q.trim()) params.set("q", q.trim());
-  for (const name of ["level", "lang", "mode"] as const) {
+  for (const name of ["level", "lang", "mode", "role", "country", "city"] as const) {
     for (const value of [raw[name]].flat()) if (value) params.append(name, value);
   }
-  for (const name of ["year", "visa", "sort"] as const) {
+  for (const name of ["year", "visa", "sort", "closes"] as const) {
     const value = first(raw[name]);
     if (value) params.set(name, value);
   }

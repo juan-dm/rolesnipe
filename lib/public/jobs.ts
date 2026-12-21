@@ -11,6 +11,7 @@
  */
 
 import { canonicalCitySlug, CITY_NAMES } from "./cities";
+import { COUNTRIES } from "../countries";
 
 export type Level = "intern" | "graduate" | "junior" | "other";
 export type RoleFamily = "swe" | "ai" | "data" | "product" | "fde_solutions" | "growth_gtm" | "other";
@@ -166,10 +167,32 @@ export type Filters = {
   needsVisa: boolean;
   /** Only these ways of working; empty means any. */
   modes: WorkMode[];
+  /** Only these role families; empty means any. */
+  roles: RoleFamily[];
+  /** Only jobs in these countries (ISO codes GB, ES, DE, FR, NL); empty means any. */
+  countries: string[];
+  /** Only jobs in these cities (city slugs, see citySlug); empty means any. */
+  cities: string[];
+  /** Only jobs with a stated deadline within this many days from today; null: no filter. */
+  closesInDays: ClosesWindow | null;
   sort: Sort;
 };
 
-export const NO_FILTERS: Filters = { levels: [], gradYear: null, languages: [], needsVisa: false, modes: [], sort: "deadline" };
+export const CLOSES_WINDOWS = [7, 14, 30] as const;
+export type ClosesWindow = (typeof CLOSES_WINDOWS)[number];
+
+export const NO_FILTERS: Filters = {
+  levels: [],
+  gradYear: null,
+  languages: [],
+  needsVisa: false,
+  modes: [],
+  roles: [],
+  countries: [],
+  cities: [],
+  closesInDays: null,
+  sort: "deadline",
+};
 
 type RawParams = Record<string, string | string[] | undefined>;
 
@@ -180,12 +203,18 @@ function many(value: string | string[] | undefined): string[] {
 /** The URL's query string → filters. Anything unknown is ignored, never an error. */
 export function parseFilters(raw: RawParams): Filters {
   const year = Number(many(raw.year)[0]);
+  const closes = Number(many(raw.closes)[0]);
   return {
     levels: many(raw.level).filter((level): level is Level => EARLY_LEVELS.includes(level as Level)),
     gradYear: Number.isInteger(year) && year >= 2000 && year <= 2100 ? year : null,
     languages: many(raw.lang).filter((code) => code in LANGUAGE_NAMES),
     needsVisa: many(raw.visa)[0] === "1",
     modes: many(raw.mode).filter((mode): mode is WorkMode => WORK_MODES.includes(mode as WorkMode)),
+    roles: many(raw.role).filter((role): role is RoleFamily => ROLES.some((r) => r.family === role)),
+    countries: many(raw.country).map((code) => code.toUpperCase()).filter((code) => (COUNTRIES as readonly string[]).includes(code)),
+    // Same city spelled two ways in the address counts once.
+    cities: [...new Set(many(raw.city).map(citySlug).filter(Boolean))],
+    closesInDays: (CLOSES_WINDOWS as readonly number[]).includes(closes) ? (closes as ClosesWindow) : null,
     sort: many(raw.sort)[0] === "newest" ? "newest" : "deadline",
   };
 }
@@ -198,6 +227,10 @@ export function isFiltered(filters: Filters): boolean {
     filters.languages.length > 0 ||
     filters.needsVisa ||
     filters.modes.length > 0 ||
+    filters.roles.length > 0 ||
+    filters.countries.length > 0 ||
+    filters.cities.length > 0 ||
+    filters.closesInDays !== null ||
     filters.sort !== "deadline"
   );
 }
@@ -208,6 +241,10 @@ export function activeFilterCount(filters: Filters): number {
     filters.levels.length +
     filters.languages.length +
     filters.modes.length +
+    filters.roles.length +
+    filters.countries.length +
+    filters.cities.length +
+    (filters.closesInDays !== null ? 1 : 0) +
     (filters.gradYear !== null ? 1 : 0) +
     (filters.needsVisa ? 1 : 0) +
     (filters.sort !== "deadline" ? 1 : 0)
@@ -219,9 +256,15 @@ export function notExpired(jobs: PublicJob[], today: string): PublicJob[] {
   return jobs.filter((job) => job.deadline === null || job.deadline >= today);
 }
 
+/** "2026-12-21" + 7 → "2026-12-28". */
+function addDays(date: string, days: number): string {
+  return new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
 /** `today` as "YYYY-MM-DD". A job whose deadline has passed is left out, whatever the filters. */
 export function applyFilters(jobs: PublicJob[], filters: Filters, today: string): PublicJob[] {
   const levels = filters.levels.length > 0 ? filters.levels : EARLY_LEVELS;
+  const closesBy = filters.closesInDays === null ? null : addDays(today, filters.closesInDays);
   const kept = jobs.filter((job) => {
     if (!levels.includes(job.level)) return false;
     if (job.deadline !== null && job.deadline < today) return false;
@@ -234,6 +277,11 @@ export function applyFilters(jobs: PublicJob[], filters: Filters, today: string)
     if (filters.languages.length > 0 && !job.languages_required.every((code) => filters.languages.includes(code))) return false;
     if (filters.needsVisa && job.visa_sponsorship !== "yes") return false;
     if (filters.modes.length > 0 && !filters.modes.includes(job.work_mode)) return false;
+    if (filters.roles.length > 0 && !filters.roles.includes(job.role_family)) return false;
+    if (filters.countries.length > 0 && !job.countries.some((code) => filters.countries.includes(code))) return false;
+    if (filters.cities.length > 0 && !job.cities.some((city) => filters.cities.includes(citySlug(city)))) return false;
+    // A deadline window only matches jobs that state a deadline (like visa and work mode).
+    if (closesBy !== null && (job.deadline === null || job.deadline > closesBy)) return false;
     return true;
   });
   return sortJobs(kept, filters.sort);

@@ -6,13 +6,18 @@
  */
 import type { Filters } from "./jobs";
 
-export function filtersToQuery(filters: Filters): string {
+/** `skip`: groups the address already fixes some other way (/list's role and city are slugs in the same param names). */
+export function filtersToQuery(filters: Filters, skip: { roles?: boolean; cities?: boolean } = {}): string {
   const params = new URLSearchParams();
   for (const level of filters.levels) params.append("level", level);
   if (filters.gradYear !== null) params.set("year", String(filters.gradYear));
   for (const code of filters.languages) params.append("lang", code);
   for (const mode of filters.modes) params.append("mode", mode);
   if (filters.needsVisa) params.set("visa", "1");
+  if (!skip.roles) for (const role of filters.roles) params.append("role", role);
+  for (const code of filters.countries) params.append("country", code);
+  if (!skip.cities) for (const city of filters.cities) params.append("city", city);
+  if (filters.closesInDays !== null) params.set("closes", String(filters.closesInDays));
   if (filters.sort !== "deadline") params.set("sort", filters.sort);
   return params.toString();
 }
@@ -22,7 +27,7 @@ export function listAddress(filters: Filters, where: { role?: string; city?: str
   const params = new URLSearchParams();
   if (where.role) params.set("role", where.role);
   if (where.city) params.set("city", where.city);
-  const filterPart = filtersToQuery(filters);
+  const filterPart = filtersToQuery(filters, { roles: Boolean(where.role), cities: Boolean(where.city) });
   const query = [params.toString(), filterPart].filter(Boolean).join("&");
   return query ? `/list?${query}` : "/list";
 }

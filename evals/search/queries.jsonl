@@ -1,0 +1,64 @@
+{"id": "q01", "q": "gtm", "kind": "jargon"}
+{"id": "q02", "q": "swe", "kind": "jargon"}
+{"id": "q03", "q": "ml", "kind": "jargon"}
+{"id": "q04", "q": "sdr", "kind": "jargon"}
+{"id": "q05", "q": "pm", "kind": "jargon"}
+{"id": "q06", "q": "fde", "kind": "jargon"}
+{"id": "q07", "q": "bdr", "kind": "jargon"}
+{"id": "q08", "q": "ai content", "kind": "phrase"}
+{"id": "q09", "q": "data graduate", "kind": "phrase"}
+{"id": "q10", "q": "product madrid", "kind": "phrase"}
+{"id": "q11", "q": "customer success", "kind": "phrase"}
+{"id": "q12", "q": "founders associate", "kind": "phrase"}
+{"id": "q13", "q": "product manager intern", "kind": "phrase"}
+{"id": "q14", "q": "swe intern berlin", "kind": "intent"}
+{"id": "q15", "q": "junior data analyst paris", "kind": "intent"}
+{"id": "q16", "q": "graduate scheme london", "kind": "intent"}
+{"id": "q17", "q": "software engineer intern london", "kind": "intent"}
+{"id": "q18", "q": "product management intern amsterdam", "kind": "intent"}
+{"id": "q19", "q": "sales development representative barcelona", "kind": "intent"}
+{"id": "q20", "q": "marketing intern paris", "kind": "intent"}
+{"id": "q21", "q": "working student munich", "kind": "intent"}
+{"id": "q22", "q": "machine learning intern munich", "kind": "intent"}
+{"id": "q23", "q": "palantir", "kind": "company"}
+{"id": "q24", "q": "celonis", "kind": "company"}
+{"id": "q25", "q": "doctolib", "kind": "company"}
+{"id": "q26", "q": "isar aerospace", "kind": "company"}
+{"id": "q27", "q": "mistral", "kind": "company"}
+{"id": "q28", "q": "trade republic", "kind": "company"}
+{"id": "q29", "q": "python", "kind": "stack"}
+{"id": "q30", "q": "react", "kind": "stack"}
+{"id": "q31", "q": "kubernetes", "kind": "stack"}
+{"id": "q32", "q": "pytorch", "kind": "stack"}
+{"id": "q33", "q": "salesforce", "kind": "stack"}
+{"id": "q34", "q": "sofware engeneer", "kind": "typo"}
+{"id": "q35", "q": "markting intern", "kind": "typo"}
+{"id": "q36", "q": "berlín", "kind": "typo"}
+{"id": "q37", "q": "palentir", "kind": "typo"}
+{"id": "q38", "q": "custmer success", "kind": "typo"}
+{"id": "q39", "q": "machin learning", "kind": "typo"}
+{"id": "q40", "q": "MÜNCHEN", "kind": "accent"}
+{"id": "q41", "q": "Köln", "kind": "accent"}
+{"id": "q42", "q": "medecin du travail", "kind": "accent"}
+{"id": "q43", "q": "Levallois", "kind": "accent"}
+{"id": "q44", "q": "prácticas madrid", "kind": "foreign"}
+{"id": "q45", "q": "Praktikum sales", "kind": "foreign"}
+{"id": "q46", "q": "stage marketing paris", "kind": "foreign"}
+{"id": "q47", "q": "werkstudent", "kind": "foreign"}
+{"id": "q48", "q": "alternance", "kind": "foreign"}
+{"id": "q49", "q": "Kundenservice", "kind": "foreign"}
+{"id": "q50", "q": "stage seo", "kind": "foreign"}
+{"id": "q51", "q": "english", "kind": "trap"}
+{"id": "q52", "q": "remote", "kind": "trap"}
+{"id": "q53", "q": "visa", "kind": "trap"}
+{"id": "q54", "q": "intern", "kind": "trap"}
+{"id": "q55", "q": "design", "kind": "trap"}
+{"id": "q56", "q": "sales", "kind": "trap"}
+{"id": "q57", "q": "engineer", "kind": "trap"}
+{"id": "q58", "q": "marketing", "kind": "generic"}
+{"id": "q59", "q": "strategy", "kind": "generic"}
+{"id": "q60", "q": "analyst", "kind": "generic"}
+{"id": "q61", "q": "plumber lisbon", "kind": "none"}
+{"id": "q62", "q": "astronaut", "kind": "none"}
+{"id": "q63", "q": "asdfgh", "kind": "none"}
+{"id": "q64", "q": "pastry chef", "kind": "none"}

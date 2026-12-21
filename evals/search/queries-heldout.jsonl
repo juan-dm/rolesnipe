@@ -1,0 +1,40 @@
+{"id": "h01", "q": "apm", "kind": "jargon"}
+{"id": "h02", "q": "new grad", "kind": "jargon"}
+{"id": "h03", "q": "eir", "kind": "jargon"}
+{"id": "h04", "q": "mdr", "kind": "jargon"}
+{"id": "h05", "q": "g2m", "kind": "jargon"}
+{"id": "h06", "q": "product designer", "kind": "phrase"}
+{"id": "h07", "q": "forward deployed", "kind": "phrase"}
+{"id": "h08", "q": "strategic project manager", "kind": "phrase"}
+{"id": "h09", "q": "social media manager", "kind": "phrase"}
+{"id": "h10", "q": "working student machine learning", "kind": "intent"}
+{"id": "h11", "q": "junior account executive dach", "kind": "intent"}
+{"id": "h12", "q": "graduate software engineer london", "kind": "intent"}
+{"id": "h13", "q": "internship sales spain", "kind": "intent"}
+{"id": "h14", "q": "stripe", "kind": "company"}
+{"id": "h15", "q": "helsing", "kind": "company"}
+{"id": "h16", "q": "gitlab", "kind": "company"}
+{"id": "h17", "q": "mistral ai", "kind": "company"}
+{"id": "h18", "q": "qonto", "kind": "company"}
+{"id": "h19", "q": "salesforce hubspot", "kind": "stack"}
+{"id": "h20", "q": "c++", "kind": "stack"}
+{"id": "h21", "q": "langchain", "kind": "stack"}
+{"id": "h22", "q": "tableau", "kind": "stack"}
+{"id": "h23", "q": "palanteer", "kind": "typo"}
+{"id": "h24", "q": "databrciks", "kind": "typo"}
+{"id": "h25", "q": "forwad deployed", "kind": "typo"}
+{"id": "h26", "q": "sofwtare enginer", "kind": "typo"}
+{"id": "h27", "q": "internsihp", "kind": "typo"}
+{"id": "h28", "q": "grduate", "kind": "typo"}
+{"id": "h29", "q": "zürich", "kind": "accent"}
+{"id": "h30", "q": "FRANKFURT", "kind": "accent"}
+{"id": "h31", "q": "prácticas", "kind": "accent"}
+{"id": "h32", "q": "praktikant", "kind": "foreign"}
+{"id": "h33", "q": "médecin", "kind": "foreign"}
+{"id": "h34", "q": "comptable", "kind": "foreign"}
+{"id": "h35", "q": "english speaking intern", "kind": "trap"}
+{"id": "h36", "q": "german speaking", "kind": "trap"}
+{"id": "h37", "q": "graduate", "kind": "generic"}
+{"id": "h38", "q": "quantum chef", "kind": "none"}
+{"id": "h39", "q": "zzzqxk", "kind": "none"}
+{"id": "h40", "q": "bricklayer oslo", "kind": "none"}

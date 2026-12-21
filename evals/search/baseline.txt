@@ -1,0 +1,38 @@
+BASELINE (old search, before rework)
+DEV set: 40 queries with answers, 3 with none
+recall@10        64.1%
+precision@10     71.3%
+first hit at #1  67.5%   in top 3 77.5%   MRR 0.723   never found 7
+nonsense -> 0    3/3
+TEST set: 18 queries with answers, 2 with none
+recall@10        67.9%
+precision@10     73.0%
+first hit at #1  83.3%   in top 3 83.3%   MRR 0.854   never found 1
+nonsense -> 0    2/2
+q03 jargon   "ml"                               recall 80% first 1 prec 80% returned 16
+q06 jargon   "fde"                              recall 70% first 1 prec 70% returned 28
+q09 phrase   "data graduate"                    recall 0% first - prec 0% returned 0
+q12 phrase   "founders associate"               recall 50% first 1 prec 100% returned 4
+q15 intent   "junior data analyst paris"        recall 100% first 1 prec 100% returned 1
+q18 intent   "product management intern amsterdam" recall 100% first 1 prec 33% returned 3
+q21 intent   "working student munich"           recall 100% first 1 prec 100% returned 17
+q24 company  "celonis"                          recall 100% first 1 prec 100% returned 18
+q27 company  "mistral"                          recall 100% first 1 prec 100% returned 6
+q30 stack    "react"                            recall 43% first 8 prec 30% returned 15
+q33 stack    "salesforce"                       recall 100% first 1 prec 100% returned 37
+q36 typo     "berlín"                           recall 100% first 1 prec 100% returned 75
+q39 typo     "machin learning"                  recall 30% first 1 prec 100% returned 3
+q42 accent   "medecin du travail"               none, returned 0
+q45 foreign  "Praktikum sales"                  recall 20% first 4 prec 20% returned 51
+q48 foreign  "alternance"                       recall 50% first 1 prec 100% returned 1
+q54 trap     "intern"                           recall 80% first 1 prec 80% returned 182
+q57 trap     "engineer"                         recall 80% first 1 prec 80% returned 44
+q60 generic  "analyst"                          recall 20% first 1 prec 20% returned 5
+q63 none     "asdfgh"                           none, returned 0
+
+OLD search on held-out:
+HELD-OUT set: 36 queries with answers, 4 with none
+recall@10        53.9%
+precision@5     51.9%
+first hit at #1  58.3%   in top 3 61.1%   MRR 0.604   never found 10
+nonsense -> 0    4/4

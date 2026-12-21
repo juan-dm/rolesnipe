@@ -21,6 +21,8 @@
     "saved-counts-check": "tsx scripts/saved-counts-check.ts",
     "fetch-logos": "tsx scripts/fetch-logos.ts",
     "fetch-logos-more": "tsx scripts/fetch-logos-more.ts",
+    "search-eval": "tsx scripts/search-eval.ts",
+    "search-snapshot": "tsx scripts/search-snapshot.ts",
     "logo-sheet": "tsx scripts/logo-contact-sheet.tsx"
   },
   "dependencies": {

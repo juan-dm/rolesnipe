@@ -19,39 +19,47 @@ const ids = (jobs: PublicJob[]) => jobs.map((j) => j.id);
 const TODAY = "2026-12-19";
 
 describe("runSearch", () => {
-  const berlinSwe = job();
-  const berlinData = job({ role_family: "data" });
-  const londonSwe = job({ cities: ["London"], countries: ["GB"] });
-  const berlinGrad = job({ level: "graduate" });
-  const senior = job({ level: "other" });
-  const german = job({ languages_required: ["de"] });
+  const berlinSwe = job({ title: "Software Engineer Intern" });
+  const berlinData = job({ title: "Data Analyst Intern", role_family: "data" });
+  const londonSwe = job({ title: "Software Engineer Intern", cities: ["London"], countries: ["GB"] });
+  const berlinGrad = job({ title: "Software Engineer Graduate", level: "graduate" });
+  const senior = job({ title: "Senior Software Engineer", level: "other" });
+  const german = job({ title: "Software Engineer Intern", languages_required: ["de"] });
   const stripe = job({ company_name: "Stripe", title: "Backend Intern" });
   const all = [berlinSwe, berlinData, londonSwe, berlinGrad, senior, german, stripe];
-
-  test("words become role, level and city", () => {
-    const result = runSearch(all, { q: "SWE internship in Berlin" }, TODAY);
-    assert.deepEqual(ids(result.jobs).sort(), ids([berlinSwe, german, stripe]).sort());
-  });
 
   test("no words: every early-career job", () => {
     assert.equal(runSearch(all, {}, TODAY).jobs.length, 6);
   });
 
-  test("english only keeps jobs that need no other language", () => {
-    const result = runSearch(all, { q: "intern in Berlin english only" }, TODAY);
-    assert.equal(ids(result.jobs).includes(german.id), false);
-    assert.equal(ids(result.jobs).includes(berlinSwe.id), true);
+  test("a title match ranks above a company match", () => {
+    const company = job({ title: "Operations Intern", company_name: "Data Corp" });
+    const title = job({ title: "Data Analyst Intern" });
+    assert.deepEqual(ids(runSearch([company, title], { q: "data" }, TODAY).jobs).slice(0, 2), [title.id, company.id]);
   });
 
-  test("leftover words search title and company", () => {
-    assert.deepEqual(ids(runSearch(all, { q: "stripe" }, TODAY).jobs), [stripe.id]);
-    assert.deepEqual(ids(runSearch(all, { q: "stripe intern berlin" }, TODAY).jobs), [stripe.id]);
+  test("a word never hides a role: a missing city only moves the job down", () => {
+    const result = runSearch(all, { q: "software engineer intern berlin" }, TODAY);
+    assert.equal(ids(result.jobs).includes(londonSwe.id), true, "London job is still listed");
+    assert.equal(result.fullCount < result.jobs.length, true);
+    assert.equal(ids(result.jobs).indexOf(berlinSwe.id) < ids(result.jobs).indexOf(londonSwe.id), true);
   });
 
-  test("explicit address filters win over the words", () => {
-    const result = runSearch(all, { q: "internship in Berlin", level: "graduate" }, TODAY);
+  test("a word that names no job returns nothing, not everything", () => {
+    assert.equal(runSearch(all, { q: "plumber" }, TODAY).jobs.length, 0);
+  });
+
+  test("company names", () => {
+    assert.equal(ids(runSearch(all, { q: "stripe" }, TODAY).jobs)[0], stripe.id);
+  });
+
+  test("address filters are hard filters and combine with the words", () => {
+    const result = runSearch(all, { q: "software engineer", level: "graduate" }, TODAY);
     assert.deepEqual(ids(result.jobs), [berlinGrad.id]);
-    assert.equal(result.overridden.has("level"), true);
+  });
+
+  test("address filters work without words", () => {
+    assert.deepEqual(ids(runSearch(all, { country: "GB" }, TODAY).jobs), [londonSwe.id]);
   });
 
   test("a deadline in the past is left out", () => {
@@ -59,12 +67,18 @@ describe("runSearch", () => {
     assert.equal(ids(runSearch([old], {}, TODAY).jobs).length, 0);
   });
 
-  test("visa words keep only jobs that sponsor", () => {
-    const sponsor = job({ visa_sponsorship: "yes" });
-    assert.deepEqual(ids(runSearch([berlinSwe, sponsor], { q: "intern with visa" }, TODAY).jobs), [sponsor.id]);
+  test("visa words rank jobs that sponsor first and still list the rest", () => {
+    const sponsor = job({ visa_sponsorship: "yes", title: "Intern" });
+    const plain = job({ title: "Intern" });
+    assert.equal(ids(runSearch([plain, sponsor], { q: "intern visa" }, TODAY).jobs)[0], sponsor.id);
+  });
+
+  test("?sort= puts the sort inside the match groups", () => {
+    const soon = job({ title: "Data Intern", deadline: "2026-12-25" });
+    const later = job({ title: "Data Intern Data", deadline: "2027-02-01" });
+    assert.deepEqual(ids(runSearch([later, soon], { q: "data", sort: "deadline" }, TODAY).jobs), [soon.id, later.id]);
   });
 });
-
 
 describe("addresses", () => {
   test("searchHref keeps the text and filters, drops job and limit unless asked", () => {

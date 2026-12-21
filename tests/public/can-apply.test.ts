@@ -2,7 +2,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { checkJobs, markFor, runCheck, searchHref, toCheckJob, NO_INPUT } from "../../lib/public/can-apply";
-import { applyFilters, type PublicJob } from "../../lib/public/jobs";
+import { applyFilters, NO_FILTERS, type PublicJob } from "../../lib/public/jobs";
 
 function job(changes: Partial<PublicJob> = {}): PublicJob {
   return {
@@ -69,13 +69,13 @@ describe("runCheck", () => {
   });
   test("same count as the search page's filters (year and languages)", () => {
     for (const input of [{ ...NO_INPUT, gradYear: 2027 }, { ...NO_INPUT, languages: ["en"] }, { gradYear: 2026, languages: ["en", "de"], needsVisa: false }]) {
-      const filters = { levels: [], gradYear: input.gradYear, languages: input.languages, needsVisa: false, modes: [], sort: "deadline" as const };
+      const filters = { ...NO_FILTERS, levels: [], gradYear: input.gradYear, languages: input.languages, needsVisa: false, modes: [], sort: "deadline" as const };
       assert.equal(runCheck(input, slim).possible, applyFilters(jobs, filters, "2026-12-21").length);
     }
   });
   test("with a visa need, 'sponsoring' matches what /search?visa=1 shows", () => {
     const input = { ...NO_INPUT, gradYear: 2027, needsVisa: true };
-    const filters = { levels: [], gradYear: 2027, languages: [], needsVisa: true, modes: [], sort: "deadline" as const };
+    const filters = { ...NO_FILTERS, levels: [], gradYear: 2027, languages: [], needsVisa: true, modes: [], sort: "deadline" as const };
     assert.equal(runCheck(input, slim).sponsoring, applyFilters(jobs, filters, "2026-12-21").length);
   });
 });

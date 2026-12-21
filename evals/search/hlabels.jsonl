@@ -1,0 +1,40 @@
+{"id":"h01","q":"apm","relevant":[8336],"best":[8336],"note":"APM = associate product manager."}
+{"id":"h02","q":"new grad","relevant":[834,2270,2271,2272,2397,3546,3547,3548,3549,3551,3552,3553,3554,3555,3595,3765,6014,6119,6259,6303,6361,6458,6464,6468,6560,9530],"best":[834,2270,2397,6119,6458],"note":"Graduate-level roles; New Grad titles are best."}
+{"id":"h03","q":"eir","relevant":[9614,10084],"best":[9614,10084],"note":"Entrepreneur in Residence interns."}
+{"id":"h04","q":"mdr","relevant":[8414,8416,8417],"best":[8414,8416,8417],"note":"Marketing Development Representative."}
+{"id":"h05","q":"g2m","relevant":[10010,8720,9881],"best":[10010,8720,9881],"note":"G2M = go-to-market."}
+{"id":"h06","q":"product designer","relevant":[6014,6356,6361],"best":[6014,6356,6361],"note":"Product designer roles."}
+{"id":"h07","q":"forward deployed","relevant":[6259,6291,6294,6303,6238],"best":[6291,6294,6303,6259],"note":"Palantir FDE roles; deployment strategist is adjacent."}
+{"id":"h08","q":"strategic project manager","relevant":[11787,11788],"best":[11787,11788],"note":"Homa Games interns."}
+{"id":"h09","q":"social media manager","relevant":[5639,8836,8839,5751,8236],"best":[5639,8836],"note":"Social media roles; student/assistant ones less exact."}
+{"id":"h10","q":"working student machine learning","relevant":[9571,9572],"best":[9571],"note":"Avelios ML working student/intern."}
+{"id":"h11","q":"junior account executive dach","relevant":[5919,5920,9960],"best":[5919,5920,9960],"note":"Junior AE DACH."}
+{"id":"h12","q":"graduate software engineer london","relevant":[2397,6458,6464,6468,6119,6303],"best":[2397,6458,6119,6464,6468],"note":"New grad SWE in London."}
+{"id":"h13","q":"internship sales spain","relevant":[11543],"best":[11543],"note":"Only sales internship in Spain (Qonto Barcelona)."}
+{"id":"h14","q":"stripe","relevant":[820,834],"best":[820,834],"note":"Stripe jobs."}
+{"id":"h15","q":"helsing","relevant":[3923,3957],"best":[3923,3957],"note":"Helsing jobs."}
+{"id":"h16","q":"gitlab","relevant":[10562],"best":[10562],"note":"GitLab job."}
+{"id":"h17","q":"mistral ai","relevant":[11261,11321,11398,11399,11418,11420],"best":[11261,11321,11398,11399,11418],"note":"Mistral AI jobs."}
+{"id":"h18","q":"qonto","relevant":[6500,6526,6542,6553,11543,11544],"best":[6500,6553,11543,11544,6526],"note":"Qonto jobs."}
+{"id":"h19","q":"salesforce hubspot","relevant":[5722,8759,9039,9059,9383,9477,9960],"best":[9039,9059,9383,9960,5722],"note":"Stack contains both tools."}
+{"id":"h20","q":"c++","relevant":[1961,2392,2394,2395,2397,3770,3923,4824,6291,6294,6303,6435,6447,6453,6458,6464,9339,9561,10021,10323,10324,10328],"best":[2392,2395,6435,6458,10323],"note":"Jobs listing C++ in stack."}
+{"id":"h21","q":"langchain","relevant":[3546,3547,3548,3549,3551,3552,3553,3554,3555,9571,9572],"best":[9571,9572,3546,3547,3548],"note":"LangChain in stack."}
+{"id":"h22","q":"tableau","relevant":[3770,5645,7889,9383,9476],"best":[5645,7889,9383,9476,3770],"note":"Tableau in stack."}
+{"id":"h23","q":"palanteer","relevant":[6238,6259,6291,6294,6303,6356,6361,6435,6447,6451,6453,6458,6464,6468],"best":[6291,6294,6259,6435,6458],"note":"Typo for Palantir; all Palantir roles."}
+{"id":"h24","q":"databrciks","relevant":[2267,2268,2269,2270,2271,2272,2392,2394,2395,2397,9431],"best":[2392,2394,2395,2397,2267],"note":"Typo for Databricks company; also Databricks in stack."}
+{"id":"h25","q":"forwad deployed","relevant":[6259,6291,6294,6303,6238,11398,11399],"best":[6291,6294,6259,6303,6238],"note":"Forward deployed / deployment strategist roles."}
+{"id":"h26","q":"sofwtare enginer","relevant":[820,834,1394,1395,1961,2392,2394,2395,2397,4824,5640,6117,6119,6435,6447,6451,6453,6458,6464,6468,7913,8674,8737,9314,9693,10328,10323,10562,9548,9561,8707,8409],"best":[820,1961,4824,6435,2392],"note":"Software engineering roles."}
+{"id":"h27","q":"internsihp","relevant":[820,1394,1395,1624,1658,1961,2267,2268,2269,2392,2394,2395,3596,3597,3598,3599,3600,3923,3957,4269,4348,4375,4426,4824,5615,5639,5640,5643,5645,5655,5666,5669,5689,5690,5720,5722,5725,5726,5727,5746,5887,5962,6053,6117,6144,6238,6291,6294,6356,6435,6447,6451,6453,6553,6563,6568,6634,6652,6685,6688,6693,7873,7888,7913,8217,8236,8273,8409,8411,8652,8675,8691,8696,8707,8720,8726,8727,8759,8801,8802,8803,8804,9039,9052,9234,9290,9314,9323,9339,9377,9378,9410,9421,9488,9489,9490,9491,9558,9562,9567,9572,9590,9614,9616,9620,9639,9685,9693,9824,9881,9929,9930,9966,9971,9976,9977,9981,9985,9998,10010,10021,10080,10084,10361,10390,10396,10435,10456,10473,11261,11321,11418,11420,11543,11544,11786,11787,11788,11799],"best":[1394,1395,6117,6294,6447],"note":"Any internship (excl working students)."}
+{"id":"h28","q":"grduate","relevant":[834,2270,2271,2272,2397,3546,3547,3548,3549,3551,3552,3553,3554,3555,3595,3765,6014,6119,6259,6303,6361,6458,6464,6468,6560,9530],"best":[6014,9530,6560,834,6458],"note":"Graduate / new grad roles."}
+{"id":"h29","q":"zürich","relevant":[11321],"best":[11321],"note":"Only Mistral lists Zurich."}
+{"id":"h30","q":"FRANKFURT","relevant":[9431],"best":[9431],"note":"Only One Data lists Frankfurt."}
+{"id":"h31","q":"prácticas","relevant":[1394,3596,3597,3598,3599,3600,10361,11543,3923,3595],"best":[1394,3596,3598,3599,11543],"note":"Spanish for internships; interns in Spain."}
+{"id":"h32","q":"praktikant","relevant":[2267,2268,2269,2394,3923,3957,5615,5645,5655,5720,5722,5725,5726,5727,5746,8217,8273,9039,9052,9234,9323,9339,9377,9378,9421,9488,9489,9490,9491,9558,9562,9567,9572,9590,9614,9616,9620,9639,9685,9693,9824,9881,9929,9930,9966,9971,9976,9977,9981,9985,9998,10010,10021,10080,10084,11418,11420,11799],"best":[5615,5645,8217,9488,9490],"note":"German for intern; internships in German cities."}
+{"id":"h33","q":"médecin","relevant":[],"best":[],"note":"No doctor roles."}
+{"id":"h34","q":"comptable","relevant":[8269,10258],"best":[8269],"note":"Accountant roles."}
+{"id":"h35","q":"english speaking intern","relevant":[1394,1395,3596,3598,3599,5639,5640,5655,5722,6563,6634,6652,6688,6693,8726,8727,8759,8801,8802,8804,9290,9323,9339,9377,9410,9421,9572,9639,9824,9881,9929,9971,9981,10080,10084,10361,11261,11418,11420,11787,11788,11799],"best":[1394,1395,3596,5640,9377],"note":"Interns needing only English."}
+{"id":"h36","q":"german speaking","relevant":[5429,5921,9381,9382,8217],"best":[5429,5921,9381,9382,8217],"note":"Roles titled German speaking."}
+{"id":"h37","q":"graduate","relevant":[834,2270,2271,2272,2397,3546,3547,3548,3549,3551,3552,3553,3554,3555,3595,3765,6014,6119,6259,6303,6361,6458,6464,6468,6560,9530],"best":[6014,9530,6560,834,6458],"note":"Graduate / new grad roles."}
+{"id":"h38","q":"quantum chef","relevant":[],"best":[],"note":"Nothing sensible."}
+{"id":"h39","q":"zzzqxk","relevant":[],"best":[],"note":"Gibberish."}
+{"id":"h40","q":"bricklayer oslo","relevant":[],"best":[],"note":"No such roles."}

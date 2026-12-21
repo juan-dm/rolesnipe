@@ -71,7 +71,7 @@ export default async function RoleCityPage({ params, searchParams }: PageProps<"
       </header>
       <StatsPanel stats={statsOf(jobs)} />
       <Suspense fallback={<p className="text-sm text-muted">Loading jobs…</p>}>
-        <JobsView jobs={jobs} searchParams={searchParams} path={`/jobs/${role.slug}/${city.slug}`} share={{ role: role.slug, city: city.slug }} />
+        <JobsView jobs={jobs} searchParams={searchParams} path={`/jobs/${role.slug}/${city.slug}`} share={{ role: role.slug, city: city.slug }} hide={["role", "city"]} />
       </Suspense>
     </main>
   );

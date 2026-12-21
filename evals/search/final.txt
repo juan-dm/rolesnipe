@@ -1,0 +1,89 @@
+FINAL (new ranking)
+DEV set: 40 queries with answers, 3 with none
+recall@10        98.0%
+precision@5     99.0%
+first hit at #1  100.0%   in top 3 100.0%   MRR 1.000   never found 0
+nonsense -> 0    3/3
+TEST set: 18 queries with answers, 2 with none
+recall@10        83.7%
+precision@5     88.9%
+first hit at #1  88.9%   in top 3 94.4%   MRR 0.917   never found 1
+nonsense -> 0    2/2
+HELD-OUT set: 36 queries with answers, 4 with none
+recall@10        79.6%
+precision@5     80.6%
+first hit at #1  88.9%   in top 3 88.9%   MRR 0.890   never found 3
+nonsense -> 0    4/4
+h01 jargon   "apm"                              recall 100% first 1 prec 100% returned 18
+h02 jargon   "new grad"                         recall 100% first 1 prec 100% returned 29
+h03 jargon   "eir"                              recall 0% first - prec 0% returned 0
+h04 jargon   "mdr"                              recall 67% first 1 prec 67% returned 2
+h05 jargon   "g2m"                              recall 33% first 1 prec 33% returned 1
+h06 phrase   "product designer"                 recall 100% first 1 prec 100% returned 16
+h07 phrase   "forward deployed"                 recall 80% first 1 prec 80% returned 29
+h08 phrase   "strategic project manager"        recall 100% first 1 prec 100% returned 2
+h09 phrase   "social media manager"             recall 40% first 1 prec 40% returned 2
+h10 intent   "working student machine learning" recall 100% first 1 prec 100% returned 25
+h11 intent   "junior account executive dach"    recall 100% first 1 prec 100% returned 3
+h12 intent   "graduate software engineer london" recall 100% first 1 prec 100% returned 24
+h13 intent   "internship sales spain"           recall 100% first 1 prec 100% returned 62
+h14 company  "stripe"                           recall 100% first 1 prec 100% returned 2
+h15 company  "helsing"                          recall 100% first 1 prec 100% returned 2
+h16 company  "gitlab"                           recall 100% first 1 prec 100% returned 3
+h17 company  "mistral ai"                       recall 100% first 1 prec 100% returned 6
+h18 company  "qonto"                            recall 100% first 1 prec 100% returned 6
+h19 stack    "salesforce hubspot"               recall 100% first 1 prec 100% returned 7
+h20 stack    "c++"                              recall 100% first 1 prec 100% returned 22
+h21 stack    "langchain"                        recall 100% first 1 prec 100% returned 11
+h22 stack    "tableau"                          recall 100% first 1 prec 100% returned 5
+h23 typo     "palanteer"                        recall 100% first 1 prec 100% returned 14
+h24 typo     "databrciks"                       recall 100% first 1 prec 100% returned 11
+h25 typo     "forwad deployed"                  recall 57% first 1 prec 80% returned 29
+h26 typo     "sofwtare enginer"                 recall 100% first 1 prec 100% returned 78
+h27 typo     "internsihp"                       recall 100% first 1 prec 100% returned 184
+h28 typo     "grduate"                          recall 100% first 1 prec 100% returned 29
+h29 accent   "zürich"                           recall 100% first 1 prec 100% returned 1
+h30 accent   "FRANKFURT"                        recall 100% first 1 prec 100% returned 1
+h31 accent   "prácticas"                        recall 0% first 30 prec 0% returned 184
+h32 foreign  "praktikant"                       recall 10% first 1 prec 20% returned 184
+h33 foreign  "médecin"                          none, returned 0
+h34 foreign  "comptable"                        recall 0% first - prec 0% returned 0
+h35 trap     "english speaking intern"          recall 0% first - prec 0% returned 7
+h36 trap     "german speaking"                  recall 80% first 1 prec 80% returned 10
+h37 generic  "graduate"                         recall 100% first 1 prec 100% returned 29
+h38 none     "quantum chef"                     none, returned 0
+h39 none     "zzzqxk"                           none, returned 0
+h40 none     "bricklayer oslo"                  none, returned 0
+FINAL, after vocabulary fixes found in the held-out misses
+DEV set: 40 queries with answers, 3 with none
+recall@10        98.0%
+precision@5     99.0%
+first hit at #1  100.0%   in top 3 100.0%   MRR 1.000   never found 0
+nonsense -> 0    3/3
+TEST set: 18 queries with answers, 2 with none
+recall@10        83.7%
+precision@5     88.9%
+first hit at #1  88.9%   in top 3 94.4%   MRR 0.917   never found 1
+nonsense -> 0    2/2
+HELD-OUT set: 36 queries with answers, 4 with none
+recall@10        88.7%
+precision@5     87.7%
+first hit at #1  88.9%   in top 3 94.4%   MRR 0.925   never found 0
+nonsense -> 0    4/4
+
+FINAL, after reviewer fixes (cap 8 words, one unknown word forgiven in 3+ word searches)
+DEV set: 40 queries with answers, 3 with none
+recall@10        98.0%
+precision@5     99.0%
+first hit at #1  100.0%   in top 3 100.0%   MRR 1.000   never found 0
+nonsense -> 0    3/3
+TEST set: 18 queries with answers, 2 with none
+recall@10        89.2%
+precision@5     94.4%
+first hit at #1  88.9%   in top 3 100.0%   MRR 0.944   never found 0
+nonsense -> 0    2/2
+HELD-OUT set: 36 queries with answers, 4 with none
+recall@10        90.4%
+precision@5     89.4%
+first hit at #1  88.9%   in top 3 94.4%   MRR 0.925   never found 0
+nonsense -> 0    4/4

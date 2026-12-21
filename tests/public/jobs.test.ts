@@ -114,15 +114,47 @@ describe("parseFilters", () => {
   });
   test("reads one value or several, and the year", () => {
     const parsed = parseFilters({ level: ["intern", "junior"], year: "2027", lang: "de", visa: "1", mode: "remote", sort: "newest" });
-    assert.deepEqual(parsed, { levels: ["intern", "junior"], gradYear: 2027, languages: ["de"], needsVisa: true, modes: ["remote"], sort: "newest" });
+    assert.deepEqual(parsed, { levels: ["intern", "junior"], gradYear: 2027, languages: ["de"], needsVisa: true, modes: ["remote"], roles: [], countries: [], cities: [], closesInDays: null, sort: "newest" });
   });
   test("unknown or broken values are ignored, never an error", () => {
     const parsed = parseFilters({ level: ["senior", "intern"], year: "abc", lang: ["xx", "en"], visa: "yes", mode: "moon", sort: "random" });
-    assert.deepEqual(parsed, { levels: ["intern"], gradYear: null, languages: ["en"], needsVisa: false, modes: [], sort: "deadline" });
+    assert.deepEqual(parsed, { levels: ["intern"], gradYear: null, languages: ["en"], needsVisa: false, modes: [], roles: [], countries: [], cities: [], closesInDays: null, sort: "deadline" });
+  });
+  test("reads role, country, city and closes; unknown values are ignored", () => {
+    const parsed = parseFilters({ role: ["ai", "swe", "nope"], country: ["gb", "XX", "DE"], city: ["München", "london"], closes: "14" });
+    assert.deepEqual(parsed.roles, ["ai", "swe"]);
+    assert.deepEqual(parsed.countries, ["GB", "DE"]);
+    assert.deepEqual(parsed.cities, ["munich", "london"]);
+    assert.equal(parsed.closesInDays, 14);
+    assert.equal(parseFilters({ closes: "10" }).closesInDays, null);
+    assert.equal(parseFilters({ role: "other" }).roles.length, 0);
   });
   test("a year outside 2000–2100 is ignored", () => {
     assert.equal(parseFilters({ year: "1999" }).gradYear, null);
     assert.equal(parseFilters({ year: "2101" }).gradYear, null);
+  });
+});
+
+describe("applyFilters: role, country, city, closes", () => {
+  const list = [
+    job({ id: 1, role_family: "ai", countries: ["GB"], cities: ["London"], deadline: "2026-12-25" }),
+    job({ id: 2, role_family: "swe", countries: ["DE"], cities: ["München"], deadline: "2027-02-01" }),
+    job({ id: 3, role_family: "swe", countries: ["GB", "FR"], cities: ["London", "Paris"], deadline: null }),
+  ];
+  const run = (changes: Partial<Filters>) => applyFilters(list, filters(changes), "2026-12-21").map((j) => j.id).sort();
+  test("within a group OR, across groups AND", () => {
+    assert.deepEqual(run({ roles: ["ai", "swe"] }), [1, 2, 3]);
+    assert.deepEqual(run({ roles: ["swe"], countries: ["GB"] }), [3]);
+    assert.deepEqual(run({ countries: ["DE", "FR"] }), [2, 3]);
+  });
+  test("city matches by slug, other spellings included", () => {
+    assert.deepEqual(run({ cities: ["munich"] }), [2]);
+    assert.deepEqual(run({ cities: ["london", "munich"] }), [1, 2, 3]);
+  });
+  test("closes keeps only jobs with a deadline inside the window", () => {
+    assert.deepEqual(run({ closesInDays: 7 }), [1]);
+    assert.deepEqual(run({ closesInDays: 30 }), [1]);
+    assert.deepEqual(run({ closesInDays: null }), [1, 2, 3]);
   });
 });
 
@@ -266,8 +298,9 @@ describe("activeFilterCount", () => {
     assert.equal(activeFilterCount(NO_FILTERS), 0);
   });
   test("counts each ticked box, the year, visa and a changed sort", () => {
-    const filters: Filters = { levels: ["intern", "graduate"], gradYear: 2027, languages: ["en"], needsVisa: true, modes: ["remote"], sort: "newest" };
+    const filters: Filters = { levels: ["intern", "graduate"], gradYear: 2027, languages: ["en"], needsVisa: true, modes: ["remote"], roles: [], countries: [], cities: [], closesInDays: null, sort: "newest" };
     assert.equal(activeFilterCount(filters), 7);
+    assert.equal(activeFilterCount({ ...filters, roles: ["ai", "swe"], countries: ["GB"], cities: ["london"], closesInDays: 7 }), 12);
   });
 });
 
