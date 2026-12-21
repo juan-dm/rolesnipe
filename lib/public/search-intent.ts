@@ -7,6 +7,7 @@
  * as plain text (title, company, stack, city). No database and no React in
  * here, so it is tested on its own (tests/public/search-intent.test.ts).
  */
+import { CITY_ALIASES } from "./cities";
 import { LANGUAGE_NAMES, ROLES, type Level, type PublicJob, type RoleFamily, type WorkMode } from "./jobs";
 
 export type FacetKind = "role" | "level" | "city" | "language" | "visa" | "mode";
@@ -126,10 +127,23 @@ export function parseIntent(query: string, cities: CityName[]): Intent {
     facets.push({ kind: "language", label: `${LANGUAGE_NAMES[code]} only`, words: withLeadIn([...taken, ...extra]) });
   }
 
+  // Another language's spelling ("München", "Wien", "Köln"): the typed word names a city we list under its usual name.
+  let citySlug: string | undefined;
+  for (const [alias, canonical] of Object.entries(CITY_ALIASES)) {
+    if (alias === canonical) continue;
+    const city = cities.find((candidate) => candidate.slug === canonical);
+    const found = city && find(alias.split("-").map(fold));
+    if (!city || !found) continue;
+    for (const at of found) used.add(at);
+    citySlug = city.slug;
+    facets.push({ kind: "city", label: city.name, words: withLeadIn(found) });
+    break;
+  }
+
   // Cities from the jobs: the longest names first, so "Frankfurt am Main" beats "Frankfurt".
   const byLength = [...cities].sort((a, b) => b.name.split(/[\s-]+/).length - a.name.split(/[\s-]+/).length);
-  let citySlug: string | undefined;
   for (const city of byLength) {
+    if (citySlug) break;
     const found = find(city.name.split(/[\s-]+/).map(fold).filter(Boolean));
     if (!found) continue;
     for (const at of found) used.add(at);

@@ -36,7 +36,7 @@ describe("page lists", () => {
     assert.deepEqual(roleCityParamsOf(jobs), [
       { role: "software-engineering", city: "london" },
       { role: "data", city: "berlin" },
-      { role: "data", city: "munchen" },
+      { role: "data", city: "munich" },
     ]);
     assert.deepEqual(companySlugsOf(jobs), ["acme", "beta"]);
   });

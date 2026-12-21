@@ -104,7 +104,7 @@ describe("cities", () => {
   });
   test("inCity picks the jobs in a city by slug", () => {
     const jobs = [job({ cities: ["Köln"] }), job({ cities: ["Berlin"] })];
-    assert.deepEqual(ids(inCity(jobs, "koln")), [jobs[0].id]);
+    assert.deepEqual(ids(inCity(jobs, "cologne")), [jobs[0].id]);
   });
 });
 

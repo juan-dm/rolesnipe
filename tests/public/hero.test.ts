@@ -1,7 +1,7 @@
 // Tests for lib/public/hero.ts: which job and companies the homepage shows. Run: npm test
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { eligibilityScore, pickHeroJob, topCompanies } from "../../lib/public/hero";
+import { eligibilityScore, heroScore, pickHeroJob, topCompanies } from "../../lib/public/hero";
 import type { PublicJob } from "../../lib/public/jobs";
 
 function job(over: Partial<PublicJob>): PublicJob {
@@ -21,6 +21,18 @@ describe("eligibilityScore", () => {
     assert.equal(eligibilityScore(job({})), 0);
     assert.equal(eligibilityScore(job(FULL)), 4);
     assert.equal(eligibilityScore(job({ visa_sponsorship: "no" })), 1);
+  });
+});
+
+describe("heroScore", () => {
+  test("visa and deadline count double, a tech role adds one", () => {
+    assert.equal(heroScore(job({ role_family: "growth_gtm", visa_sponsorship: "yes" })), 3);
+    assert.equal(heroScore(job({ role_family: "swe", deadline: "2027-01-01" })), 1 + 2 + 1);
+  });
+  test("a visa answer beats a graduation year for the hero", () => {
+    const withVisa = job({ id: 9, role_family: "swe", visa_sponsorship: "no" });
+    const withYear = job({ id: 1, role_family: "swe", grad_year_min: 2027, grad_year_max: 2027 });
+    assert.equal(pickHeroJob([withYear, withVisa])?.id, 9);
   });
 });
 

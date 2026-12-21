@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { retiredCitySlugs } from "./lib/public/cities";
 import { INDEXABLE } from "./lib/public/site";
 
 const nextConfig: NextConfig = {
@@ -21,6 +22,15 @@ const nextConfig: NextConfig = {
   async headers() {
     if (INDEXABLE) return [];
     return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+  },
+  // City pages exist once per city, under the English-ish slug (lib/public/cities.ts):
+  // /jobs/data/munchen goes to /jobs/data/munich for good.
+  async redirects() {
+    return retiredCitySlugs().map(([from, to]) => ({
+      source: `/jobs/:role/${from}`,
+      destination: `/jobs/:role/${to}`,
+      permanent: true,
+    }));
   },
   turbopack: {
     rules: {

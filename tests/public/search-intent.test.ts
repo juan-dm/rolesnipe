@@ -11,7 +11,8 @@ const CITIES = [
   { slug: "paris", name: "Paris" },
   { slug: "zurich", name: "Zürich" },
   { slug: "frankfurt", name: "Frankfurt" },
-  { slug: "frankfurt-am-main", name: "Frankfurt am Main" },
+  { slug: "boulogne-billancourt", name: "Boulogne-Billancourt" },
+  { slug: "boulogne", name: "Boulogne" },
 ];
 
 describe("parseIntent", () => {
@@ -68,7 +69,10 @@ describe("parseIntent", () => {
   });
 
   test("a longer city name beats a shorter one", () => {
-    assert.equal(parseIntent("intern in Frankfurt am Main", CITIES).citySlug, "frankfurt-am-main");
+    assert.equal(parseIntent("intern in Boulogne Billancourt", CITIES).citySlug, "boulogne-billancourt");
+    assert.equal(parseIntent("intern in Boulogne", CITIES).citySlug, "boulogne");
+    // "Frankfurt am Main" is another spelling of Frankfurt (cities.ts).
+    assert.equal(parseIntent("intern in Frankfurt am Main", CITIES).citySlug, "frankfurt");
     assert.equal(parseIntent("intern in Frankfurt", CITIES).citySlug, "frankfurt");
   });
 

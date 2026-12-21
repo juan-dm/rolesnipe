@@ -10,6 +10,8 @@
  * "Step 6: the public jobs view".
  */
 
+import { canonicalCitySlug, CITY_NAMES } from "./cities";
+
 export type Level = "intern" | "graduate" | "junior" | "other";
 export type RoleFamily = "swe" | "ai" | "data" | "product" | "fde_solutions" | "growth_gtm" | "other";
 export type WorkMode = "onsite" | "hybrid" | "remote" | "not_stated";
@@ -111,17 +113,23 @@ export function slugify(name: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+/** The slug of a city name, with other-language spellings merged: "München" and "Munich" are both "munich". */
+export function citySlug(name: string): string {
+  return canonicalCitySlug(slugify(name));
+}
+
 export type CityCount = { slug: string; name: string; count: number };
 
 /**
- * The cities in a list of jobs, most jobs first (then by name). A city's
- * name is the spelling most jobs use; a job in two cities counts for both.
+ * The cities in a list of jobs, most jobs first (then by name). Spellings in
+ * other languages count as one city (cities.ts). A city's name is the one in
+ * CITY_NAMES, else the spelling most jobs use; a job in two cities counts for both.
  */
 export function citiesOf(jobs: PublicJob[]): CityCount[] {
   const byName = new Map<string, Map<string, number>>(); // slug → spelling → jobs
   for (const job of jobs) {
     for (const spelling of new Set(job.cities)) {
-      const slug = slugify(spelling);
+      const slug = citySlug(spelling);
       if (!slug) continue;
       const spellings = byName.get(slug) ?? new Map<string, number>();
       spellings.set(spelling, (spellings.get(spelling) ?? 0) + 1);
@@ -131,13 +139,13 @@ export function citiesOf(jobs: PublicJob[]): CityCount[] {
   const cities: CityCount[] = [];
   for (const [slug, spellings] of byName) {
     const ranked = [...spellings].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-    cities.push({ slug, name: ranked[0][0], count: [...spellings.values()].reduce((a, b) => a + b, 0) });
+    cities.push({ slug, name: CITY_NAMES[slug] ?? ranked[0][0], count: [...spellings.values()].reduce((a, b) => a + b, 0) });
   }
   return cities.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
-export function inCity(jobs: PublicJob[], citySlug: string): PublicJob[] {
-  return jobs.filter((job) => job.cities.some((city) => slugify(city) === citySlug));
+export function inCity(jobs: PublicJob[], slug: string): PublicJob[] {
+  return jobs.filter((job) => job.cities.some((city) => citySlug(city) === slug));
 }
 
 // --- Filters: "can I apply?" ---

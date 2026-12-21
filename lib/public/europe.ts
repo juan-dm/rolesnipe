@@ -4,19 +4,8 @@
  * and x/y per city) is generated into europe-map.ts by scripts/make-europe-map.ts.
  */
 import { EUROPE_MAP } from "./europe-map";
+import { canonicalCitySlug } from "./cities";
 import type { CityCount } from "./jobs";
-
-/** Local spellings that mean a city on the map ("München" is Munich). Keys are slugs. */
-const ALIASES: Record<string, string> = {
-  munchen: "munich",
-  koln: "cologne",
-  "den-haag": "the-hague",
-  "s-gravenhage": "the-hague",
-  "la-haye": "the-hague",
-  sevilla: "seville",
-  "valencia-spain": "valencia",
-  londres: "london",
-};
 
 export type MapCity = { slug: string; name: string; count: number; x: number; y: number };
 
@@ -28,7 +17,7 @@ export type MapCity = { slug: string; name: string; count: number; x: number; y:
 export function mapCities(cities: CityCount[], places: Record<string, { name: string; x: number; y: number }> = EUROPE_MAP.cities): MapCity[] {
   const merged = new Map<string, MapCity>();
   for (const city of cities) {
-    const key = ALIASES[city.slug] ?? city.slug;
+    const key = canonicalCitySlug(city.slug);
     const place = places[key];
     if (!place) continue;
     const found = merged.get(key);

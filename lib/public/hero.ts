@@ -15,7 +15,23 @@ export function eligibilityScore(job: PublicJob): number {
 }
 
 /**
- * The job for the hero card: the early-career job with the most facts stated
+ * What makes a job a good hero: the visa answer and the deadline are what the
+ * product is for, so each counts double; a software, AI or data role adds one
+ * because the page says "tech jobs". On 21 Dec no listing states both a
+ * deadline and a visa answer, so the pick shows the most we really have.
+ */
+export function heroScore(job: PublicJob): number {
+  const techRole = job.role_family === "swe" || job.role_family === "ai" || job.role_family === "data";
+  return (
+    eligibilityScore(job) +
+    (job.visa_sponsorship !== "not_stated" ? 2 : 0) +
+    (job.deadline ? 2 : 0) +
+    (techRole ? 1 : 0)
+  );
+}
+
+/**
+ * The job for the hero card: the early-career job with the highest heroScore
  * (ties: the sooner deadline, then the lower id, so the pick is stable between
  * page builds). Needs a city; null if there is none.
  */
@@ -24,7 +40,7 @@ export function pickHeroJob(jobs: PublicJob[]): PublicJob | null {
   const candidates = earlyCareer(jobs).filter((job) => families.has(job.role_family) && job.cities.length > 0);
   candidates.sort(
     (a, b) =>
-      eligibilityScore(b) - eligibilityScore(a) ||
+      heroScore(b) - heroScore(a) ||
       (a.deadline ?? "9999-12-31").localeCompare(b.deadline ?? "9999-12-31") ||
       a.id - b.id,
   );
