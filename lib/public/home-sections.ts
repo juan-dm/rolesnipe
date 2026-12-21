@@ -1,23 +1,8 @@
 /**
- * Small pure helpers for the homepage sections under the hero (map dots, role
+ * Small pure helpers for the homepage sections under the hero (role
  * cards). No React or database: tested in tests/public/home-sections.test.ts.
  */
 import { citiesOf, earlyCareer, ROLES, type CityCount, type PublicJob, type Role } from "./jobs";
-
-/**
- * Map dot radius (in map units) from a city's job count: area follows the count,
- * and the smallest dot stays big enough to see on a phone (the map is drawn
- * about 0.6x there, so 8 units is still ~5px).
- */
-export function dotRadius(count: number, biggest: number): number {
-  const share = biggest > 0 ? Math.min(1, Math.max(0, count / biggest)) : 0;
-  return 8 + Math.sqrt(share) * 8;
-}
-
-/** Which side of the crosshair the floating label goes: left when the city is in the right half, so it never leaves the map. */
-export function pillSide(x: number, width: number): "left" | "right" {
-  return x / width > 0.5 ? "left" : "right";
-}
 
 export type RoleCard = { role: Role; count: number; share: number; cities: CityCount[] };
 

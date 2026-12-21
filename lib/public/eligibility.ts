@@ -26,6 +26,9 @@ export type Verdict = {
   summary: string;
 };
 
+/** The job fields the check reads: lets the homepage widget ship a slim copy of each job. */
+export type EligibilityJob = Pick<PublicJob, "grad_year_min" | "grad_year_max" | "languages_required" | "countries" | "visa_sponsorship">;
+
 const COUNTRY_NAMES: Record<string, string> = { GB: "the UK", ES: "Spain", DE: "Germany", FR: "France", NL: "the Netherlands" };
 
 /** "2026–2027", "2027", "2026 or later", "2027 or earlier". */
@@ -36,7 +39,7 @@ export function formatWindow(min: number | null, max: number | null): string {
   return "";
 }
 
-function gradYear(profile: Profile, job: PublicJob): Criterion {
+function gradYear(profile: Profile, job: EligibilityJob): Criterion {
   const label = "Graduation year";
   const { grad_year_min: min, grad_year_max: max } = job;
   if (min === null && max === null) return { key: "grad_year", label, mark: "unknown", text: "The posting doesn't state a graduation year." };
@@ -55,7 +58,7 @@ function gradYear(profile: Profile, job: PublicJob): Criterion {
   return { key: "grad_year", label, mark: "yes", text: `Graduation year ${year} is inside ${window}.` };
 }
 
-function languages(profile: Profile, job: PublicJob): Criterion {
+function languages(profile: Profile, job: EligibilityJob): Criterion {
   const label = "Languages";
   const name = (code: string) => LANGUAGE_NAMES[code] ?? code.toUpperCase();
   if (job.languages_required.length === 0) return { key: "languages", label, mark: "unknown", text: "The posting doesn't state a required language." };
@@ -69,7 +72,7 @@ function languages(profile: Profile, job: PublicJob): Criterion {
   return { key: "languages", label, mark: "yes", text: `You speak ${needed}.` };
 }
 
-function country(profile: Profile, job: PublicJob): Criterion {
+function country(profile: Profile, job: EligibilityJob): Criterion {
   const label = "Country";
   const where = job.countries.map((code) => COUNTRY_NAMES[code] ?? code).join(" / ");
   if (job.countries.length === 0) return { key: "country", label, mark: "unknown", text: "The posting's country is unclear." };
@@ -81,7 +84,7 @@ function country(profile: Profile, job: PublicJob): Criterion {
 
 // The profile has no visa field, so this can't be a yes or no for the person:
 // it is a pointer to check, unless the company says it sponsors.
-function visa(job: PublicJob): Criterion {
+function visa(job: EligibilityJob): Criterion {
   const label = "Visa / right to work";
   if (job.visa_sponsorship === "yes") return { key: "visa", label, mark: "yes", text: "Sponsors visas." };
   if (job.visa_sponsorship === "no") return { key: "visa", label, mark: "unknown", text: "No sponsorship: check you have the right to work there." };
@@ -94,7 +97,7 @@ function visa(job: PublicJob): Criterion {
  * profile can't answer it, so it would make every verdict "unclear". The
  * country line counts only when the profile lists countries.
  */
-export function checkEligibility(profile: Profile, job: PublicJob): Verdict {
+export function checkEligibility(profile: Profile, job: EligibilityJob): Verdict {
   const counted = [gradYear(profile, job), languages(profile, job)];
   if (profile.countries.length > 0) counted.push(country(profile, job));
   const criteria = [...counted, visa(job)];

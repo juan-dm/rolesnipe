@@ -1,0 +1,88 @@
+// Tests for the homepage "Can I apply?" checker (lib/public/can-apply.ts). Run: npm test
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { checkJobs, markFor, runCheck, searchHref, toCheckJob, NO_INPUT } from "../../lib/public/can-apply";
+import { applyFilters, type PublicJob } from "../../lib/public/jobs";
+
+function job(changes: Partial<PublicJob> = {}): PublicJob {
+  return {
+    id: 1, title: "Intern", url: "https://example.com/1", location: null, countries: ["DE"], posted_at: null,
+    first_seen_at: "2026-12-10T10:00:00Z", company_id: 1, company_name: "Acme", company_slug: "acme", company_category: null,
+    level: "intern", role_family: "swe", cities: ["Berlin"], work_mode: "not_stated", grad_year_min: null, grad_year_max: null,
+    languages_required: [], duration_months: null, start_date: null, visa_sponsorship: "not_stated", student_agreement: "not_stated",
+    deadline: null, salary_min: null, salary_max: null, salary_currency: null, salary_period: null, stack: [], ...changes,
+  };
+}
+
+const jobs: PublicJob[] = [
+  job({ id: 1, grad_year_min: 2027, grad_year_max: 2027 }),
+  job({ id: 2, grad_year_min: 2026, grad_year_max: 2026, countries: ["GB"], role_family: "data" }),
+  job({ id: 3, languages_required: ["de"], countries: ["DE"] }),
+  job({ id: 4, languages_required: ["en"], visa_sponsorship: "yes", countries: ["NL"], role_family: "ai" }),
+  job({ id: 5, visa_sponsorship: "no", countries: ["FR"] }),
+  job({ id: 6, level: "other" }),
+];
+
+describe("markFor", () => {
+  test("graduation year outside the window is ruled out", () => {
+    assert.equal(markFor({ ...NO_INPUT, gradYear: 2028 }, toCheckJob(jobs[0])), "no");
+  });
+  test("confirmed needs the year and the language both stated and matching; anything less is possible", () => {
+    const both = job({ grad_year_min: 2027, grad_year_max: 2027, languages_required: ["en"] });
+    assert.equal(markFor({ ...NO_INPUT, gradYear: 2027, languages: ["en"] }, toCheckJob(both)), "yes");
+    assert.equal(markFor({ ...NO_INPUT, gradYear: 2027, languages: ["en"] }, toCheckJob(jobs[0])), "unknown");
+    assert.equal(markFor({ ...NO_INPUT, gradYear: 2027 }, toCheckJob(jobs[4])), "unknown");
+  });
+  test("a missing language rules a job out", () => {
+    assert.equal(markFor({ ...NO_INPUT, languages: ["en"] }, toCheckJob(jobs[2])), "no");
+    assert.notEqual(markFor({ ...NO_INPUT, languages: ["en", "de"] }, toCheckJob(jobs[2])), "no");
+  });
+  test("needing a visa: 'no sponsorship' is out, 'not stated' is only possible, 'yes' passes", () => {
+    const need = { ...NO_INPUT, needsVisa: true };
+    assert.equal(markFor(need, toCheckJob(jobs[4])), "no");
+    assert.equal(markFor(need, toCheckJob(jobs[0])), "unknown");
+    assert.notEqual(markFor(need, toCheckJob(jobs[3])), "no");
+  });
+  test("not needing a visa ignores the visa line", () => {
+    assert.notEqual(markFor(NO_INPUT, toCheckJob(jobs[4])), "no");
+  });
+});
+
+describe("runCheck", () => {
+  const slim = checkJobs(jobs);
+  test("only early-career jobs are counted", () => {
+    assert.equal(slim.length, 5);
+    assert.equal(runCheck(NO_INPUT, slim).total, 5);
+  });
+  test("with nothing chosen every job is possible", () => {
+    const result = runCheck(NO_INPUT, slim);
+    assert.equal(result.possible, 5);
+    assert.equal(result.confirmed + result.unclear, result.possible);
+  });
+  test("breakdowns are about the possible jobs only and sorted by count", () => {
+    const result = runCheck({ ...NO_INPUT, gradYear: 2027 }, slim);
+    // job 2 (window 2026 only) is ruled out
+    assert.equal(result.possible, 4);
+    assert.equal(result.byCountry.find((row) => row.key === "GB")?.count, 0);
+    assert.equal(result.byFamily[0].key, "swe");
+    for (let i = 1; i < result.byFamily.length; i++) assert.ok(result.byFamily[i - 1].count >= result.byFamily[i].count);
+  });
+  test("same count as the search page's filters (year and languages)", () => {
+    for (const input of [{ ...NO_INPUT, gradYear: 2027 }, { ...NO_INPUT, languages: ["en"] }, { gradYear: 2026, languages: ["en", "de"], needsVisa: false }]) {
+      const filters = { levels: [], gradYear: input.gradYear, languages: input.languages, needsVisa: false, modes: [], sort: "deadline" as const };
+      assert.equal(runCheck(input, slim).possible, applyFilters(jobs, filters, "2026-12-21").length);
+    }
+  });
+  test("with a visa need, 'sponsoring' matches what /search?visa=1 shows", () => {
+    const input = { ...NO_INPUT, gradYear: 2027, needsVisa: true };
+    const filters = { levels: [], gradYear: 2027, languages: [], needsVisa: true, modes: [], sort: "deadline" as const };
+    assert.equal(runCheck(input, slim).sponsoring, applyFilters(jobs, filters, "2026-12-21").length);
+  });
+});
+
+describe("searchHref", () => {
+  test("builds the search page's address", () => {
+    assert.equal(searchHref(NO_INPUT), "/search");
+    assert.equal(searchHref({ gradYear: 2027, languages: ["en", "de"], needsVisa: true }), "/search?year=2027&lang=en&lang=de&visa=1");
+  });
+});

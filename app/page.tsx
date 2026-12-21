@@ -1,21 +1,19 @@
 // Homepage ("/"): the question the site answers, a search bar, a real job card
-// as proof, the live numbers and map, and plain links into the role × city and
+// as proof, the "Can I apply?" checker, and plain links into the role × city and
 // company pages (the pages Google should find). The shell is static; the part
 // that reads jobs sits in <Suspense> and uses the cached getPublicJobs().
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CompanyLogo } from "./_components/CompanyLogo";
-import { EuropeMap } from "./_components/EuropeMap";
+import { CanApplyChecker } from "./_components/CanApplyChecker";
 import { HeroJobCard } from "./_components/HeroJobCard";
 import { HomeMotion } from "./_components/HomeMotion";
 import { RoleTable } from "./_components/RoleTable";
 import { SearchBox } from "./_components/SearchBox";
 import { WhatWeRead } from "./_components/WhatWeRead";
-import { mapCities } from "../lib/public/europe";
-import { formatCount, siteFigures } from "../lib/public/home";
+import { checkJobs } from "../lib/public/can-apply";
 import { pickHeroJob, topCompanies } from "../lib/public/hero";
-import { citiesOf, earlyCareer } from "../lib/public/jobs";
 import { getPublicJobs } from "../lib/public/queries";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -34,48 +32,17 @@ async function HeroCard() {
   return hero ? <HeroJobCard job={hero} /> : null;
 }
 
-// One stat tile: small label, big count-up numeral, dimmed unit. `tone` is a flat fill from the tokens.
-function Stat({ label, value, unit, tone }: { label: string; value: number; unit: string; tone: string }) {
-  return (
-    <div className={`rounded-2xl p-5 ${tone}`}>
-      <div className="text-sm opacity-80">{label}</div>
-      <div className="mt-6 flex flex-wrap items-baseline gap-x-2">
-        <span className="numeral text-4xl sm:text-6xl" data-count={value}>
-          {formatCount(value)}
-        </span>
-        <span className="text-sm opacity-85">{unit}</span>
-      </div>
-    </div>
-  );
-}
-
 async function Live() {
   const jobs = await getPublicJobs();
-  const figures = siteFigures(jobs);
-  const early = earlyCareer(jobs);
   const companies = topCompanies(jobs, 24);
-  const topCity = mapCities(citiesOf(early))[0];
   return (
     <>
-      <section aria-labelledby="where" className="mt-24 lg:mt-32">
+      <section aria-labelledby="check" className="mt-24 lg:mt-32">
         <div className="rounded-3xl border border-rule bg-surface p-5 shadow-[0_30px_70px_-45px_rgba(22,25,26,0.5)] sm:p-8 lg:p-10">
-          <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
-            <div>
-              <h2 id="where" className="display text-balance text-3xl sm:text-5xl">
-                Open now, <span className="serif text-[1.12em]">across five countries</span>
-              </h2>
-              <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4">
-                <Stat label="Open roles" value={figures.open} unit="roles" tone="bg-forest text-on-forest" />
-                <Stat label="Companies hiring" value={figures.companies} unit="firms" tone="bg-tag-mint text-tag-ink" />
-                <Stat label="Countries" value={figures.countries} unit="of 5" tone="bg-[var(--sage)] text-tag-ink" />
-                {topCity && <Stat label={`Biggest city: ${topCity.name}`} value={topCity.count} unit="roles" tone="bg-tag-peach text-tag-ink" />}
-              </div>
-              <p className="mt-6 max-w-sm text-sm text-muted">
-                Counted from companies&apos; own job boards. Pick a city under the map to search it.
-              </p>
-            </div>
-            <EuropeMap jobs={early} open={figures.open} />
-          </div>
+          <h2 id="check" className="display mb-8 text-balance text-3xl sm:text-5xl">
+            Can <span className="serif text-[1.12em]">I</span> apply?
+          </h2>
+          <CanApplyChecker jobs={checkJobs(jobs)} />
         </div>
       </section>
       <section aria-labelledby="roles" className="mt-24 lg:mt-32">
