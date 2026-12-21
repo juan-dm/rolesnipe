@@ -1,0 +1,45 @@
+/* Homepage-only styles (imported by HomeMotion, so they load on "/" and nowhere else).
+   Tokens come from globals.css; this file only holds what Tailwind classes can't say neatly. */
+
+/* An extra soft warm wash behind the hero card, on top of the body's sage and sand. */
+.home-hero {
+  position: relative;
+  isolation: isolate;
+}
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(34rem 18rem at 50% 78%, color-mix(in srgb, var(--accent-soft) 55%, transparent), transparent 72%);
+  pointer-events: none;
+}
+
+.home-search {
+  box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--foreground) 45%, transparent);
+}
+.home-search:focus-within {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+/* The hero card is cropped at the fold: the stage cuts off the bottom and fades it out. */
+.home-stage {
+  max-height: 23rem;
+  overflow: hidden;
+  padding: 2rem 0.5rem 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+}
+/* `rotate` is its own CSS property, so GSAP can float the card with transform while the tilt stays. */
+.home-tilt {
+  rotate: -2.5deg;
+}
+.home-card {
+  box-shadow: 0 40px 70px -35px color-mix(in srgb, var(--foreground) 45%, transparent);
+}
+@media (max-width: 640px) {
+  .home-stage {
+    max-height: 21rem;
+  }
+}

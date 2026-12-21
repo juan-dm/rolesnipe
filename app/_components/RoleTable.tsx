@@ -27,7 +27,7 @@ export function RoleTable({ jobs }: { jobs: PublicJob[] }) {
               {formatCount(count)}
             </span>
             <span className="hidden h-2.5 flex-1 md:block" aria-hidden="true">
-              <span className="marker block h-full origin-left" data-bar style={{ width: `${Math.max(3, (count / biggest) * 100)}%` }} />
+              <span className="bar block h-full origin-left rounded-r-sm" data-bar style={{ width: `${Math.max(3, (count / biggest) * 100)}%` }} />
             </span>
           </div>
           <ul className="col-span-2 flex flex-wrap gap-x-4 text-sm md:col-span-1">
