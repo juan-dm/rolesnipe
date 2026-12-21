@@ -1,0 +1,11 @@
+{
+  "note": "Sites that moved to a new domain. Their robots.txt and terms were read by hand on 21 Dec 2026; none forbids a polite bot from fetching the home page once and one icon. voize.ai is left out: its AGB (a PDF on Notion) could not be read.",
+  "slugs": ["factorial", "neotaste", "robco", "upslide", "nvision-imaging-technologies"],
+  "notes": {
+    "factorial": "factorial.com/legal §5 forbids copying 'brands, logotypes' for public use without permission: a copyright rule, not an automated-access rule. Weakest approval.",
+    "neotaste": "Membership T&Cs §11.3 bars text and data mining by Members; visitors are not bound; one icon is not mining.",
+    "robco": "Only B2B GTC for customers; no website terms.",
+    "upslide": "Only a software licence (Terms.pdf); no website terms; footer not opened.",
+    "nvision-imaging-technologies": "Imprint, privacy and cookie notice only; no terms of use. Cloudflare bot management may block us in practice."
+  }
+}

@@ -1,0 +1,634 @@
+{
+  "gocardless": {
+    "source": "job-board page",
+    "sourceUrl": "https://recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/000/000/339/original/GoCardless_Symbol_Regular_Pos_4x.png?1741774179",
+    "pageUrl": "https://job-boards.greenhouse.io/gocardless",
+    "file": "gocardless.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "getyourguide": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/6e3e6e15-95ff-4cec-b37e-7789c6e77516/16d03318-d5a1-4927-b288-b02744a638dd/37d67297-357b-4f1f-b509-1392056811db.png",
+    "pageUrl": "https://jobs.ashbyhq.com/getyourguide",
+    "file": "getyourguide.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "pigment": {
+    "source": "job-board page",
+    "sourceUrl": "https://lever-client-logos.s3.us-west-2.amazonaws.com/a69afe4f-45fa-458f-86b4-1970654756af-1725966375504.png",
+    "pageUrl": "https://jobs.lever.co/pigment",
+    "file": "pigment.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "qualifyze": {
+    "source": "job-board page",
+    "sourceUrl": "https://careers.recruiteecdn.com/image/upload/q_auto,f_auto,w_400,c_limit/production/images/Aael/ZEOnggbROvoy.png",
+    "pageUrl": "https://qualifyzegmbh.recruitee.com/",
+    "file": "qualifyze.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "flanks": {
+    "source": "job-board page",
+    "sourceUrl": "https://images.teamtailor-cdn.com/images/s3/teamtailor-production/logotype-v3/image_uploads/26943d33-357a-4d75-9f49-7ed4fb0fdcf5/original.png",
+    "pageUrl": "https://flanks.teamtailor.com/",
+    "file": "flanks.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "travelperk": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/4899a966-8724-4480-958f-7271e5dc2807/6cb51ef1-e8b4-447f-bf11-541be45956c2/35459882-cf3b-4159-b416-7cbc9d82cfcb.png",
+    "pageUrl": "https://jobs.ashbyhq.com/perk",
+    "file": "travelperk.svg",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "doctolib": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/03a14f79-050d-4f10-84ef-645ded6fadb1/bf3ce64c-eb0b-4cc9-95dc-25a220c93f3e/a48703a7-c7ee-49ed-8256-aef2474f8e4e.png",
+    "pageUrl": "https://jobs.ashbyhq.com/doctolib",
+    "file": "doctolib.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "mollie": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/af73abba-6d7c-4144-91fc-c0d0bbe413c4/648ac475-bf95-4a2b-b2e6-45f70442abe4/8dc26c12-389c-4757-ba53-090804770062.png",
+    "pageUrl": "https://jobs.ashbyhq.com/mollie",
+    "file": "mollie.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "qonto": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/e465ddc7-0958-4517-ac4f-48c6953d7e91/d5f1b421-5e4e-421d-93d3-1ece5f9eecbb/706e6852-964a-47f1-9d4b-251181b76457.png",
+    "pageUrl": "https://jobs.ashbyhq.com/qonto",
+    "file": "qonto.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "alan": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/16fb5c4f-12a4-4e77-a698-3c881ea0c4f7/afa477a5-ddfc-4c59-b5e9-b926972e3e58/b8987509-72b3-449b-8d58-1af70771e1e8.png",
+    "pageUrl": "https://jobs.ashbyhq.com/alan",
+    "file": "alan.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "back-market": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/b8309219-90fe-4d6c-a18c-211de193f2ae/e8e1e0e2-3633-4df6-bc7f-cca42641f0e3/9bb76323-58f3-428e-a6bb-1a399cfb166d.png",
+    "pageUrl": "https://jobs.ashbyhq.com/backmarket",
+    "file": "back-market.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "openai": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/0c0ad039-c59c-4f86-b7ea-e7bebb8a8041/33531299-c352-4642-8992-b14bae985251/6f1a8c74-0d1b-4935-8f68-6161bd27fa98.png",
+    "pageUrl": "https://jobs.ashbyhq.com/openai",
+    "file": "openai.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "synthesia": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/391461d3-ee1a-4405-9043-896fc0dda876/906e56a0-5ddc-4def-abf1-31001acc6741/aa64e354-9bb3-4b9e-bdcc-01b488b6d9b5.png",
+    "pageUrl": "https://jobs.ashbyhq.com/synthesia",
+    "file": "synthesia.svg",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "cohere": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/951a1fca-ef74-47dd-9932-d2e6ae54beb2/c275a67b-c32a-426c-bc5a-e64c488df273/f9bad60a-761a-4d26-9d99-39bda6bbaed4.png",
+    "pageUrl": "https://jobs.ashbyhq.com/cohere",
+    "file": "cohere.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "photoroom": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/f86d9c5f-3cc3-4995-b9a6-0a6749dc5343/4f118c4b-f1a8-43ff-9e23-608fa467ba2e/44b7a510-5647-4408-b035-92339d10ffda.png",
+    "pageUrl": "https://jobs.ashbyhq.com/photoroom",
+    "file": "photoroom.svg",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "docplanner": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/ea01b327-cda4-488b-b4b2-78df0c304436/ebaa4748-5142-4ab2-85dd-b4e03c672d99/436d4d23-4c1e-46ec-99b2-797f58f3a65c.png",
+    "pageUrl": "https://jobs.ashbyhq.com/docplanner",
+    "file": "docplanner.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "jobandtalent": {
+    "source": "job-board page",
+    "sourceUrl": "https://lever-client-logos.s3.us-west-2.amazonaws.com/946eed61-2a05-45a2-9892-866b51b14ea9-1691573069162.png",
+    "pageUrl": "https://jobs.lever.co/jobandtalent",
+    "file": "jobandtalent.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "coachhub": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/2739d390-58b4-41bc-bc02-c6237c95b29d/1eb7f047-96f6-4053-9259-e97395de2815/41ae5b95-ccdb-48ec-97e8-6c7de3f753a7.png",
+    "pageUrl": "https://jobs.ashbyhq.com/CoachHub%20Careers",
+    "file": "coachhub.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "amenitiz": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/b6b7e518-bac6-42ba-86e0-bac1629dbc3b/3bb66968-5508-42e8-94d0-33fb9022108f/0ec3f44d-3231-4899-96ea-3364a647a778.png",
+    "pageUrl": "https://jobs.ashbyhq.com/amenitiz",
+    "file": "amenitiz.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "agicap": {
+    "source": "job-board page",
+    "sourceUrl": "https://lever-client-logos.s3.us-west-2.amazonaws.com/f9f7859f-9200-455b-a1e4-9268dda3c605-1741160022783.png",
+    "pageUrl": "https://jobs.lever.co/agicap",
+    "file": "agicap.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "viabill": {
+    "source": "job-board page",
+    "sourceUrl": "https://lever-client-logos.s3.us-west-2.amazonaws.com/45f7280d-fcbd-4165-92dc-ae1f5b739066-1641810009416.png",
+    "pageUrl": "https://jobs.lever.co/viabill",
+    "file": "viabill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "creative-fabrica": {
+    "source": "job-board page",
+    "sourceUrl": "https://s101-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/008/010/original/idea-ai-lockup-colour-64x64.png?1793649190",
+    "pageUrl": "https://job-boards.greenhouse.io/creativefabrica",
+    "file": "creative-fabrica.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "testgorilla": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/076d7f3e-7d81-43a9-822b-834b152d5b51/48e84024-7e00-4727-b7f1-fd280429de75/d714fdd5-bc19-4005-9a82-f267ef1c998e.png",
+    "pageUrl": "https://jobs.ashbyhq.com/testgorilla",
+    "file": "testgorilla.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "neotaste": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/7c9e8e81-ea1b-4437-8676-bf089e09ae20/14d49aaa-ead6-4eb2-ab0e-bef278467180/84b4e393-9741-4d76-be49-9dafe1908fa9.png",
+    "pageUrl": "https://jobs.ashbyhq.com/neotaste",
+    "file": "neotaste.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "trengo": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/47f7a197-99e8-401c-83ad-b8342b3f97f9/a765c24e-6610-4ec6-9c77-fd958dbed750/a665cf36-c435-493f-87c0-a5cf50afafbc.png",
+    "pageUrl": "https://jobs.ashbyhq.com/careerstrengo",
+    "file": "trengo.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "pennylane": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/0cbc3665-05f9-4e71-9e7b-645c0b18fbcb/510db781-6cac-41f8-990e-fc132f4b7a8a/4cca35ca-4914-4eba-8d3b-c6f808a75f4c.png",
+    "pageUrl": "https://jobs.ashbyhq.com/pennylane",
+    "file": "pennylane.svg",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "skello": {
+    "source": "job-board page",
+    "sourceUrl": "https://images.teamtailor-cdn.com/images/s3/teamtailor-production/logotype-v3/image_uploads/e28b1def-7d15-43e1-89f3-a402d5298cd5/original.png",
+    "pageUrl": "https://skello.teamtailor.com/jobs",
+    "file": "skello.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "upsun": {
+    "source": "job-board page",
+    "sourceUrl": "https://upsun.com/favicon-32x32.png?v=cdd6ef938d75e3c80c7f4330f35ea20d",
+    "pageUrl": "https://upsun.com/jobs/",
+    "file": "upsun.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "nabla": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/6b3ffbdd-e14c-4bd2-bc53-de9ce95161fc/4713bdeb-2982-4da1-9961-bb20e136e8d1/e12136b1-f16c-45b6-8c12-dbef1aebe4cd.png",
+    "pageUrl": "https://jobs.ashbyhq.com/nabla",
+    "file": "nabla.svg",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "playplay": {
+    "source": "job-board page",
+    "sourceUrl": "https://images.teamtailor-cdn.com/images/s3/teamtailor-production/logotype-v3/image_uploads/f7369082-f11b-44cf-b3d2-1a56d38a80ac/original.png",
+    "pageUrl": "https://playplay.teamtailor.com/",
+    "file": "playplay.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "upslide": {
+    "source": "job-board page",
+    "sourceUrl": "https://careers.recruiteecdn.com/image/upload/q_auto,f_auto,w_400,c_limit/production/images/Ao0f/6Fc237iXtXHN.png",
+    "pageUrl": "https://upslide.recruitee.com/",
+    "file": "upslide.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "odaseva": {
+    "source": "job-board page",
+    "sourceUrl": "https://lever-client-logos.s3.us-west-2.amazonaws.com/84c2bbb3-d8ff-4c62-8eb0-235bdc7237ea-1623250023635.png",
+    "pageUrl": "https://jobs.lever.co/odaseva",
+    "file": "odaseva.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "sorare": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/04de55dd-d142-4ba7-ba52-70b026fe4c90/a3000fbe-6343-4f9c-9a7b-4a232bddc3c1/8e78e729-98ae-4387-b2e8-088a583f1e9a.png",
+    "pageUrl": "https://jobs.ashbyhq.com/Sorare",
+    "file": "sorare.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "damae-medical": {
+    "source": "job-board page",
+    "sourceUrl": "https://images.teamtailor-cdn.com/images/s3/teamtailor-production/logotype-v3/image_uploads/437a1cfa-d224-465b-8eca-90f8706818c8/original.png",
+    "pageUrl": "https://damaemedical.teamtailor.com/",
+    "file": "damae-medical.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "neoplants": {
+    "source": "job-board page",
+    "sourceUrl": "https://images.teamtailor-cdn.com/images/s3/teamtailor-production/logotype-v3/image_uploads/cb73f3d2-80c8-465e-a8f3-96e96f7f0ebc/original.png",
+    "pageUrl": "https://neoplants.teamtailor.com/",
+    "file": "neoplants.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "bioptimus": {
+    "source": "job-board page",
+    "sourceUrl": "https://s101-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/263/910/original/Bioptimus_logo_Logo_Black.png?1746092406",
+    "pageUrl": "https://job-boards.greenhouse.io/bioptimus8",
+    "file": "bioptimus.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "koro": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/d6c9f170-5250-4c44-bca0-a1743faa3069/922ef960-6ed6-4c77-9556-324198956aaf/62fbf5da-acb6-46c7-9976-09f0e5cbbd81.png",
+    "pageUrl": "https://jobs.ashbyhq.com/koro",
+    "file": "koro.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "the-exploration-company": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/13536eed-8a2e-46ec-b589-128830980791/9661a2e3-4566-4598-b343-0a19055393c1/f7ce4f71-1428-4c35-88f8-3dfc3344138c.png",
+    "pageUrl": "https://jobs.ashbyhq.com/the-exploration-company",
+    "file": "the-exploration-company.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "raisin": {
+    "source": "job-board page",
+    "sourceUrl": "https://s101-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/348/510/original/Raisin_Logo_Blue_RGB_v3.png?1770915340",
+    "pageUrl": "https://job-boards.greenhouse.io/raisin",
+    "file": "raisin.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "upvest": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/d48a283f-0d80-4b2d-a370-5a50acae804d/adca4173-d1c0-496d-8bb8-739aba03c6a0/24605e48-49a4-4b40-b290-bcf877bb40fd.png",
+    "pageUrl": "https://jobs.ashbyhq.com/upvest",
+    "file": "upvest.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "inkitt": {
+    "source": "job-board page",
+    "sourceUrl": "https://lever-client-logos.s3.amazonaws.com/e2974d58-c01e-416f-a857-56008c45411c-1574085668620.png",
+    "pageUrl": "https://jobs.lever.co/inkitt",
+    "file": "inkitt.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "caronsale": {
+    "source": "job-board page",
+    "sourceUrl": "https://s101-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/028/310/original/CarOnSale_Black_Yellow.png?1782719749",
+    "pageUrl": "https://job-boards.greenhouse.io/caronsale",
+    "file": "caronsale.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "nelly": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/73730195-0f11-4763-b65d-a00f8f68e58a/cedae665-b443-4162-80e9-cd8cc2e379f0/b8049006-c966-43e8-84fa-5dc010b545fc.png",
+    "pageUrl": "https://jobs.ashbyhq.com/nelly",
+    "file": "nelly.svg",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "avelios-medical": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/668d274f-2314-4670-a9c5-e3c88f277bcd/22fbafd7-05df-4f7a-a4f3-f31e2e789839/842892d3-2f3a-4dfa-a4c4-7ee90b036c1e.png",
+    "pageUrl": "https://jobs.ashbyhq.com/avelios-medical",
+    "file": "avelios-medical.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "robco": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/bdca10f3-fffe-4205-8335-501eae58899a/409f6b41-cec5-407b-b89a-13798c5de215/b4d4e3db-6d77-4a92-a163-039e5f69b89e.png",
+    "pageUrl": "https://jobs.ashbyhq.com/robco",
+    "file": "robco.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "simscale": {
+    "source": "job-board page",
+    "sourceUrl": "https://frontend-assets.simscale.com/media/2026/05/SimScale-Nav-Logo.svg",
+    "pageUrl": "https://www.simscale.com/jobs/",
+    "file": "simscale.svg",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "payrails": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/e5cd4807-7013-4a7e-994e-eb3abb6b1b58/f296ba61-4a37-4e13-a656-01a85a71c79a/84329cc4-b365-434d-90aa-3f6194e72ca4.png",
+    "pageUrl": "https://jobs.ashbyhq.com/payrails",
+    "file": "payrails.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "proxima-fusion": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/931f42d5-ff45-4584-89a0-53c79c8bc8de/b39d2a62-617e-4d4b-b28e-92c3da41653b/833533e1-3d70-409c-9877-00e3b89dd2a9.png",
+    "pageUrl": "https://jobs.ashbyhq.com/proxima-fusion",
+    "file": "proxima-fusion.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "container-xchange": {
+    "source": "job-board page",
+    "sourceUrl": "https://careers.recruiteecdn.com/image/upload/q_auto,f_auto,w_400,c_limit/production/images/A8c2/abWV2Aeup8eP.png",
+    "pageUrl": "https://xchange.recruitee.com/",
+    "file": "container-xchange.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "plancraft": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/61bc69d3-acd3-45ed-b3b9-be5697dc36ff/20340ce8-1ea7-45b3-bf8e-e6f6809cb15f/9acf05e9-7034-46de-9a2c-64754c11c687.png",
+    "pageUrl": "https://jobs.ashbyhq.com/plancraft",
+    "file": "plancraft.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "trawa": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/c9d5b0b8-3b31-4fb6-8ea5-088330538813/c2d48d40-8e14-45a1-889f-8b871ca30765/0cf1f7d5-757e-483c-9da3-00aa6dbbfab0.png",
+    "pageUrl": "https://jobs.ashbyhq.com/trawa",
+    "file": "trawa.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "impossible-cloud": {
+    "source": "job-board page",
+    "sourceUrl": "https://lever-client-logos.s3.us-west-2.amazonaws.com/91a7c379-078d-4da6-8aaf-9784902b3fc6-1722268550966.png",
+    "pageUrl": "https://jobs.lever.co/impossiblecloud",
+    "file": "impossible-cloud.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "remberg": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/39c27fa7-f941-481c-abbc-ad5e314bb9d6/525f8b55-5011-4c35-9dab-d3944b65cd07/896e50a2-1679-4302-8793-287033836869.png",
+    "pageUrl": "https://jobs.ashbyhq.com/remberg",
+    "file": "remberg.svg",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "sereact": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/e0cbe9e9-09d7-4021-a33e-0b9315b1164c/be8faa7c-e707-47c7-81c7-7b83184162c2/bdf84c7a-0d67-4675-93bf-97180f9c8924.png",
+    "pageUrl": "https://jobs.ashbyhq.com/sereact",
+    "file": "sereact.svg",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "ceezer": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/e5b5e082-4f41-4c2f-9d19-28a089314e3d/da66ef62-9002-4688-a7c7-89f3ec16aa99/d5dfd576-43e7-4ee2-8822-2736ed52c384.png",
+    "pageUrl": "https://jobs.ashbyhq.com/ceezer",
+    "file": "ceezer.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "arx-robotics": {
+    "source": "job-board page",
+    "sourceUrl": "https://s101-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/369/910/original/arx_shield_primary_white.png?1780296706",
+    "pageUrl": "https://job-boards.greenhouse.io/arxroboticsgmbh",
+    "file": "arx-robotics.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "voize": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/cfabe164-11bb-47a0-96bb-1802c858137f/f46f1522-d3e4-49a7-9157-c9cddcf6d477/bb57e78f-5425-4f2e-a3f3-89e4ad0ed487.png",
+    "pageUrl": "https://jobs.ashbyhq.com/voize",
+    "file": "voize.svg",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "bitpanda": {
+    "source": "job-board page",
+    "sourceUrl": "https://s101-recruiting.cdn.greenhouse.io/external_greenhouse_job_boards/logos/400/029/610/original/logo-social-friendly.png?1754994232",
+    "pageUrl": "https://job-boards.greenhouse.io/bitpanda",
+    "file": "bitpanda.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "pleo": {
+    "source": "job-board page",
+    "sourceUrl": "https://app.ashbyhq.com/api/images/org-theme-logo/4923fed7-d4d8-4f50-84f5-1aa3dbb56550/00f6b365-d17c-4a38-b330-92b066611b25/96dda5cb-47d2-4df3-adff-8a9191eed227.png",
+    "pageUrl": "https://jobs.ashbyhq.com/pleo",
+    "file": "pleo.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "quibim": {
+    "source": "company website icon",
+    "sourceUrl": "https://quibim.ai/wp-content/uploads/2024/02/cropped-favicon_quibim-180x180.png",
+    "pageUrl": "https://quibim.ai/",
+    "file": "quibim.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "celonis": {
+    "source": "company website icon",
+    "sourceUrl": "https://www.celonis.com/favicon.ico",
+    "pageUrl": "https://www.celonis.com/",
+    "file": "celonis.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "cybervadis": {
+    "source": "company website icon",
+    "sourceUrl": "https://assets.cybervadis.com/strapi/assets/favicon_032a9b11b1.png",
+    "pageUrl": "https://cybervadis.com/",
+    "file": "cybervadis.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "kaiko": {
+    "source": "company website icon",
+    "sourceUrl": "https://www.kaiko.com/favicon.ico",
+    "pageUrl": "https://www.kaiko.com/",
+    "file": "kaiko.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "blacklane": {
+    "source": "company website icon",
+    "sourceUrl": "https://www.blacklane.com/favicon.ico",
+    "pageUrl": "https://www.blacklane.com/en/",
+    "file": "blacklane.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "salesforce": {
+    "source": "company website icon",
+    "sourceUrl": "https://www.salesforce.com/c2/public/app/favicon.ico",
+    "pageUrl": "https://www.salesforce.com/es/?ir=1&bc=HL",
+    "file": "salesforce.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "factorial": {
+    "source": "company website icon",
+    "sourceUrl": "https://factorial.com/next-favicons/apple-touch-icon.png",
+    "pageUrl": "https://factorial.com/",
+    "file": "factorial.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "atolls": {
+    "source": "company website icon",
+    "sourceUrl": "https://atolls.com/wp-content/uploads/2024/09/webfavicon-195x195.png",
+    "pageUrl": "https://atolls.com/",
+    "file": "atolls.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "nvision-imaging-technologies": {
+    "source": "company website icon",
+    "sourceUrl": "https://cdn.prod.website-files.com/69dce0a3ae84a3dec708441e/69dd3aca7d6b8d3bb2d974cc_webclip.png",
+    "pageUrl": "https://www.nvision-quantum.com/",
+    "file": "nvision-imaging-technologies.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "hive": {
+    "source": "company website icon",
+    "sourceUrl": "https://cdn.prod.website-files.com/688ca745a9aa18a05c83d9f7/688ca745a9aa18a05c83da33_Webclip%20image.png",
+    "pageUrl": "https://hive.app/",
+    "file": "hive.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "enter": {
+    "source": "company website icon",
+    "sourceUrl": "https://cdn.prod.website-files.com/633489d6a0b87a5312e54dcb/64382486f6d8befc861f277d_favicon256.png",
+    "pageUrl": "https://enter.de/",
+    "file": "enter.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "shippeo": {
+    "source": "company website icon",
+    "sourceUrl": "https://cdn.prod.website-files.com/6aa7c23847a74e1ba2a5305a/6afa17bed3ab79d9397b9eb8_s.png",
+    "pageUrl": "https://shippeo.com/",
+    "file": "shippeo.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "ore-energy": {
+    "source": "company website icon",
+    "sourceUrl": "https://cdn.prod.website-files.com/661e87e3b5683d90a9e1e5bb/661e89077b9747d3a011706d_Webclip.png",
+    "pageUrl": "https://oreenergy.com/",
+    "file": "ore-energy.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "epsor": {
+    "source": "company website icon",
+    "sourceUrl": "https://cdn.prod.website-files.com/61a09ead743800be40bdf911/61e1886b4abaaca32407d6da_Epsor-webclip-256x256.png",
+    "pageUrl": "https://epsor.fr/",
+    "file": "epsor.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "node-energy": {
+    "source": "company website icon",
+    "sourceUrl": "https://cdn.prod.website-files.com/657847b8f5e7a27736280413/657847b8f5e7a277362805a5_Webclip.png",
+    "pageUrl": "https://node.energy/",
+    "file": "node-energy.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "tradelink": {
+    "source": "company website icon",
+    "sourceUrl": "https://cdn.prod.website-files.com/669ea6a352e3ebf09a610b67/67055ae750bdf4b9097e3981_ZL.png",
+    "pageUrl": "https://tradelink.co/",
+    "file": "tradelink.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "m0": {
+    "source": "company website icon",
+    "sourceUrl": "https://cdn.prod.website-files.com/6762be5b6c55f4c330bf115d/68629cf154df68acdafc8d52_m0_logo_256.png",
+    "pageUrl": "https://m0.org/",
+    "file": "m0.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "akirolabs": {
+    "source": "company website icon",
+    "sourceUrl": "https://cdn.prod.website-files.com/6839970da571b1c635297790/68a728ac489cc53a2a847f35_Logo%20mark%20(256%20x%20256%20px)%20(1).png",
+    "pageUrl": "https://akirolabs.com/",
+    "file": "akirolabs.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "packmatic": {
+    "source": "company website icon",
+    "sourceUrl": "https://cdn.prod.website-files.com/6005a64050a2b00654a201c4/602e8540f1736b6cad17cfa7_Group%2050.jpg",
+    "pageUrl": "https://packmatic.io/",
+    "file": "packmatic.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  },
+  "degura": {
+    "source": "company website icon",
+    "sourceUrl": "https://cdn.prod.website-files.com/65696a99d6018f8beef27775/65f85fc1c83ddca2ed9ef899_webclip.png",
+    "pageUrl": "https://degura.de/",
+    "file": "degura.fill.png",
+    "licence": "Company logo (trademark of its owner); shown only to identify the company",
+    "fetchedAt": "2026-12-21"
+  }
+}

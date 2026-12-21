@@ -153,6 +153,16 @@ async function main() {
     for (const [reason, n] of [...why.entries()].sort((a, b) => b[1] - a[1])) console.log(`  ${n}  ${reason}`);
     return;
   }
+  if (stage === "check-hosts") {
+    // `check-hosts slug=new.host ...`: robots.txt + terms check for sites that moved to a new domain (stage 1 only read the old one).
+    const wanted = new Map(process.argv.slice(3).map((a) => a.split("=") as [string, string]));
+    for (const [slug, host] of wanted) HOST_OVERRIDE[slug] = host;
+    const companies = (parseCsv(readFileSync("data/companies.csv"), { columns: true }) as Company[]).filter((row) => wanted.has(row.slug));
+    const reports = await pool(companies, 3, checkHost);
+    writeFileSync("private/logos/report-moved.json", JSON.stringify(reports, null, 2));
+    for (const r of reports) console.log(`  ${r.verdict === "pass" ? "pass   " : "flagged"} ${r.slug} (${r.host}): ${r.reason}`);
+    return;
+  }
   if (stage === "fetch") {
     const { fetchStage } = await import("./fetch-logos-fetch");
     await fetchStage(REPORT, existsSync("data/logo-approved.json") ? (JSON.parse(readFileSync("data/logo-approved.json", "utf8")) as { slugs: string[] }).slugs : []);

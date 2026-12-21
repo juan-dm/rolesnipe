@@ -20,6 +20,7 @@
     "make-logo-paths": "tsx scripts/make-logo-paths.ts",
     "saved-counts-check": "tsx scripts/saved-counts-check.ts",
     "fetch-logos": "tsx scripts/fetch-logos.ts",
+    "fetch-logos-more": "tsx scripts/fetch-logos-more.ts",
     "logo-sheet": "tsx scripts/logo-contact-sheet.tsx"
   },
   "dependencies": {

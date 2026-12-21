@@ -1,0 +1,7 @@
+{
+  "note": "Icons served from another domain than the company's own site. Read by hand on 21 Dec 2026. agileone-cdn.com (Userlane) is left out: its robots.txt answered 522 and no terms exist.",
+  "domains": ["website-files.com"],
+  "notes": {
+    "website-files.com": "Webflow's asset CDN. Webflow's AUP (6 Oct 2026) bans scraping of 'the Platform or Webflow IP' and binds customers; ToS (15 Nov 2023) has no bot clause and says Webflow has no relationship to site visitors. The CDN host answers robots.txt with an S3 AccessDenied 403, which is not a rule. One request per file, 1.5 s apart."
+  }
+}

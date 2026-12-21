@@ -107,3 +107,9 @@ One entry per real failure: what happened, the cause, the fix, and what changed 
 - **Cause:** `JobsView` read the clock to hide passed deadlines. With Partial Prefetching, the page can be prerendered with empty filters, and a clock read there would freeze "today" at build time.
 - **Fix:** `await connection()` before `new Date()`, so the clock is only read for a real request. Log line gone after the fix; filters and counts unchanged.
 - **Prevention:** after a build, start the server, request a few pages and grep its log for `Error:` before merging.
+
+### 2026-12-21: Hydration mismatch warning on the home page (branch `ui-second-pass` only, not on `main`)
+- **What happened:** the dev console showed "A tree hydrated but some attributes of the server rendered HTML didn't match" (the hero card's `style`) and "Hydration failed because the server rendered text didn't match" (the role counts).
+- **Cause:** `HomeMotion` runs GSAP as soon as it mounts. The hero card and the "Live" sections are streamed inside `<Suspense>` and hydrate a little later, so GSAP had already set the counters to "0" and put a `transform` on the hero card when React compared them with the server's HTML. `main` has neither `HomeMotion` nor `RoleTable`, so it never had this.
+- **Fix:** `HydrationMark` (new) is rendered at the end of each streamed part; `HomeMotion` waits until both "hero" and "live" have hydrated before it starts GSAP. Checked in a browser: no hydration warning in 3 loads, counts end on their real numbers, the hero card still floats.
+- **Prevention:** anything that edits server-rendered elements directly (GSAP, Lenis, DOM measuring) must wait for the hydration marks of the parts it touches.
