@@ -3,21 +3,36 @@
 // (static pages); this small client part fills in after load. Signed out it
 // links to sign-in. Saving stores a snapshot in `saved_jobs` (see AuthProvider).
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { safeNextPath } from "../../lib/safe-redirect";
 import { safeHttpUrl, type PublicJob } from "../../lib/public/jobs";
 import { useAuth } from "./AuthProvider";
 
-export function SaveButton({ job }: { job: Pick<PublicJob, "id" | "title" | "company_name" | "url"> }) {
+function SignInLink({ returnTo }: { returnTo: string }) {
+  const query = new URLSearchParams({ next: safeNextPath(returnTo) });
+  return (
+    <Link href={`/signin?${query}`} aria-label="Sign in to save this job" className="inline-flex min-h-11 min-w-14 items-center justify-center rounded-full border border-rule px-3 text-xs font-medium text-muted hover:border-foreground hover:text-foreground sm:min-h-8">
+      Save
+    </Link>
+  );
+}
+
+function SignInFromCurrentPage() {
+  const path = usePathname();
+  const query = useSearchParams().toString();
+  return <SignInLink returnTo={query ? `${path}?${query}` : path} />;
+}
+
+export function SaveButton({ job, returnTo }: { job: Pick<PublicJob, "id" | "title" | "company_name" | "url">; returnTo?: string }) {
   const { user, loading, savedIds, saveJob, unsaveJob } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (loading || !safeHttpUrl(job.url)) return null;
   if (!user) {
-    return (
-      <Link href="/signin" aria-label="Sign in to save this job" className="inline-flex min-h-11 min-w-14 items-center justify-center rounded-full border border-rule px-3 text-xs font-medium text-muted hover:border-foreground hover:text-foreground sm:min-h-8">
-        Save
-      </Link>
+    return returnTo ? <SignInLink returnTo={returnTo} /> : (
+      <Suspense fallback={null}><SignInFromCurrentPage /></Suspense>
     );
   }
   if (savedIds === null) return null;

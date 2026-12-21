@@ -18,7 +18,7 @@ import { SearchBar } from "../_components/SearchBar";
 import { citiesOf, earlyCareer, type Filters } from "../../lib/public/jobs";
 import { getPublicJobs } from "../../lib/public/queries";
 import { fetchDescriptionScores } from "../../lib/public/description-scores";
-import { NEXT_LIMIT_STEP, parseSearchQuery, resultLimit, runSearch, searchHref, selectedJobId } from "../../lib/public/search";
+import { parseSearchQuery, resultWindow, runSearch, searchHref, selectedJobId } from "../../lib/public/search";
 import { createPublicClient } from "../../lib/supabase-public";
 import { queryWithout } from "../../lib/public/search-rank";
 
@@ -61,10 +61,9 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
   const descriptions = await fetchDescriptionScores(createPublicClient(), parseSearchQuery(allJobs, raw));
   const result = runSearch(allJobs, raw, today, descriptions);
   const { query } = result;
-  const limit = resultLimit(raw);
-  // The address only carries a limit once someone asked for more than the first page.
-  const keepLimit = limit > NEXT_LIMIT_STEP ? limit : null;
-  const shown = result.jobs.slice(0, limit);
+  const { page, start, end, keepLimit, next, previous } = resultWindow(raw, result.jobs.length);
+  const shown = result.jobs.slice(start, end);
+  const position = { page, limit: keepLimit };
   const selectedId = selectedJobId(raw);
   const selected = selectedId === null ? null : (earlyCareer(allJobs).find((job) => job.id === selectedId) ?? null);
   const filterForForm: Filters = result.addressFilters;
@@ -99,7 +98,7 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
           <FilterRail filters={filterForForm} path="/search" thisYear={now.getUTCFullYear()} hidden={hidden} cities={citiesOf(earlyCareer(allJobs)).slice(0, 12)} />
 
           <section aria-label="Results" className="min-w-0">
-            <h2 className="mb-3 text-sm text-muted" aria-live="polite">
+            <h2 id="search-results-heading" tabIndex={-1} className="mb-3 text-sm text-muted" aria-live="polite">
               <span className="numeral text-xl text-foreground">{result.jobs.length}</span> {result.jobs.length === 1 ? "role" : "roles"}
               {result.q ? <> for “{result.q}”</> : null}
             </h2>
@@ -135,25 +134,32 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
                 <ul className="flex flex-col gap-3">
                   {shown.map((job, at) => (
                     <li key={job.id}>
-                      {at === result.fullCount && result.q && (
+                      {at === Math.max(0, result.fullCount - start) && result.q && (
                         <p className="mb-3 mt-2 text-sm text-muted">
                           Partial matches: these fit every word except a place, level or similar word.
                         </p>
                       )}
-                      <JobCard job={job} today={today} href={searchHref(raw, { job: job.id, limit: keepLimit })} selected={job.id === selectedId} />
+                      <JobCard job={job} today={today} href={searchHref(raw, { ...position, job: job.id })} selected={job.id === selectedId} />
                     </li>
                   ))}
                 </ul>
-                {result.jobs.length > shown.length && (
-                  <p className="mt-5 text-center">
-                    <Link
-                      href={searchHref(raw, { limit: limit + NEXT_LIMIT_STEP, job: selectedId })}
-                      scroll={false}
-                      className="inline-flex min-h-11 items-center rounded-full border border-foreground/40 bg-surface px-6 text-sm font-semibold hover:border-foreground"
-                    >
-                      Show more ({result.jobs.length - shown.length} left)
-                    </Link>
-                  </p>
+                {(previous || next) && (
+                  <nav aria-label="Search result pages" className="mt-5 flex flex-wrap justify-center gap-3">
+                    {previous && (
+                      <Link href={searchHref(raw, previous)} className="inline-flex min-h-11 items-center rounded-full border border-foreground/40 bg-surface px-6 text-sm font-semibold hover:border-foreground">
+                        Previous results
+                      </Link>
+                    )}
+                    {next && (
+                      <Link
+                        href={searchHref(raw, { ...next, job: next.page === page ? selectedId : null })}
+                        scroll={next.page !== page}
+                        className="inline-flex min-h-11 items-center rounded-full border border-foreground/40 bg-surface px-6 text-sm font-semibold hover:border-foreground"
+                      >
+                        {next.page === page ? "Show more" : "Next results"} ({result.jobs.length - end} left)
+                      </Link>
+                    )}
+                  </nav>
                 )}
               </SavedCountsProvider>
             )}
@@ -161,7 +167,7 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
           </section>
 
           {selected ? (
-            <JobPanel job={selected} today={today} closeHref={searchHref(raw, { limit: keepLimit })} />
+            <JobPanel job={selected} today={today} closeHref={searchHref(raw, position)} />
           ) : (
             <aside aria-hidden="true" className="hidden rounded-2xl border border-dashed border-foreground/25 p-6 text-sm text-muted xl:sticky xl:top-4 xl:block xl:self-start">
               Pick a role to see what it asks for and whether you can apply.

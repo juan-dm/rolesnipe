@@ -1,7 +1,7 @@
 // Tests for the search page's whole pipeline (lib/public/search.ts). Run: npm test
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { resultLimit, runSearch, searchHref, selectedJobId } from "../../lib/public/search";
+import { resultLimit, resultWindow, runSearch, searchHref, selectedJobId } from "../../lib/public/search";
 import type { PublicJob } from "../../lib/public/jobs";
 
 let nextId = 1;
@@ -125,4 +125,16 @@ describe("when nothing matches", () => {
     assert.equal(result.suggestion, null);
     assert.deepEqual(result.closest, []);
   });
+});
+
+test("pagination continues after the 300-result render cap without skipping any jobs", () => {
+  const block = resultWindow({ limit: "300" }, 307);
+  assert.deepEqual(block.next, { page: 2, limit: null });
+  assert.equal(searchHref({ q: "intern" }, block.next!), "/search?q=intern&page=2");
+
+  const tail = resultWindow({ page: "2" }, 307);
+  assert.deepEqual([tail.start, tail.end, tail.next], [300, 307, null]);
+  assert.deepEqual(tail.previous, { page: 1, limit: 300 });
+  assert.equal(resultWindow({ page: "200" }, 307).page, 2);
+  assert.equal(resultWindow({ limit: "285" }, 307).next?.limit, 300);
 });

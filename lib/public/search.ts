@@ -142,7 +142,20 @@ export function resultLimit(raw: RawParams): number {
   return Number.isInteger(asked) && asked > PAGE_SIZE ? Math.min(asked, MAX_LIMIT) : PAGE_SIZE;
 }
 
-export const NEXT_LIMIT_STEP = PAGE_SIZE;
+/** Show more within a block, then continue on a new page to keep rendering bounded. */
+export function resultWindow(raw: RawParams, total: number) {
+  const requestedPage = Number(first(raw.page));
+  const lastPage = Math.max(1, Math.ceil(total / MAX_LIMIT));
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 1 ? Math.min(requestedPage, lastPage) : 1;
+  const start = (page - 1) * MAX_LIMIT;
+  const limit = resultLimit(raw);
+  const end = Math.min(start + limit, total);
+  const next = end >= total ? null : limit === MAX_LIMIT
+    ? { page: page + 1, limit: null }
+    : { page, limit: Math.min(limit + PAGE_SIZE, MAX_LIMIT) };
+  const previous = page > 1 ? { page: page - 1, limit: MAX_LIMIT } : null;
+  return { page, start, end, keepLimit: limit > PAGE_SIZE ? limit : null, next, previous };
+}
 
 /** The selected job's id from ?job=, or null. */
 export function selectedJobId(raw: RawParams): number | null {
@@ -150,12 +163,12 @@ export function selectedJobId(raw: RawParams): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-type Changes = { q?: string; job?: number | null; limit?: number | null };
+type Changes = { q?: string; job?: number | null; limit?: number | null; page?: number };
 
 /**
  * A /search address: the current address's search text and filters with some
  * changes. Used for the tags' remove links, the cards' links (&job=<id>), the
- * Close link and "Show more". `job` and `limit` are dropped unless asked for,
+ * Close link and pagination. `job`, `limit` and `page` are dropped unless asked for,
  * because changing the search can leave the selected job out of the list.
  */
 export function searchHref(raw: RawParams, changes: Changes = {}): string {
@@ -171,6 +184,7 @@ export function searchHref(raw: RawParams, changes: Changes = {}): string {
   }
   if (changes.job) params.set("job", String(changes.job));
   if (changes.limit) params.set("limit", String(changes.limit));
+  if (changes.page && changes.page > 1) params.set("page", String(changes.page));
   const query = params.toString();
   return query ? `/search?${query}` : "/search";
 }

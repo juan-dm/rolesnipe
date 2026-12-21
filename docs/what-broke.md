@@ -119,3 +119,9 @@ One entry per real failure: what happened, the cause, the fix, and what changed 
 - **Cause:** it rebuilt a full-text vector from every description (about 6 KB each) on every call, and the public key is cut off at 3 s (`anon` role setting), tighter than the owner's 2 min.
 - **Fix:** store each job's vector once in `job_search_text` (kept current by a trigger on `jobs`), index it, and let the function read that. Same call now 81 ms.
 - **Prevention:** test any new database function with the public key, not only through the SQL editor, which runs as the owner with a longer limit.
+
+### Search paging, sign-in return, and job-sheet focus
+
+- Search kept showing “Show more” after the first 300 jobs. The result window now advances to another block, keeping the query and filters in the address.
+- Saving while signed out sent visitors to sign-in without a return address. The Save link now returns to the selected role or the current filtered list.
+- On phones, Tab could reach the page behind the job sheet. The sheet now uses a native modal dialog at the mobile breakpoint and restores focus to the result on close.

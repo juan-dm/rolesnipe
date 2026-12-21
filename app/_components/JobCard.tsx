@@ -67,7 +67,7 @@ export function JobCard({
         <div className="min-w-0 flex-1">
           <h3>
             {href ? (
-              <Link href={href} scroll={false} className={titleClass}>
+              <Link id={`job-result-${job.id}`} href={href} scroll={false} className={titleClass}>
                 {job.title}
               </Link>
             ) : applyUrl ? (
@@ -90,7 +90,7 @@ export function JobCard({
           </p>
         </div>
         <span className="relative z-10 shrink-0">
-          <SaveButton job={job} />
+          <SaveButton job={job} returnTo={href} />
         </span>
       </div>
 
