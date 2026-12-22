@@ -125,3 +125,7 @@ One entry per real failure: what happened, the cause, the fix, and what changed 
 - Search kept showing “Show more” after the first 300 jobs. The result window now advances to another block, keeping the query and filters in the address.
 - Saving while signed out sent visitors to sign-in without a return address. The Save link now returns to the selected role or the current filtered list.
 - On phones, Tab could reach the page behind the job sheet. The sheet now uses a native modal dialog at the mobile breakpoint and restores focus to the result on close.
+
+### Search filters pushed their actions below the viewport
+
+The full Role, Country, and City lists appeared ahead of the eligibility filters and pushed Show jobs and Reset far down a long page. The shared panel now puts eligibility near the top, folds the long lists into disclosures, and scrolls the options inside a viewport-sized panel. The submit and reset controls sit outside the scrolling options.

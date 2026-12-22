@@ -21,6 +21,19 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
+function FilterDisclosure({ title, selected, children }: { title: string; selected: number; children: React.ReactNode }) {
+  return (
+    <details className="min-w-0 border-b border-rule">
+      <summary className="min-h-11 cursor-pointer py-3.5 text-xs font-semibold uppercase tracking-wide text-muted lg:min-h-8 lg:py-2">
+        {title}{selected > 0 && ` (${selected} selected)`}
+      </summary>
+      <fieldset aria-label={title} className="flex min-w-0 flex-col gap-0.5 pb-2 text-sm">
+        {children}
+      </fieldset>
+    </details>
+  );
+}
+
 function Check({ name, value, label, checked }: { name: string; value: string; label: string; checked: boolean }) {
   return (
     <label className="flex min-h-11 cursor-pointer items-center gap-2.5 lg:min-h-8">
@@ -52,35 +65,16 @@ export function FilterForm({
   for (const slug of filters.cities) if (!offered.some((city) => city.slug === slug)) offered.push({ slug, name: slug.replace(/-/g, " "), count: 0 });
   const years = Array.from({ length: 6 }, (_, i) => thisYear + i);
   return (
-    <form method="get" action={path} className="rounded-2xl border border-rule bg-surface p-4">
+    <form method="get" action={path} className="flex max-h-[60dvh] min-h-0 flex-col rounded-2xl border border-rule bg-surface lg:max-h-none">
       {Object.entries(hidden ?? {}).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-1">
+      <div className="grid min-h-0 content-start grid-cols-2 gap-x-6 gap-y-4 overflow-y-auto px-4 pt-4 pb-3 sm:grid-cols-3 lg:grid-cols-1 lg:overscroll-y-contain">
         <Group title="Level">
           {EARLY_LEVELS.map((level) => (
             <Check key={level} name="level" value={level} label={LEVEL_LABELS[level]} checked={filters.levels.includes(level)} />
           ))}
         </Group>
-        {!hide.includes("role") && (
-          <Group title="Role">
-            {ROLES.map((role) => (
-              <Check key={role.family} name="role" value={role.family} label={role.label} checked={filters.roles.includes(role.family)} />
-            ))}
-          </Group>
-        )}
-        <Group title="Country">
-          {COUNTRIES.map((code) => (
-            <Check key={code} name="country" value={code} label={COUNTRY_NAMES[code]} checked={filters.countries.includes(code)} />
-          ))}
-        </Group>
-        {!hide.includes("city") && offered.length > 0 && (
-          <Group title="City">
-            {offered.map((city) => (
-              <Check key={city.slug} name="city" value={city.slug} label={city.name} checked={filters.cities.includes(city.slug)} />
-            ))}
-          </Group>
-        )}
         <Group title="I graduate in">
           <select name="year" aria-label="Graduation year" defaultValue={filters.gradYear ?? ""} className="min-h-11 rounded-lg border border-foreground/40 bg-background px-2 lg:min-h-9">
             <option value="">Any year</option>
@@ -121,8 +115,29 @@ export function FilterForm({
             <option value="newest">Newest</option>
           </select>
         </Group>
+        <div className="col-span-full">
+          {!hide.includes("role") && (
+            <FilterDisclosure title="Role" selected={new Set(filters.roles).size}>
+              {ROLES.map((role) => (
+                <Check key={role.family} name="role" value={role.family} label={role.label} checked={filters.roles.includes(role.family)} />
+              ))}
+            </FilterDisclosure>
+          )}
+          <FilterDisclosure title="Country" selected={new Set(filters.countries).size}>
+            {COUNTRIES.map((code) => (
+              <Check key={code} name="country" value={code} label={COUNTRY_NAMES[code]} checked={filters.countries.includes(code)} />
+            ))}
+          </FilterDisclosure>
+          {!hide.includes("city") && offered.length > 0 && (
+            <FilterDisclosure title="City" selected={filters.cities.length}>
+              {offered.map((city) => (
+                <Check key={city.slug} name="city" value={city.slug} label={city.name} checked={filters.cities.includes(city.slug)} />
+              ))}
+            </FilterDisclosure>
+          )}
+        </div>
       </div>
-      <div className="mt-5 flex items-center gap-4">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule px-4 py-3">
         <button type="submit" className="min-h-11 rounded-full bg-foreground px-5 text-sm font-semibold text-background hover:opacity-90 lg:min-h-9">
           Show jobs
         </button>

@@ -14,7 +14,10 @@ export function SignInButton() {
     sessionStorage.setItem(NEXT_KEY, safeNextPath(new URLSearchParams(window.location.search).get("next")));
     const { error } = await getBrowserClient().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        queryParams: { prompt: "select_account" },
+      },
     });
     if (error) setError("Sign-in didn't start. Try again.");
   }
