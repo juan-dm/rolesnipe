@@ -926,3 +926,9 @@ Juan's new direction: search-first, editorial, warm. First pass (`ui-first-pass`
 - **Decision.** Add a small set of work-mode translations and remove common request openings and connector words when there is a known search term. Preserve exact phrases, acronyms, and separate city clauses. Treat a plainly stated duration such as “4 mois” as one concept matched against the stored months. Leave ranges and bounds as free text.
 - **Development check.** Use eight known-job queries and four no-match controls in `evals/search/multilingual-dev.jsonl`. Run `npm run search-eval -- --multilingual-dev --compact` for the keyword versions. The target job reached the top ten in 8 of 8 compact queries, up from 3 of 8, and all four controls returned zero. These targets check for known matches and may omit other relevant jobs.
 - **Remaining gap.** The full conversational versions still retrieved 0 of 8 target jobs. Keep working on those independently. The 20-query held-out set remains frozen and was outside this tuning work.
+
+### 2026-12-22 — Search level and measurement
+
+Give a matching structured level the same weight as a title hit so a graduate title mentioning internship has less advantage over an actual intern. Keep partial matches. Report the new market check separately from held-out 2. It uses exact city, required language and level fields plus optional broad role family (marketing uses growth_gtm), with capped recall@10 and no description calls. It is a targeted diagnostic without independent relevance judgments.
+
+22 Dec follow-up. Keep the third blind benchmark frozen, including historical Hive labels. Use title and field scores for reproducibility. Production now uses the grouped description RPC and index trigger from 20261221190000.

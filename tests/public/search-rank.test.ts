@@ -221,3 +221,17 @@ describe("description scores and closest matches", () => {
     assert.deepEqual(closestJobs([one, both], parseQuery("zzzqx", [])), []);
   });
 });
+
+test("Dutch internship searches recognize English requirements", () => {
+  const match = job({ cities: ["Amsterdam"], languages_required: ["en"] });
+  const other = job({ cities: ["Amsterdam"], languages_required: ["nl"] });
+  for (const q of ["stage Amsterdam Engels", "stage lopen Amsterdam Engels", "Engelstalig stageplek Amsterdam"]) {
+    assert.deepEqual(order([other, match], q, ["Amsterdam"]), [match.id]);
+  }
+});
+
+test("a classified internship outranks a graduate listing mentioning internship", () => {
+  const graduate = job({ title: "Graduated Internship", level: "graduate" });
+  const intern = job({ title: "Software Engineering Intern" });
+  assert.equal(order([graduate, intern], "prácticas Berlin")[0], intern.id);
+});

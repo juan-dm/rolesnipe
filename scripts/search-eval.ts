@@ -21,6 +21,7 @@ const heldout = process.argv.includes("--heldout");
 // --typos: misspelt queries, swapped letters and one-letter slips (queries-typos.jsonl).
 const typos = process.argv.includes("--typos");
 // --heldout2: the fresh held-out set (queries-heldout2.jsonl), written after the typo/description changes were frozen.
+const heldout3 = process.argv.includes("--heldout3");
 const heldout2 = process.argv.includes("--heldout2");
 // --multilingual-dev: targeted checks for known jobs on conversational queries.
 // Add --compact for the keyword versions of the same queries and the same controls.
@@ -29,8 +30,8 @@ const compact = multilingual && process.argv.includes("--compact");
 // --no-desc: title and fields only. Without it, description scores come from the
 // public database function (the same call the site makes; needs .env.local loaded).
 const noDesc = multilingual || process.argv.includes("--no-desc");
-const whole = heldout || typos || heldout2 || multilingual;
-const names = typos ? ["queries-typos", "tlabels"] : heldout2 ? ["queries-heldout2", "h2labels"] : heldout ? ["queries-heldout", "hlabels"] : ["queries", "labels"];
+const whole = heldout || typos || heldout3 || heldout2 || multilingual;
+const names = heldout3 ? ["queries-heldout3", "h3labels"] : typos ? ["queries-typos", "tlabels"] : heldout2 ? ["queries-heldout2", "h2labels"] : heldout ? ["queries-heldout", "hlabels"] : ["queries", "labels"];
 const development = multilingual
   ? lines("evals/search/multilingual-dev.jsonl") as (Query & { mustFind: number[]; compact?: string })[]
   : null;
@@ -89,7 +90,7 @@ async function main() {
   const nones = rows.filter((row) => row.none);
   const noneEmpty = nones.filter((row) => row.returned === 0).length;
 
-  console.log(`${multilingual ? (compact ? "MULTILINGUAL DEV (compact)" : "MULTILINGUAL DEV (conversational)") : typos ? "TYPOS" : heldout2 ? "HELD-OUT 2" : heldout ? "HELD-OUT" : useTest ? "TEST" : "DEV"} set${noDesc ? " (no descriptions)" : " (with descriptions)"}: ${scored.length} queries with answers, ${nones.length} with none`);
+  console.log(`${multilingual ? (compact ? "MULTILINGUAL DEV (compact)" : "MULTILINGUAL DEV (conversational)") : typos ? "TYPOS" : heldout3 ? "HELD-OUT 3" : heldout2 ? "HELD-OUT 2" : heldout ? "HELD-OUT" : useTest ? "TEST" : "DEV"} set${noDesc ? " (no descriptions)" : " (with descriptions)"}: ${scored.length} queries with answers, ${nones.length} with none`);
   if (multilingual) {
     const found = scored.filter((row) => row.recall !== null && row.recall > 0).length;
     console.log(`expected job in top 10  ${found}/${scored.length}`);

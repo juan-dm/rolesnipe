@@ -129,3 +129,11 @@ One entry per real failure: what happened, the cause, the fix, and what changed 
 ### Search filters pushed their actions below the viewport
 
 The full Role, Country, and City lists appeared ahead of the eligibility filters and pushed Show jobs and Reset far down a long page. The shared panel now puts eligibility near the top, folds the long lists into disclosures, and scrolls the options inside a viewport-sized panel. The submit and reset controls sit outside the scrolling options.
+
+### 2026-12-22 — Dutch searches and dead Hive links
+
+“stage Amsterdam Engels” had zero full matches versus five for English. Added Dutch aliases and regression tests. “prácticas Madrid inglés” ranked a graduate listing first. Increased the weight of an exact level and verified an internship now ranks first.
+
+Hive's Greenhouse feed returns 404. Last successful read 21 Dec 02:01 UTC. Failed reads preserve listings. All four public Hive URLs redirected to a 404 on 22 Dec (job IDs 8213, 8214, 8215, 8217). Recheck the board and retire these listings if still dead before launch. Avoid closing jobs automatically on a single failed crawl.
+
+Resolved on 22 Dec. Disabled the obsolete Hive board in production and CSV, closed the four listed records and verified zero public Hive listings. A replacement feed needs verification before reactivation. One live description query in held-out 3 hit the timeout and used the field fallback.

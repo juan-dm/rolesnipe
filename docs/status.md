@@ -2,7 +2,11 @@
 
 Source of truth for where the build is. Updated by `/wrap-up` at the end of every session.
 
-**Last updated:** 20 Dec 2026 (night)
+**Last updated:** 22 Dec 2026
+
+**22 Dec search closeout.** Production migration 20261221190000 applied. Linked dry run clean and public two-term search returned 191 distinct jobs with paired scores. Hive disabled after repeated 404s, four broken listings closed and zero public Hive jobs verified. Local search changes await deployment. Next step is privacy and provider terms.
+
+Held-out 3 scored 63.7% recall@10 on frozen fields (11/17 found) and 69.6% using live descriptions with one timeout fallback. All three empty controls returned results. See README for scope. 635 tests passed, lint and types clean.
 **Name and address (19 Dec):** the product is RoleSnipe, live at https://rolesnipe.vercel.app (old address redirects). Repo renamed to `juan-dm/rolesnipe`. Search Console: verified and `/sitemap.xml` submitted (Juan, 19 Dec).
 **Current step:** 7 (accounts) is built and live; its last items are postponed to launch (see "Before going public"). Step 8 (match agent) is PARKED until after launch (Juan, 21 Dec). Model chosen: Cloudflare Workers AI, Llama 3.3 70B (decisions.md, 20 Dec). UI first pass built on branch `ui-first-pass` (pushed as a branch only, preview behind Vercel login; screenshots in `private/ui-first-pass/`; production untouched), waiting for Juan's review. Step 6 is live. Step 5 (evals) is done with one known gap: role family 87% on test, under the 90% target (below). Step 3 (crawler) is done (20 Dec, watch clean). Step 4 is done. Step 2 is done for now (188 companies, 159 with verified boards; next growth Aug–Sep 2027). Step 1 is done.
 
@@ -218,3 +222,9 @@ The site is already indexable (19 Dec), so "going public" here means the launch 
 - Gemini's terms: re-read on 19 Dec (decisions.md, "Step 6: Gemini's terms"). Carried on with the free tier; the reading has some doubt.
 - Search volumes for Germany, France and the Netherlands: still to check (WordStream).
 - Every page is `noindex` and `robots.txt` blocks crawlers until Juan says "go public".
+
+### 22 Dec 2026 — Search and freshness check
+
+Local on codex/rolesnipe-setup, no deploy. Dutch search aliases and stronger exact level matches. With live public data, internship + city + English queries returned 5 full matches in London, 8 Madrid, 30 Berlin, 36 Paris and 5 Amsterdam. Language matches can include additional language requirements. Held-out 2 without descriptions stayed at 58.8% recall@10. Run `node --import tsx scripts/search-market-check.ts` for the separate field check (92.7% across 11 answerable queries, nine without matching fields excluded). 635 tests, lint, type check and build passed.
+
+24 hours to 21:55 UTC: 48 scheduled crawls completed, 318 added, 455 closed, 11 board failures. Eight scheduled extraction runs completed, 36 jobs processed. None of the latest 100 closed jobs appeared among 322 public jobs. No past deadlines in this snapshot, covered by tests. Five sampled Apply destinations returned 200 with matching titles. Four additional Hive links failed (see what-broke). Linked production dry run lists only 20261221190000_search_text_hardening.sql as pending. Both earlier search migrations are present. No database changes.

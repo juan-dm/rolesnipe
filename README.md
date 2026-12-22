@@ -59,11 +59,14 @@ Search is ranked text search (synonyms, typo tolerance, title above other fields
 | Held-out, after fixes from its own misses | new (vocabulary + review fixes) | 90.4% | 89.4% | 88.9% | 0.925 |
 | Typos (18 queries + 1 nonsense) | new, title and fields | 85.8% | 85.3% | 94.4% | 0.963 |
 | Typos | new, plus description scores | 86.9% | 85.3% | 94.4% | 0.963 |
-| **Fresh held-out (17 with answers + 3 without)** | current, title and fields | **58.8%** | 50.0% | 47.1% | 0.500 |
+| Held-out 2 (17 with answers + 3 without) | title and fields | 58.8% | 50.0% | 47.1% | 0.500 |
+| Held-out 3 (17 with answers + 3 without) | title and fields | **63.7%** | 58.8% | 58.8% | 0.597 |
+
+Run `npm run search-eval -- --heldout3 --no-desc --verbose` for the 22 Dec [third set](evals/search/queries-heldout3.jsonl). An independent agent wrote and [labelled](evals/search/h3labels.jsonl) these queries using the frozen catalog without seeing search code or output. The [first run](evals/search/heldout3-first-run.txt) found a relevant job in the top ten for 11 of 17 answerable queries. All three empty controls returned results, including possible partial matches. The frozen snapshot includes three retired Hive listings in h310. Different queries prevent direct comparison across sets.
 
 The first run on the original held-out set scored 79.6% recall@10. Its 90.4% row followed fixes informed by that set's misses. The typo set is also a development set.
 
-The fresh held-out set includes more specific requests across five languages, including city, level, language and working-arrangement combinations. Relevant jobs appeared in the first ten for 10 of 17 answerable queries and at rank one for 8. Six answerable searches returned nothing, and all three queries with no known match returned zero. These results come from a different query set and use frozen titles and fields. The labels are model judgments on catalog fields and have no full human validation. See [the queries](evals/search/queries-heldout2.jsonl), [blind labels](evals/search/h2labels.jsonl), and [first run](evals/search/heldout2-first-run.txt).
+Held-out 2 includes more specific requests across five languages, including city, level, language and working-arrangement combinations. Relevant jobs appeared in the first ten for 10 of 17 answerable queries and at rank one for 8. Six answerable searches returned nothing, and all three queries with no known match returned zero. These results come from a different query set and use frozen titles and fields. The labels are model judgments on catalog fields and have no full human validation. See [the queries](evals/search/queries-heldout2.jsonl), [blind labels](evals/search/h2labels.jsonl), and [first run](evals/search/heldout2-first-run.txt).
 
 Search also looks inside job descriptions through a database function that returns only job ids and scores, never text (`supabase/migrations/20261221154047_job_search_text.sql`). It counts for plain words only, weaker than any title match. Effect on the old sets (recall@10 / precision@5, without → with): dev 98.0 / 99.0 → 98.0 / 98.5, test 89.2 / 94.4 → 87.2 / 90.0, held-out 90.4 / 89.4 → 91.3 / 90.0: no clear gain on 325 jobs, so it stays weak on purpose.
 

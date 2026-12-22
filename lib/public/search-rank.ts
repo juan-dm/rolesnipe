@@ -103,7 +103,7 @@ const ALIASES: Alias[] = [
   { keys: ["solutions", "solutions engineer", "solution engineer", "sales engineer", "se"], alts: ["solutions engineer", "solutions engineering", "solution engineer", "sales engineer", "customer engineer", "technical consultant", "solutions architect"], meta: { family: "fde_solutions" } },
 
   // Levels
-  { keys: ["intern", "interns", "internship", "internships", "stage", "stagiaire", "praktikum", "praktikant", "praktikantin", "pflichtpraktikum", "practicas", "practica", "becario", "pasante", "stagiair", "placement", "placements", "co op", "coop"], alts: ["intern", "internship", "praktikum", "praktikant", "stage", "stagiaire", "practicas", "placement"], related: ["werkstudent", "working student", "trainee", "apprentice"], meta: { level: "intern" } },
+  { keys: ["intern", "interns", "internship", "internships", "stage", "stagiaire", "praktikum", "praktikant", "praktikantin", "pflichtpraktikum", "practicas", "practica", "becario", "pasante", "stagiair", "stage lopen", "stageplek", "placement", "placements", "co op", "coop"], alts: ["intern", "internship", "praktikum", "praktikant", "stage", "stagiaire", "practicas", "placement"], related: ["werkstudent", "working student", "trainee", "apprentice"], meta: { level: "intern" } },
   { keys: ["werkstudent", "werkstudentin", "werkstudenten", "working student", "working students", "student worker"], alts: ["werkstudent", "working student"], related: ["internship", "intern", "praktikum"] },
   { keys: ["alternance", "alternant", "apprentissage", "apprenticeship", "apprentice", "ausbildung", "duales studium"], alts: ["alternance", "apprentice", "apprenticeship", "ausbildung", "duales studium"] },
   { keys: ["graduate", "graduates", "grad", "grads", "new grad", "graduate scheme", "absolvent", "absolventen", "recien graduado", "jeune diplome", "trainee"], alts: ["graduate", "new grad", "grad", "graduate programme", "graduate program", "trainee", "absolvent"], meta: { level: "graduate" } },
@@ -114,10 +114,10 @@ const ALIASES: Alias[] = [
   { keys: ["hybrid", "hybride", "hibrido", "hibrida", "hybrides arbeiten", "hybride werken"], alts: ["hybrid", "hybride"], meta: { mode: "hybrid" } },
   { keys: ["onsite", "on site", "on-site", "in office", "presencial", "en presentiel", "sur site", "vor ort", "op locatie"], alts: ["onsite", "on site", "office"], meta: { mode: "onsite" } },
   { keys: ["visa", "visas", "sponsor", "sponsors", "sponsorship", "sponsored", "work permit", "right to work"], alts: ["visa", "sponsorship", "relocation", "work permit"], meta: { visa: true } },
-  { keys: ["english", "ingles", "anglais", "englisch"], alts: ["english"], meta: { lang: "en" } },
-  { keys: ["german", "aleman", "allemand", "deutsch"], alts: ["german", "deutsch"], meta: { lang: "de" } },
-  { keys: ["french", "frances", "francais", "franzosisch"], alts: ["french", "francais"], meta: { lang: "fr" } },
-  { keys: ["spanish", "espanol", "castellano", "spanisch"], alts: ["spanish", "espanol"], meta: { lang: "es" } },
+  { keys: ["english", "ingles", "anglais", "englisch", "engels", "engelstalig"], alts: ["english"], meta: { lang: "en" } },
+  { keys: ["german", "aleman", "allemand", "deutsch", "duits"], alts: ["german", "deutsch"], meta: { lang: "de" } },
+  { keys: ["french", "frances", "francais", "franzosisch", "frans"], alts: ["french", "francais"], meta: { lang: "fr" } },
+  { keys: ["spanish", "espanol", "castellano", "spanisch", "spaans"], alts: ["spanish", "espanol"], meta: { lang: "es" } },
   { keys: ["dutch", "neerlandais", "niederlandisch", "nederlands", "holandes"], alts: ["dutch", "nederlands"], meta: { lang: "nl" } },
 
   // Countries
@@ -552,7 +552,7 @@ export function conceptScore(concept: Concept, index: JobIndex, descScore = 0): 
   }
   const { meta } = concept;
   if (meta.family && job.role_family === meta.family) hits.push(WEIGHT.family);
-  if (meta.level && job.level === meta.level) hits.push(WEIGHT.level);
+  if (meta.level && job.level === meta.level) hits.push(WEIGHT.title);
   if (meta.country && job.countries.includes(meta.country)) hits.push(WEIGHT.country);
   if (meta.mode && job.work_mode === meta.mode) hits.push(WEIGHT.mode);
   if (meta.visa && job.visa_sponsorship === "yes") hits.push(WEIGHT.visa);

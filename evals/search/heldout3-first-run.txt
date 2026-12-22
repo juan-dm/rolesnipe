@@ -1,0 +1,25 @@
+HELD-OUT 3 set (no descriptions): 17 queries with answers, 3 with none
+recall@10        63.7%
+precision@5     58.8%
+first hit at #1  58.8%   in top 3 58.8%   MRR 0.597   never found 6
+nonsense -> 0    0/3
+h301 role     "graduate product designer London" recall 100% first 1 prec 100% returned 7
+h302 role     "Looking for a London internship in compliance" recall 100% first 1 prec 100% returned 22
+h303 role     "new grad SWE London, ideally infrastructure" recall 83% first 1 prec 100% returned 8
+h304 role     "Werkstudent Finanzen München"     recall 100% first 1 prec 100% returned 43
+h305 role     "Praktikum Robotik Stuttgart"      recall 100% first 7 prec 0% returned 7
+h306 language "Ich suche eine Werkstudentenstelle im Bereich DevOps in München, nur Englisch" recall 0% first - prec 0% returned 0
+h307 role     "Finance Praktikum Hamburg"        recall 100% first 1 prec 100% returned 9
+h308 role     "marketingstage Amsterdam"         recall 0% first - prec 0% returned 0
+h309 role     "junior data analist Utrecht"      recall 100% first 1 prec 100% returned 2
+h310 language "Ik zoek een junior salesfunctie in Amsterdam waarvoor Nederlands en Engels nodig zijn" recall 0% first - prec 0% returned 0
+h311 role     "stage SEO Paris"                  recall 100% first 1 prec 100% returned 48
+h312 role     "Je cherche un stage en réseaux sociaux à Paris" recall 0% first - prec 0% returned 0
+h313 role     "développeur full stack junior Paris" recall 100% first 1 prec 100% returned 16
+h314 role     "stage en analyse financière à Bordeaux" recall 100% first 1 prec 100% returned 4
+h315 role     "prácticas ingeniería de datos Barcelona" recall 100% first 1 prec 100% returned 1
+h316 language "Busco un puesto junior de ventas en Barcelona que requiera alemán" recall 0% first - prec 0% returned 0
+h317 role     "prácticas de IA en Madrid, preferiblemente en consultoría" recall 0% first - prec 0% returned 0
+h318 empty    "stage en cybersécurité à Bordeaux" none, returned 4
+h319 empty    "prácticas de diseño UX en Barcelona" none, returned 11
+h320 empty    "junior backend developer Utrecht" none, returned 9
