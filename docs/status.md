@@ -4,7 +4,7 @@ Source of truth for where the build is. Updated by `/wrap-up` at the end of ever
 
 **Last updated:** 22 Dec 2026
 
-**22 Dec privacy review.** Vercel extract inactive, crawl active. Launch branch removes product analytics and Gemini requests. New listings need replacement processing before promotion. See [privacy launch notes](privacy-launch.md) for private requests, deployment and remaining checks.
+**22 Dec privacy review.** Vercel extract inactive, crawl active. Launch branch removes product analytics and Gemini requests. Production privacy inbox migration applied and synthetic test row removed. Local processor and hourly classify schedule ready on branch, pending deployment. Production preview found one eligible new role across 4,354 open jobs. No listings written. Frozen test found 98 of 117 eligible, with exact language sets on 50 of 98. 637 tests, lint, types and build passed. See [privacy launch notes](privacy-launch.md) for private requests, deployment and remaining checks.
 
 **22 Dec search closeout.** Production migration 20261221190000 applied. Linked dry run clean and public two-term search returned 191 distinct jobs with paired scores. Hive disabled after repeated 404s, four broken listings closed and zero public Hive jobs verified. Local search changes await deployment.
 

@@ -1,0 +1,69 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { chunks, readAll, throwIf } from "../crawler/store";
+import { listingLevel, localFields, type Source } from "./local";
+
+const identity = { provider: "local", model: "rules", prompt_version: "local-v1" };
+type Previous = { provider: string; extracted_at: string; prompt_version: string };
+type Row = Source & { id: number; updated_at: string; job_extractions: Previous[] };
+
+export function needsProcessing(row: Row): boolean {
+  const prior = [...row.job_extractions]
+    .sort((a, b) => Date.parse(b.extracted_at) - Date.parse(a.extracted_at))[0];
+  // Never downgrade an existing full extraction to the smaller rule set.
+  if (prior) return prior.provider === identity.provider &&
+    (prior.prompt_version !== identity.prompt_version || Date.parse(row.updated_at) > Date.parse(prior.extracted_at));
+  return listingLevel(row) !== "other" || /\b(associate|development representative|sdr|bdr)\b/i.test(row.title);
+}
+
+export async function processLocal(db: SupabaseClient, options: { dryRun: boolean; executionId?: string }) {
+  const open = await readAll<Row>("reading open listings", (from, to) => db.from("jobs")
+    .select("id,title,location,employment_type,seniority,updated_at,job_extractions(provider,prompt_version,extracted_at)")
+    .is("job_extractions.error", null)
+    .is("closed_at", null).neq("countries", "{}").order("id").range(from, to));
+  const pending = open.filter(needsProcessing);
+  const summary = { open: open.length, screened: pending.length, eligible: 0, expired: 0, written: 0 };
+  const now = new Date().toISOString();
+  const prior = new Set(pending.filter(j => j.job_extractions.length > 0).map(j => j.id));
+  const answers: (ReturnType<typeof localFields> & { job_id: number; description_hash: string | null; extracted_at: string } & typeof identity)[] = [];
+  for (const batch of chunks(pending, 40)) {
+    const { data, error } = await db.from("jobs")
+      .select("id,title,location,employment_type,seniority,description,description_hash")
+      .in("id", batch.map(j => j.id)).is("closed_at", null).neq("countries", "{}");
+    throwIf(error, "reading listing details");
+    for (const job of data ?? []) {
+      const fields = localFields(job);
+      // A revision can turn a local internship into a senior role. Retire that answer too.
+      if (fields.level === "other" && !prior.has(job.id)) continue;
+      if (fields.deadline && fields.deadline < now.slice(0, 10)) summary.expired++;
+      else if (fields.level !== "other") summary.eligible++;
+      answers.push({ ...identity, ...fields, job_id: job.id, description_hash: job.description_hash, extracted_at: now });
+    }
+  }
+  if (options.dryRun) return summary;
+  const { data: run, error } = await db.from("extraction_runs").insert({
+    ...identity, trigger: options.executionId ? "schedule" : "manual", execution_id: options.executionId ?? null,
+  }).select("id").single();
+  if (options.executionId && error?.code === "23505") return summary;
+  throwIf(error, "starting local processing");
+  if (!run) throw new Error("Missing local run ID");
+  let failed = false;
+  try {
+    for (const batch of chunks(answers)) {
+      const write = await db.from("job_extractions").upsert(batch.map(x => ({ ...x, run_id: run.id })),
+        { onConflict: "job_id,prompt_version,provider,model" });
+      throwIf(write.error, "saving local results");
+      summary.written += batch.length;
+    }
+  } catch (error) {
+    failed = true;
+    throw error;
+  } finally {
+    const finished = new Date().toISOString();
+    const update = await db.from("extraction_runs").update({
+      jobs_done: summary.written, jobs_failed: answers.length - summary.written, finished_at: finished,
+      updated_at: finished, error: failed ? "Local processing failed" : null,
+    }).eq("id", run.id);
+    throwIf(update.error, "finishing local processing");
+  }
+  return summary;
+}

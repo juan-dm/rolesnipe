@@ -42,7 +42,7 @@ export function formatWindow(min: number | null, max: number | null): string {
 function gradYear(profile: Profile, job: EligibilityJob): Criterion {
   const label = "Graduation year";
   const { grad_year_min: min, grad_year_max: max } = job;
-  if (min === null && max === null) return { key: "grad_year", label, mark: "unknown", text: "The posting doesn't state a graduation year." };
+  if (min === null && max === null) return { key: "grad_year", label, mark: "unknown", text: "We couldn't confirm a graduation year." };
   const window = formatWindow(min, max);
   if (profile.grad_year === null) return { key: "grad_year", label, mark: "unknown", text: `Wants graduates of ${window}. Add your graduation year to your profile.` };
   const year = profile.grad_year;
@@ -61,7 +61,7 @@ function gradYear(profile: Profile, job: EligibilityJob): Criterion {
 function languages(profile: Profile, job: EligibilityJob): Criterion {
   const label = "Languages";
   const name = (code: string) => LANGUAGE_NAMES[code] ?? code.toUpperCase();
-  if (job.languages_required.length === 0) return { key: "languages", label, mark: "unknown", text: "The posting doesn't state a required language." };
+  if (job.languages_required.length === 0) return { key: "languages", label, mark: "unknown", text: "We couldn't confirm a required language." };
   const needed = job.languages_required.map(name).join(", ");
   if (profile.languages.length === 0) return { key: "languages", label, mark: "unknown", text: `Needs ${needed}. Add your languages to your profile.` };
   const missing = job.languages_required.filter((code) => !profile.languages.includes(code));

@@ -60,7 +60,7 @@ export function CanApply({ job, variant }: { job: EligibilityFields; variant: "c
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-muted">Based on your profile and what the AI read in the posting. Check the posting itself.</p>
+      <p className="mt-2 text-xs text-muted">Based on your profile and the details available for this job. Check the posting itself.</p>
     </section>
   );
 }

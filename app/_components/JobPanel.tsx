@@ -110,7 +110,7 @@ export function JobPanel({ job, today, closeHref }: { job: PublicJob; today: str
         <SaveButton job={job} />
       </div>
       <p className="mt-4 text-xs text-muted">
-        These details were read from the posting by an AI and can be wrong. Check the company&apos;s own page before you apply.
+        Automated details may be incomplete or incorrect. Check the company&apos;s own page before you apply.
       </p>
     </PanelFrame>
   );

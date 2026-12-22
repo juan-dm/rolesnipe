@@ -2,11 +2,19 @@
 
 ![eval-dev](https://github.com/juan-dm/rolesnipe/actions/workflows/eval-dev.yml/badge.svg)
 
-Early-career tech roles in the UK, Spain, Germany, France and the Netherlands. It pulls internship, graduate and junior listings straight from company job-board feeds, and shows previously extracted eligibility details. External AI processing is paused. See the [launch notes](docs/privacy-launch.md).
+Early-career tech roles in the UK, Spain, Germany, France and the Netherlands. It pulls internship, graduate and junior listings straight from company job-board feeds, and uses local rules for new postings. Older listings retain their earlier eligibility details. External AI processing is disabled. See the [launch notes](docs/privacy-launch.md).
 
 **Status:** early setup. The full README (demo, architecture, decisions, eval results) comes later.
 
-## Eval results
+## Local listing processor
+
+The private `classify` schedule runs hourly after deployment. It reads open postings in the five markets, preserves successful historical extractions and updates changed local records. The crawler still owns closures. No external model is involved. Run `npm run extract` for a read-only preview. The explicit `--apply` flag writes results. Dry runs and the offline tests do not publish anything.
+
+The frozen test sample contains 124 listings, including 117 early-career roles. Local rules selected 98, all with the labelled level (83.8% recall). Among those 98, exact role family matched on 77, city sets on 73 and required language sets on 50. The sample has only seven negatives. These are sample results, not estimates of catalog-wide precision. Score with `node --env-file=.env.local --import tsx scripts/local-eval.ts --test` using the project database. Only aggregate counts are printed.
+
+The rules rely on explicit wording. They miss some jobs described only in body text and do not infer graduation windows, compensation, start dates or technologies. Language, location and deadline coverage is partial. Verify details with the employer.
+
+## Historical AI evaluation
 
 The AI agent reads each listing and fills in fields. This table scores those fields against reference labels on a fixed test set: 124 listings in the five countries, with their text frozen so every prompt and model reads the same thing.
 

@@ -67,8 +67,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </header>
           <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</div>
           <footer className="border-t border-rule px-4 py-6 text-center text-xs text-muted">
-            Listings come from companies&apos; own public job boards. Details such as level, languages and visa were read from
-            each posting by an AI and can be wrong: check the posting before you apply.{" "}
+            Listings come from companies&apos; own public job boards. We use automated rules and earlier AI results.
+            Details can be missing or wrong. Check the original posting before you apply.{" "}
             <Link href="/privacy" className="underline">
               Privacy
             </Link>

@@ -42,6 +42,7 @@ test("only Supabase-confirmed contact details enter the queue", async (t) => {
 test("launch keeps crawling without third-party extraction or PostHog", () => {
   assert.throws(createLlm, /disabled/);
   const schedules = JSON.parse(readFileSync("vercel.json", "utf8")).schedules;
-  assert.deepEqual(Object.keys(schedules), ["crawl"]);
+  assert.deepEqual(Object.keys(schedules).sort(), ["classify", "crawl"]);
+  assert.equal(schedules.classify.function, "api/classify");
   assert.equal(JSON.parse(readFileSync("package.json", "utf8")).dependencies["posthog-js"], undefined);
 });

@@ -936,3 +936,7 @@ Give a matching structured level the same weight as a title hit so a graduate ti
 ### 22 Dec 2026 — Privacy launch decision
 
 Disable all PostHog tracking in the release build. Separate historical requests from profile deletion so an operator can still respond. Retire the Gemini integration for this audience. Keep the crawler active and the extraction schedule inactive. See [privacy launch notes](privacy-launch.md).
+
+### 22 Dec 2026 — Local processing for new listings
+
+Use multilingual rules with no external model, read-only CLI by default and a private hourly classify trigger. Preserve stored historical answers, including their original limitations. Changed local results are refreshed using the crawler update timestamp. Unknown fields stay unknown. Check the first scheduled run and sample its language and city coverage before promotion. The privacy inbox migration passed a linked history check and a synthetic database round trip.

@@ -48,7 +48,7 @@ export default function PrivacyPage() {
         Deleting your account does not automatically erase historical PostHog data.
       </p>
       <p>
-        Some job details were extracted from public listings using Google Gemini. They can be wrong.
+        We process public job listings using local rules. Earlier listings may include details extracted by Google Gemini. They can be wrong.
         We check your preferences against stored details without sending your account, profile or notes to an AI provider.
       </p>
       <h2 className="text-lg font-medium">Deleting data and exercising your rights</h2>
