@@ -932,3 +932,7 @@ Juan's new direction: search-first, editorial, warm. First pass (`ui-first-pass`
 Give a matching structured level the same weight as a title hit so a graduate title mentioning internship has less advantage over an actual intern. Keep partial matches. Report the new market check separately from held-out 2. It uses exact city, required language and level fields plus optional broad role family (marketing uses growth_gtm), with capped recall@10 and no description calls. It is a targeted diagnostic without independent relevance judgments.
 
 22 Dec follow-up. Keep the third blind benchmark frozen, including historical Hive labels. Use title and field scores for reproducibility. Production now uses the grouped description RPC and index trigger from 20261221190000.
+
+### 22 Dec 2026 — Privacy launch decision
+
+Disable all PostHog tracking in the release build. Separate historical requests from profile deletion so an operator can still respond. Retire the Gemini integration for this audience. Keep the crawler active and the extraction schedule inactive. See [privacy launch notes](privacy-launch.md).

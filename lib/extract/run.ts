@@ -12,7 +12,6 @@
  * run picks them up.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { requireEnv } from "../env";
 import { chunks, throwIf } from "../crawler/store";
 import { findCandidates } from "./candidates";
 import {
@@ -24,12 +23,11 @@ import {
   PROVIDER,
   REQUESTS_PER_DAY,
   REQUESTS_PER_MINUTE,
-  THINKING_LEVEL,
 } from "./config";
 import { costUsd, listCostUsd } from "./cost";
 import { extractJob, type Extraction, type Listing } from "./extract";
 import { addUsage, NO_USAGE, RateLimitError, TransientError, type Llm, type Usage } from "./llm";
-import { createGeminiLlm } from "./llm-gemini";
+
 import { frozenProblem, loadPrompt } from "./prompts";
 import { DailyLimitReached, Limiter, OutOfTime, startOfProviderDay } from "./rate-limit";
 
@@ -84,14 +82,9 @@ const LISTINGS_PER_QUERY = 50;
  */
 const RUN_ALIVE_MS = 6 * 60_000;
 
-/** The model named in config.ts, with its API key. The key is read here and never printed. */
+/** No external provider is approved for the launch audience. */
 export function createLlm(): Llm {
-  switch (PROVIDER) {
-    case "gemini":
-      return createGeminiLlm({ apiKey: requireEnv("GEMINI_API_KEY"), model: MODEL, thinkingLevel: THINKING_LEVEL });
-    default:
-      throw new Error(`unknown provider "${PROVIDER}" in lib/extract/config.ts`);
-  }
+  throw new Error("External listing processing is disabled. See docs/privacy-launch.md.");
 }
 
 /**

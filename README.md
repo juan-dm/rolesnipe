@@ -2,7 +2,7 @@
 
 ![eval-dev](https://github.com/juan-dm/rolesnipe/actions/workflows/eval-dev.yml/badge.svg)
 
-Early-career tech roles in the UK, Spain, Germany, France and the Netherlands. It pulls internship, graduate and junior listings straight from company job-board feeds, and an AI agent works out who can apply to each one.
+Early-career tech roles in the UK, Spain, Germany, France and the Netherlands. It pulls internship, graduate and junior listings straight from company job-board feeds, and shows previously extracted eligibility details. External AI processing is paused. See the [launch notes](docs/privacy-launch.md).
 
 **Status:** early setup. The full README (demo, architecture, decisions, eval results) comes later.
 
@@ -46,7 +46,8 @@ A listing counts as right only when the whole field matches (for lists, the same
 
 **How the labels were made.** Claude labelled every listing blind, from a written guide ([`evals/labelling-guide.md`](evals/labelling-guide.md)) and the listing's text, without seeing the model's answers. Where Claude's label and the model's answer disagreed (68 fields), a second blind Claude pass picked between them, not knowing which was which. It sided with Claude's label 65 times (the 3 it gave to the model were all low-confidence calls): either the labels are better, or two Claude passes share the same habits, and with no hand check there's no telling which. It also labelled 20 fields where the two agreed and gave the same answer on all 20, which only shows that Claude agrees with itself. **Nobody checked the test labels by hand**, so these scores measure agreement with Claude's reading of the guide: a fair way to compare prompts and models, a rougher measure of plain accuracy, and mistakes Claude and the model share aren't caught. On the separate 50-listing dev set, used for trying prompt changes, 20 of the second pass's calls were also checked by hand or in a separate chat, and 2 came out differently. Details: [`docs/decisions.md`](docs/decisions.md), the "Evals" entries.
 
-**Rerun** (for the repo owner: it needs the frozen listings in the project's Supabase, `SUPABASE_SECRET_KEY` and, for new answers, `GEMINI_API_KEY`; the listing text stays out of git, since companies wrote it): `npm run eval -- export` and `npm run eval -- answers --prompt v2`, then `python3 evals/score.py --split test`. A new prompt is tried on the dev set with `npm run eval -- run --prompt v3 --split dev` and `python3 evals/score.py --prompt v3`. Only a version that ships is run on the test set (`--split test`) and added to the table.
+**Historical evaluation.** Existing answers can be scored offline. External inference is disabled for this release.
+
 
 ## Search results
 

@@ -4,7 +4,9 @@ Source of truth for where the build is. Updated by `/wrap-up` at the end of ever
 
 **Last updated:** 22 Dec 2026
 
-**22 Dec search closeout.** Production migration 20261221190000 applied. Linked dry run clean and public two-term search returned 191 distinct jobs with paired scores. Hive disabled after repeated 404s, four broken listings closed and zero public Hive jobs verified. Local search changes await deployment. Next step is privacy and provider terms.
+**22 Dec privacy review.** Vercel extract inactive, crawl active. Launch branch removes product analytics and Gemini requests. New listings need replacement processing before promotion. See [privacy launch notes](privacy-launch.md) for private requests, deployment and remaining checks.
+
+**22 Dec search closeout.** Production migration 20261221190000 applied. Linked dry run clean and public two-term search returned 191 distinct jobs with paired scores. Hive disabled after repeated 404s, four broken listings closed and zero public Hive jobs verified. Local search changes await deployment.
 
 Held-out 3 scored 63.7% recall@10 on frozen fields (11/17 found) and 69.6% using live descriptions with one timeout fallback. All three empty controls returned results. See README for scope. 635 tests passed, lint and types clean.
 **Name and address (19 Dec):** the product is RoleSnipe, live at https://rolesnipe.vercel.app (old address redirects). Repo renamed to `juan-dm/rolesnipe`. Search Console: verified and `/sitemap.xml` submitted (Juan, 19 Dec).
@@ -207,11 +209,7 @@ The site is already indexable (19 Dec), so "going public" here means the launch 
 - [ ] **UI first pass** (branch `ui-first-pass`): Juan reviews the before/after screenshots in `private/ui-first-pass/`, then OKs the merge to `main` (pushing `main` deploys it to the live, indexable site). Filters now collapse behind a button on phones. Preview (Vercel login, noindex): https://rolesnipe-git-ui-first-pass-jundm-rgbs-projects.vercel.app/
 - [x] **"N people saved this"**: migration `20261221120000_saved_counts.sql` applied to production on 21 Dec (Juan's condition: only if counts show at 3+ and never expose who saved; both tested, `npm run saved-counts-check` 19/19, `rls-check` 25/25). The line only appears once a job has 3 savers, and only in the UI on `ui-first-pass`, which is not merged.
 - [ ] Juan's two-Google-account browser test, then `npm run rls-check`.
-- [ ] PostHog connector authorized; Juan signs in once on the live site; I create the weekly-active-users and 4-week-retention insights on `signed_in_visit`.
-- [ ] **GDPR basis** for identifying signed-in users in PostHog (decisions.md, "Step 7: PostHog identify"). The analytics toggle does not settle it.
-- [ ] Decide whether PostHog events already held can be removed on request.
 - [ ] Weekly email digest, and the domain (rolesnipe.vercel.app until then).
-- [ ] Gemini's terms: the doubt recorded on 19 Dec stands; re-read before announcing.
 - [ ] Search volumes for Germany, France, Netherlands (WordStream).
 - [ ] Search Console: check the Pages report for indexed pages (step 6 "Done when").
 - [ ] Role family 87% on test (target 90%): stays disclosed in the README.
@@ -219,7 +217,6 @@ The site is already indexable (19 Dec), so "going public" here means the launch 
 
 ## Before step 6
 - Domain: not now. Build on `job-radar-beryl-three.vercel.app` (Juan's call, 19 Dec); buy one later.
-- Gemini's terms: re-read on 19 Dec (decisions.md, "Step 6: Gemini's terms"). Carried on with the free tier; the reading has some doubt.
 - Search volumes for Germany, France and the Netherlands: still to check (WordStream).
 - Every page is `noindex` and `robots.txt` blocks crawlers until Juan says "go public".
 

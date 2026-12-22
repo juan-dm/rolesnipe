@@ -4,9 +4,7 @@
 // storage), so the static pages are built without it and it fills in after
 // load. Used by AuthHeader, SaveButton and the account pages.
 import type { User } from "@supabase/supabase-js";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { forgetSignedIn, identifySignedIn, stopAnalytics } from "../../lib/analytics";
-import { analyticsAllowed } from "../../lib/analytics-consent";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { safeHttpUrl } from "../../lib/public/jobs";
 import { getBrowserClient } from "../../lib/supabase-browser";
 
@@ -45,8 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(data.session?.user ?? null);
       setLoading(false);
     });
-    const { data } = db.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") forgetSignedIn();
+    const { data } = db.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
       setLoading(false);
     });
@@ -54,25 +51,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const userId = user?.id ?? null;
-  const allowAnalytics = analyticsAllowed(user);
-
-  // The id already sent in this page load, so React's double-run in dev (and a
-  // token refresh) can't send it twice.
-  const identifiedId = useRef<string | null>(null);
-  useEffect(() => {
-    // Analytics: the user id only, once per page load (see lib/analytics.ts).
-    // Switched off on /account: send nothing and forget the id instead.
-    if (!userId) {
-      identifiedId.current = null;
-    } else if (!allowAnalytics) {
-      identifiedId.current = null;
-      stopAnalytics();
-    } else if (identifiedId.current !== userId) {
-      identifiedId.current = userId;
-      identifySignedIn(userId);
-    }
-  }, [userId, allowAnalytics]);
-
   const reloadSaved = useCallback(async () => {
     if (!userId) return setSavedIds(null);
     // Row level security limits this to the signed-in user's own rows.

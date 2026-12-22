@@ -1,16 +1,6 @@
 /**
- * The AI extraction (build plan step 4), run from your own machine.
- *
- * Run: npm run extract -- --dry-run          (which jobs it would read; no AI call)
- *      npm run extract -- --dry-run --list   (the same, with each job's title and why it passed)
- *      npm run extract -- --limit 5          (read 5 jobs with the model and store the answers)
- *      npm run extract                       (read every job that passes the screen)
- *      npm run extract -- --freeze           (freeze the prompt version in config.ts before its first real run)
- *      npm run extract -- --freeze --prompt v3  (freeze another version, to try it in the evals before production uses it)
- *
- * Needs NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY and (except for
- * --dry-run) GEMINI_API_KEY in .env.local. The keys are only read here,
- * never printed.
+ * Candidate inspection only. External calls are disabled for launch.
+ * npm run extract -- --dry-run --list
  */
 import { loadEnvFile } from "node:process";
 import { parseArgs } from "node:util";

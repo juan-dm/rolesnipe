@@ -1,12 +1,6 @@
-/**
- * Settings for the AI extraction (build plan step 4), in one place.
- * Every stored answer records the provider, model and prompt version it
- * came from (job_extractions), and a job is read again when any of the
- * three changes. Decision: docs/decisions.md, "AI extraction on Gemini's
- * free tier, provider and model in one config file".
+/** Historical extraction identifiers for candidate checks and offline reports.
+ * No external provider is enabled. See docs/privacy-launch.md.
  */
-
-/** Who runs the model. Only "gemini" so far: lib/extract/llm.ts picks the code for it. */
 export const PROVIDER = "gemini";
 
 /** The model, as the provider names it. */

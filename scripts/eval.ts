@@ -23,12 +23,7 @@
  * the first scores need no new requests to the model. Which listings and
  * why: lib/eval/sample.ts and docs/decisions.md, "Evals".
  *
- * `run` reads the frozen listings with a prompt version (lib/eval/run.ts),
- * stores the answers in eval_answers and stops at 350 requests used that
- * day. Use the test set only for a version that ships.
- *
- * Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY in .env.local, and
- * GEMINI_API_KEY for `run`. The keys are only read here, never printed.
+ * New provider runs are disabled. See docs/privacy-launch.md.
  */
 import { appendFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
