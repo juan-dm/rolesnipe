@@ -22,13 +22,25 @@ const heldout = process.argv.includes("--heldout");
 const typos = process.argv.includes("--typos");
 // --heldout2: the fresh held-out set (queries-heldout2.jsonl), written after the typo/description changes were frozen.
 const heldout2 = process.argv.includes("--heldout2");
+// --multilingual-dev: targeted checks for known jobs on conversational queries.
+// Add --compact for the keyword versions of the same queries and the same controls.
+const multilingual = process.argv.includes("--multilingual-dev");
+const compact = multilingual && process.argv.includes("--compact");
 // --no-desc: title and fields only. Without it, description scores come from the
 // public database function (the same call the site makes; needs .env.local loaded).
-const noDesc = process.argv.includes("--no-desc");
-const whole = heldout || typos || heldout2;
+const noDesc = multilingual || process.argv.includes("--no-desc");
+const whole = heldout || typos || heldout2 || multilingual;
 const names = typos ? ["queries-typos", "tlabels"] : heldout2 ? ["queries-heldout2", "h2labels"] : heldout ? ["queries-heldout", "hlabels"] : ["queries", "labels"];
-const queries = lines(`evals/search/${names[0]}.jsonl`) as Query[];
-const labels = Object.fromEntries((lines(`evals/search/${names[1]}.jsonl`) as Label[]).map((label) => [label.id, label]));
+const development = multilingual
+  ? lines("evals/search/multilingual-dev.jsonl") as (Query & { mustFind: number[]; compact?: string })[]
+  : null;
+const queries: Query[] = development
+  ? development.map(({ compact: shorter, ...query }) => compact && shorter ? { ...query, q: shorter } : query)
+  : lines(`evals/search/${names[0]}.jsonl`) as Query[];
+const labelRows: Label[] = development
+  ? development.map(({ id, mustFind }) => ({ id, relevant: mustFind, best: mustFind }))
+  : lines(`evals/search/${names[1]}.jsonl`) as Label[];
+const labels = Object.fromEntries(labelRows.map((label) => [label.id, label]));
 // "english" alone is not a role: the labeller left it empty, so it is not scored.
 const SKIP = new Set(["q51"]);
 const TODAY = "2026-12-21";
@@ -77,11 +89,17 @@ async function main() {
   const nones = rows.filter((row) => row.none);
   const noneEmpty = nones.filter((row) => row.returned === 0).length;
 
-  console.log(`${typos ? "TYPOS" : heldout2 ? "HELD-OUT 2" : heldout ? "HELD-OUT" : useTest ? "TEST" : "DEV"} set${noDesc ? " (no descriptions)" : " (with descriptions)"}: ${scored.length} queries with answers, ${nones.length} with none`);
-  console.log(`recall@10        ${(recall * 100).toFixed(1)}%`);
-  console.log(`precision@5     ${(precision * 100).toFixed(1)}%`);
-  console.log(`first hit at #1  ${(top1 * 100).toFixed(1)}%   in top 3 ${(top3 * 100).toFixed(1)}%   MRR ${mrr.toFixed(3)}   never found ${missed}`);
-  console.log(`nonsense -> 0    ${noneEmpty}/${nones.length}`);
+  console.log(`${multilingual ? (compact ? "MULTILINGUAL DEV (compact)" : "MULTILINGUAL DEV (conversational)") : typos ? "TYPOS" : heldout2 ? "HELD-OUT 2" : heldout ? "HELD-OUT" : useTest ? "TEST" : "DEV"} set${noDesc ? " (no descriptions)" : " (with descriptions)"}: ${scored.length} queries with answers, ${nones.length} with none`);
+  if (multilingual) {
+    const found = scored.filter((row) => row.recall !== null && row.recall > 0).length;
+    console.log(`expected job in top 10  ${found}/${scored.length}`);
+    console.log(`no exact match -> 0    ${noneEmpty}/${nones.length}`);
+  } else {
+    console.log(`recall@10        ${(recall * 100).toFixed(1)}%`);
+    console.log(`precision@5     ${(precision * 100).toFixed(1)}%`);
+    console.log(`first hit at #1  ${(top1 * 100).toFixed(1)}%   in top 3 ${(top3 * 100).toFixed(1)}%   MRR ${mrr.toFixed(3)}   never found ${missed}`);
+    console.log(`nonsense -> 0    ${noneEmpty}/${nones.length}`);
+  }
   if (verbose) {
     for (const row of rows) {
       console.log(`${row.id} ${row.kind.padEnd(8)} ${JSON.stringify(row.q).padEnd(34)} ` + (row.none ? `none, returned ${row.returned}` : `recall ${(row.recall! * 100).toFixed(0)}% first ${row.first ?? "-"} prec ${(row.precision! * 100).toFixed(0)}% returned ${row.returned}`));

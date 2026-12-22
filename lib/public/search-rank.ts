@@ -46,7 +46,7 @@ function wordsOf(text: string): string[] {
 
 // --- The synonym map ---
 
-type Meta = { family?: RoleFamily; level?: Level; country?: string; mode?: WorkMode; visa?: boolean; lang?: string };
+type Meta = { family?: RoleFamily; level?: Level; country?: string; mode?: WorkMode; visa?: boolean; lang?: string; durationMonths?: number };
 type Alias = { keys: string[]; alts: string[]; /** Looser neighbours: found, but ranked well below the close ones. */ related?: string[]; meta?: Meta };
 
 /**
@@ -110,9 +110,9 @@ const ALIASES: Alias[] = [
   { keys: ["junior", "juniors", "jr", "entry level", "entry-level", "berufseinsteiger", "nivel inicial"], alts: ["junior", "jr", "entry level", "associate"], meta: { level: "junior" } },
 
   // Ways of working, visa, language
-  { keys: ["remote", "remoto", "teletravail", "homeoffice", "home office"], alts: ["remote", "remoto", "work from home", "anywhere", "home office"], meta: { mode: "remote" } },
-  { keys: ["hybrid", "hybride", "hibrido"], alts: ["hybrid", "hybride"], meta: { mode: "hybrid" } },
-  { keys: ["onsite", "on site", "on-site", "in office"], alts: ["onsite", "on site", "office"], meta: { mode: "onsite" } },
+  { keys: ["remote", "remoto", "teletravail", "homeoffice", "home office", "en remoto", "a distancia", "a distance", "thuiswerken"], alts: ["remote", "remoto", "work from home", "anywhere", "home office"], meta: { mode: "remote" } },
+  { keys: ["hybrid", "hybride", "hibrido", "hibrida", "hybrides arbeiten", "hybride werken"], alts: ["hybrid", "hybride"], meta: { mode: "hybrid" } },
+  { keys: ["onsite", "on site", "on-site", "in office", "presencial", "en presentiel", "sur site", "vor ort", "op locatie"], alts: ["onsite", "on site", "office"], meta: { mode: "onsite" } },
   { keys: ["visa", "visas", "sponsor", "sponsors", "sponsorship", "sponsored", "work permit", "right to work"], alts: ["visa", "sponsorship", "relocation", "work permit"], meta: { visa: true } },
   { keys: ["english", "ingles", "anglais", "englisch"], alts: ["english"], meta: { lang: "en" } },
   { keys: ["german", "aleman", "allemand", "deutsch"], alts: ["german", "deutsch"], meta: { lang: "de" } },
@@ -136,6 +136,26 @@ const STOPWORDS = new Set([
   // Other languages' little words ("prácticas en Madrid", "Praktikum für Studenten").
   "en", "de", "la", "el", "los", "las", "para", "un", "una", "und", "fur", "im", "bei", "le", "les", "des", "du", "pour", "et", "dans", "au", "aux", "voor", "van", "het", "een", "en",
 ]);
+
+const REQUEST_OPENINGS = ["je suis a la recherche", "je cherche", "je recherche", "ich bin auf der suche", "ich suche", "estoy buscando", "busco", "ik ben op zoek", "ik zoek"];
+const CLAUSE_CONNECTORS = new Set(["avec", "mit", "con", "met", "ein", "eine", "einen"]);
+const MONTH_UNITS = new Set(["month", "months", "mois", "monat", "monate", "monaten", "mes", "meses", "maand", "maanden"]);
+const HALF_YEAR = new Set(["half year", "half a year", "halbjahr", "halbes jahr", "demi annee", "medio ano", "half jaar"]);
+const MONTH_COUNTS = new Map<string, number>();
+for (const language of [
+  "one two three four five six seven eight nine ten eleven twelve",
+  "un deux trois quatre cinq six sept huit neuf dix onze douze",
+  "ein zwei drei vier funf sechs sieben acht neun zehn elf zwolf",
+  "un dos tres cuatro cinco seis siete ocho nueve diez once doce",
+  "een twee drie vier vijf zes zeven acht negen tien elf twaalf",
+]) {
+  language.split(" ").forEach((word, i) => MONTH_COUNTS.set(word, i + 1));
+}
+const DURATION_QUALIFIERS = /(?:^| )(?:at least|at most|up to|no more than|no less than|more than|less than|around|about|approximately|min(?:imum)?|max(?:imum)?|au moins|au plus|jusqu a|plus de|moins de|environ|mindestens|hochstens|bis zu|circa|etwa|al menos|como maximo|hasta|mas de|menos de|alrededor de|minstens|maximaal|ten minste|ten hoogste|tot|ongeveer)$/;
+const DURATION_RANGE_LINKS = new Set(["to", "and", "or", "a", "et", "ou", "y", "o", "bis", "und", "oder", "tot", "en", "of"]);
+const DURATION_BOUND_SUFFIXES = new Set(["or more", "or less", "ou plus", "ou moins", "au minimum", "au maximum", "o mas", "o menos", "oder mehr", "oder weniger", "of meer", "of minder"]);
+
+type Token = { token: string; at: number };
 
 type Weighted = { words: string[]; weight: number; fuzzy: boolean };
 
@@ -215,20 +235,100 @@ function aliasesOfCity(canonical: string): string[] {
   return [...names];
 }
 
+function contextualFiller(tokens: Token[], words: string[], cityNames: Map<string, string>): Set<number> {
+  if (tokens.length < 4) return new Set();
+  const typed = tokens.map(({ token }) => token);
+  const phrase = `${typed.join(" ")} `;
+  const opening = REQUEST_OPENINGS.find((start) => phrase.startsWith(`${start} `));
+  const openingLength = opening?.split(" ").length ?? 0;
+  const protectedTokens = new Set<number>();
+  for (let i = 0; i < typed.length; i++) {
+    for (let length = 1; length <= Math.max(LONGEST_KEY, 3) && i + length <= typed.length; length++) {
+      const phrase = typed.slice(i, i + length).join(" ");
+      if (ALIAS_BY_KEY.has(phrase) || cityNames.has(phrase)) {
+        for (let at = i; at < i + length; at++) protectedTokens.add(at);
+      }
+    }
+  }
+  // Require a recognized search term so a prose fragment or literal short query keeps its words.
+  if (protectedTokens.size === 0) return new Set();
+  const filler = new Set<number>();
+  typed.forEach((token, i) => {
+    // Capitalized acronyms such as MIT can be meaningful even beside a known role.
+    const connector = CLAUSE_CONNECTORS.has(token) && !/^[A-Z]{2,}$/.test(words[tokens[i].at]);
+    if (!protectedTokens.has(i) && (i < openingLength || connector)) filler.add(i);
+  });
+  return filler;
+}
+
+function monthCount(word: string | undefined): number | undefined {
+  if (word === undefined) return undefined;
+  return /^\d+$/.test(word) ? Number(word) : MONTH_COUNTS.get(word);
+}
+
+function durationAt(tokens: Token[], i: number, words: string[]): Concept | undefined {
+  const count = monthCount(tokens[i].token);
+  const unit = tokens[i + 1]?.token;
+  const suffix = tokens.slice(i, i + 3).map(({ token }) => token);
+  const halfYearLength = [3, 2, 1].find((length) => suffix.length >= length && HALF_YEAR.has(suffix.slice(0, length).join(" ")));
+  const durationMonths = halfYearLength ? 6 : MONTH_UNITS.has(unit ?? "") ? count : undefined;
+  if (durationMonths === undefined || durationMonths < 1 || durationMonths > 60) return undefined;
+
+  const length = halfYearLength ?? 2;
+  const before = tokens.slice(Math.max(0, i - 3), i).map(({ token }) => token).join(" ");
+  const previous = tokens[i - 1]?.token ?? "";
+  const previousIsLink = DURATION_RANGE_LINKS.has(previous);
+  const previousQuantity = i - (previousIsLink ? 2 : 1);
+  const previousLength = MONTH_UNITS.has(tokens[previousQuantity]?.token ?? "") ? previousQuantity - 1 : previousQuantity;
+  const next = tokens[i + length]?.token;
+  const after = tokens.slice(i + length, i + length + 2).map(({ token }) => token).join(" ");
+  if (DURATION_QUALIFIERS.test(before) || (next && DURATION_QUALIFIERS.test(next))) return undefined;
+  if (DURATION_BOUND_SUFFIXES.has(after) || monthCount(next) !== undefined) return undefined;
+  if (monthCount(tokens[previousLength]?.token) !== undefined) return undefined;
+  if (next && DURATION_RANGE_LINKS.has(next) && monthCount(tokens[i + length + 1]?.token) !== undefined) return undefined;
+  if (/^[<>≤≥~+−-]/.test(words[tokens[i].at]) || /^(?:[<>]=?|[≤≥~])$/.test(words[tokens[i].at - 1] ?? "")) return undefined;
+
+  const span = tokens.slice(i, i + length);
+  // Keep the entire unit and quantity in the same tag, including typed hyphens.
+  const at = [...new Set(span.map((token) => token.at))];
+  return {
+    text: at.map((index) => words[index]).join(" "),
+    at,
+    alts: [{ words: span.map(({ token }) => token), weight: 1, fuzzy: false }],
+    meta: { durationMonths },
+    modifier: true,
+    also: [],
+  };
+}
+
 export function parseQuery(query: string, cities: string[] = [], vocab?: ReadonlySet<string>): Query {
   const words = query.trim().split(/\s+/).filter(Boolean);
   // Every typed word, folded; a word like "go-to-market" gives several tokens that share a position.
-  const tokens: { token: string; at: number }[] = words.flatMap((word, at) => wordsOf(word).map((token) => ({ token, at })));
+  const tokens: Token[] = words.flatMap((word, at) => wordsOf(word).map((token) => ({ token, at })));
   const cityNames = cityWordSet(cities);
+  const filler = contextualFiller(tokens, words, cityNames);
+  const cityBreaks = new Set<number>();
   const concepts: Concept[] = [];
 
   for (let i = 0; i < tokens.length && concepts.length < MAX_CONCEPTS; ) {
+    const duration = durationAt(tokens, i, words);
+    if (duration) {
+      concepts.push(duration);
+      i += duration.alts[0].words.length;
+      continue;
+    }
+    if (filler.has(i)) {
+      cityBreaks.add(tokens[i].at);
+      i++;
+      continue;
+    }
     let taken = 0;
     for (let length = Math.min(LONGEST_KEY, tokens.length - i); length >= 1 && taken === 0; length--) {
-      const phrase = tokens.slice(i, i + length).map((t) => t.token).join(" ");
+      const span = tokens.slice(i, i + length);
+      if (span.some((_, offset) => filler.has(i + offset))) continue;
+      const phrase = span.map((t) => t.token).join(" ");
       const alias = ALIAS_BY_KEY.get(phrase) ?? fuzzyAlias(phrase) ?? (length === 1 && !cityNames.has(phrase) ? shortFuzzyAlias(phrase, vocab) : undefined);
       if (alias && !(length === 1 && STOPWORDS.has(phrase))) {
-        const span = tokens.slice(i, i + length);
         const alts: Weighted[] = [{ words: phrase.split(" "), weight: 1, fuzzy: true }];
         for (const key of alias.keys) {
           const keyWords = wordsOf(key);
@@ -284,15 +384,15 @@ export function parseQuery(query: string, cities: string[] = [], vocab?: Readonl
       also: city ? aliasesOfCity(city).filter((name) => name !== span.join(" ")).slice(0, 4) : [],
     });
   }
-  return { words, concepts: mergeCities(concepts) };
+  return { words, concepts: mergeCities(concepts, cityBreaks) };
 }
 
 /** "berlin madrid" (cities side by side) is one concept: a job in either place matches. */
-function mergeCities(concepts: Concept[]): Concept[] {
+function mergeCities(concepts: Concept[], cityBreaks: ReadonlySet<number>): Concept[] {
   const merged: Concept[] = [];
   for (const concept of concepts) {
     const last = merged[merged.length - 1];
-    if (concept.city && last?.city) {
+    if (concept.city && last?.city && ![...cityBreaks].some((at) => at > last.at.at(-1)! && at < concept.at[0])) {
       merged[merged.length - 1] = {
         ...last,
         text: `${last.text} ${concept.text}`,
@@ -439,6 +539,7 @@ export function indexJob(job: PublicJob): JobIndex {
 /** How well one concept fits one job (0: not at all), and the best field it matched in. */
 export function conceptScore(concept: Concept, index: JobIndex, descScore = 0): number {
   const { job } = index;
+  if (concept.meta.durationMonths !== undefined) return job.duration_months === concept.meta.durationMonths ? WEIGHT.level : 0;
   const hits: number[] = [];
   const fields: [keyof typeof WEIGHT, string[]][] = [
     ["title", index.title], ["company", index.company], ["city", index.city], ["location", index.location], ["stack", index.stack],

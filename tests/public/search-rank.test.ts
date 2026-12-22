@@ -53,6 +53,33 @@ describe("parseQuery", () => {
     const query = parseQuery("swe intern berlin", ["Berlin"]);
     assert.equal(queryWithout(query, query.concepts[1]), "swe berlin");
   });
+  test("multilingual request openings and connectors leave the role and preferences", () => {
+    const query = parseQuery("Ich suche ein Praktikum im Vertrieb in Berlin mit Deutsch und Python", ["Berlin"]);
+    assert.deepEqual(query.concepts.map((concept) => concept.text), ["Praktikum", "Vertrieb", "Berlin", "Deutsch", "Python"]);
+    assert.equal(queryWithout(query, query.concepts[2]), "Ich suche ein Praktikum im Vertrieb in mit Deutsch und Python");
+    assert.deepEqual(parseQuery("Busco").concepts.map((concept) => concept.text), ["Busco"]);
+    assert.ok(parseQuery("software engineer MIT internship").concepts.some((concept) => concept.text === "MIT"));
+  });
+  test("contextual filler preserves exact phrases, negation, and city boundaries", () => {
+    const query = parseQuery("Je cherche un stage de service client sans visa avec Python à Lyon", ["Lyon"]);
+    assert.deepEqual(query.concepts.map((concept) => concept.text), ["stage", "service client", "sans", "visa", "Python", "Lyon"]);
+    const cities = parseQuery("stage Paris avec Lyon", ["Paris", "Lyon"]);
+    assert.deepEqual(cities.concepts.map((concept) => concept.city), [undefined, "paris", "lyon"]);
+  });
+  test("localized month counts make a single removable concept", () => {
+    for (const phrase of ["6-month", "six mois", "sechs Monate", "seis meses", "zes maanden", "half a year"]) {
+      const query = parseQuery(`intern ${phrase} Berlin`, ["Berlin"]);
+      const duration = query.concepts[1];
+      assert.equal(duration.text, phrase);
+      assert.equal(duration.meta.durationMonths, 6);
+      assert.equal(queryWithout(query, duration), "intern Berlin");
+    }
+  });
+  test("ranges, bounds and invalid counts stay out of exact duration matching", () => {
+    for (const phrase of ["3–6 months", "three to six months", "3 months to 6 months", "between 3 and 6 months", "6 months or more", "at least 6 months", "mindestens sechs Monate", "hasta 6 meses", ">= 6 months", "3.5 months", "0 months", "61 months"]) {
+      assert.ok(parseQuery(`intern ${phrase}`).concepts.every((concept) => concept.meta.durationMonths === undefined), phrase);
+    }
+  });
 });
 
 describe("rankJobs", () => {
@@ -104,6 +131,23 @@ describe("rankJobs", () => {
   test("stack words match the stack", () => {
     const python = job({ title: "Intern", stack: ["Python", "Kubernetes"] });
     assert.deepEqual(order([python, job()], "kubernetes"), [python.id]);
+  });
+  test("an exact duration promotes a role and keeps unknown or different durations partial", () => {
+    const short = job({ title: "Intern (6 months)", duration_months: 3 });
+    const unknown = job({ title: "Intern (6 months)" });
+    const exact = job({ title: "Intern", duration_months: 6 });
+    const query = parseQuery("intern 6 mois");
+    const ranking = rankJobs([short, unknown, exact], query, new Map([[unknown.id, [0, 1]]]));
+    assert.deepEqual(ranking.full.map(({ job }) => job.id), [exact.id]);
+    assert.deepEqual(ranking.partial.map(({ job }) => job.id), [short.id, unknown.id]);
+    assert.equal(ranking.matchedBy[1], 1);
+    assert.equal(rankJobs([unknown], parseQuery("6 months")).partial.length, 0);
+  });
+  test("localized work-mode phrases match the structured mode", () => {
+    const remote = job({ title: "Intern", work_mode: "remote" });
+    const onsite = job({ title: "Intern", work_mode: "onsite" });
+    assert.deepEqual(order([remote, onsite], "stage en présentiel"), [onsite.id]);
+    assert.deepEqual(order([onsite, remote], "stage à distance"), [remote.id]);
   });
 });
 

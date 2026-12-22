@@ -920,3 +920,9 @@ Juan's new direction: search-first, editorial, warm. First pass (`ui-first-pass`
 - **Scope.** The first run evaluates titles and structured fields from the snapshot. Description scores use the current database, so they are outside this baseline. The new queries have more explicit constraints than the earlier set. Compare future variants on this set using the same mode.
 - **Result.** Of 17 answerable queries, 10 had a relevant job in the top ten and 8 had one first. Recall@10 was 58.8%, precision@5 was 50.0%, and MRR was 0.500. Three queries with no relevant job returned zero. Full output is in `evals/search/heldout2-first-run.txt`.
 - **Follow-up.** Long or constraint-heavy queries missed jobs that were present. Diagnose and tune on separate development queries, then measure a frozen candidate on a fresh set. Preserve this first run.
+
+### 2026-12-22: Localized search modifiers and connectors
+
+- **Decision.** Add a small set of work-mode translations and remove common request openings and connector words when there is a known search term. Preserve exact phrases, acronyms, and separate city clauses. Treat a plainly stated duration such as “4 mois” as one concept matched against the stored months. Leave ranges and bounds as free text.
+- **Development check.** Use eight known-job queries and four no-match controls in `evals/search/multilingual-dev.jsonl`. Run `npm run search-eval -- --multilingual-dev --compact` for the keyword versions. The target job reached the top ten in 8 of 8 compact queries, up from 3 of 8, and all four controls returned zero. These targets check for known matches and may omit other relevant jobs.
+- **Remaining gap.** The full conversational versions still retrieved 0 of 8 target jobs. Keep working on those independently. The 20-query held-out set remains frozen and was outside this tuning work.
