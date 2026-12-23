@@ -96,7 +96,7 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 
 **A9. Batch 4: most open tech roles first** · agent alone · M
 - Goal: the biggest step towards the week's number.
-- Done when: `data/companies.csv` has 30 or more new companies from any of the five countries, each with at least one core tech role open today and 25 or more between them. `npm run check-boards` has confirmed each board. The pull request lists each one with its country, system and number of core tech roles, and the expected new total.
+- Done when: `data/companies.csv` has 30 or more new companies from any of the five countries, each with at least one core tech role open today and 25 or more between them. Count roles by running the local rules (`lib/extract/local.ts`) on each board's postings in the five countries, because the site only shows what those rules recognise. `npm run check-boards` has confirmed each board. The pull request lists each one with its country, system and number of core tech roles, and the expected new total.
 - Depends on: nothing.
 
 **A10. Batch 5: the next best** · agent alone · M. Same goal and "done when" as A9. Depends on: A9 merged.
