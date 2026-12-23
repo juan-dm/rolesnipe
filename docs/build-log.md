@@ -186,3 +186,10 @@ Local on codex/rolesnipe-setup, no deploy. Dutch search aliases and stronger exa
 - 23 Dec, evening: leaner agent setup.
   - Rules: one file, `AGENTS.md`; `CLAUDE.md` imports it. `runner` agents removed.
   - `npm run health` replaces the SQL and the reading guide in `back-to-work`. Test output is one dot per test.
+
+- 23 Dec, night: release check, Saved page and counting.
+  - Release check passed on the live site: mobile filters, Apply links (one on each of 7 job-board sites opened), scheduled runs, error logs. First `classify` run at 17:20 UTC filled in 7 listings.
+  - `/saved`: your jobs first, then 5 new roles with "Show all", without the ones already saved. The signed-in header no longer runs off the edge on phones.
+  - PostHog counts searches and Apply clicks; `npm run metrics` prints the weekly totals and visits by channel.
+  - On the preview, the count marker shared a name with the homepage's number animation and showed "NaN". Renamed, with a test.
+  - Merged and checked live: homepage, `/saved` signed out, one search and one Apply click. Both showed in `npm run metrics` about two minutes later. The command now asks PostHog for fresh numbers each time.

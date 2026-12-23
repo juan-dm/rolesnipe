@@ -26,7 +26,8 @@ async function posthog(name: string, columns: string, groupBy = ""): Promise<(st
   const response = await fetch(`https://eu.posthog.com/api/projects/${process.env.POSTHOG_PROJECT_ID}/query/`, {
     method: "POST",
     headers: { authorization: `Bearer ${process.env.POSTHOG_PERSONAL_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ name, query: { kind: "HogQLQuery", query } }),
+    // PostHog repeats a recent answer unless told to work it out again.
+    body: JSON.stringify({ name, refresh: "force_blocking", query: { kind: "HogQLQuery", query } }),
     signal: AbortSignal.timeout(30_000),
   });
   if (!response.ok) throw new Error(`PostHog answered ${response.status}. Check the key, its Query Read permission and the project ID.`);
