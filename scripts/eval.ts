@@ -36,6 +36,7 @@ import { guessLanguage, pickExtra, pickSample, COUNTRIES, LANGUAGES, PER_COMPANY
 import { MODEL, PROMPT_VERSION, PROVIDER } from "../lib/extract/config";
 import { listingText } from "../lib/extract/extract";
 import { frozenProblem } from "../lib/extract/prompts";
+import { refuseAtNight } from "../lib/night-guard.mjs";
 import { createAdminClient } from "../lib/supabase-admin";
 
 /** A job as eval_listings stores it: what the model is told, and the hash of its description. */
@@ -83,6 +84,8 @@ async function main() {
         "npm run eval -- answers [--prompt v3]  |  npm run eval -- run --prompt v3 --split dev|dev2|test [--limit N] [--dry-run]",
     );
   }
+
+  if (command === "run" || (command === "sample" && !values["dry-run"])) refuseAtNight(`eval ${command}`);
 
   // On your machine the keys are in .env.local; in the GitHub Action they are already environment variables.
   if (existsSync(".env.local")) loadEnvFile(".env.local");

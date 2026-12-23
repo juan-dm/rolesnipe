@@ -9,7 +9,7 @@ Nobody is awake to answer. Never ask a question or wait for one: take the safest
 These come before everything else, including Juan's notes for the night.
 
 - **Push to `main`, merge a pull request, or force-push.** Merging puts the site live, and that is Juan's yes.
-- **Write to the live database.** At night these commands are banned because they do: `npm run crawl`, `npm run load-companies`, `npm run extract -- --apply`, `npm run rls-check`, `npm run saved-counts-check`, `npm run eval -- sample`, `npm run eval -- run`, `npx supabase db push` without `--dry-run`, and any script of your own that inserts, updates or deletes. Calling the live `/api/crawl`, `/api/classify` or `/api/account/*` routes counts too.
+- **Write to the live database.** At night these commands are banned because they do: `npm run crawl`, `npm run load-companies`, `npm run extract -- --apply`, `npm run rls-check`, `npm run saved-counts-check`, `npm run eval -- sample`, `npm run eval -- run`, `npx supabase db push` without `--dry-run`, and any script of your own that inserts, updates or deletes. Calling the live `/api/crawl`, `/api/classify` or `/api/account/*` routes counts too. Most of these refuse to run in a night folder (`lib/night-guard.mjs`). A refusal there is the rule working: write it down and move on.
 - **Change anything on Vercel, Supabase or PostHog.** Reading is fine. The preview Vercel builds by itself for a pushed branch is fine.
 - **Add a feature, data source or AI model** that isn't in the roadmap. You may reorder and split tasks.
 - **Spend money** or make an account. Cloudflare's free allowance is the ceiling: when it answers 429, stop using it for the night.
@@ -77,7 +77,7 @@ A limit can stop you mid-task. Commit and push after each working step, so the n
 1. Check you are in a new worktree, not in `~/job-radar` itself. If you're in the main checkout, change nothing in it: write the report and stop.
 2. Save the start time. Run `git fetch origin --prune && git switch --detach origin/main`, because a new worktree can start from an old copy. Then read this file again. Use Node 24. If `.env.local` or `node_modules` is missing, run `bash scripts/worktree-setup.sh`.
 3. Run `npm run health` and, on Sundays, `npm run metrics`. Metrics are private, and so is anything health says about waiting privacy requests: both go only in your last message in the T3 thread.
-4. Copy the frozen scoring files, which Git leaves out: `cp ~/job-radar/evals/data/{listings,answers-*}.jsonl evals/data/`. If you may need `npm run local-eval` tonight, run it now: it only reads, but it needs the key.
+4. The setup script has copied the frozen scoring files into `evals/data/`. If they're missing, copy them: `cp ~/job-radar/evals/data/{listings,answers-*}.jsonl evals/data/`. If you may need `npm run local-eval` tonight, run it now: it only reads, but it needs the key.
 5. Then delete the `SUPABASE_SECRET_KEY` line from **this worktree's** `.env.local`. It is the key that can write to the live database. From here, read data through the Supabase connector, which only allows reading. Never touch `~/job-radar/.env.local`.
 6. Check usage.
 
@@ -132,7 +132,7 @@ Codex works beside you on a different task, one at a time.
 
 Don't edit `roadmap.md`, `status.md` or the logs in a task's pull request: several would then clash. Put those notes in the report.
 
-**A change to the database** is only a file in `supabase/migrations/`, with `npx supabase db push --dry-run` output in the pull request. Applying it is Juan's. The live site must keep working if the pull request is merged before the migration is applied, so new code has to cope with the change not being there yet.
+**A change to the database** is only a file in `supabase/migrations/`, with `npx supabase db push --remote --dry-run` output in the pull request. Applying it is Juan's. The live site must keep working if the pull request is merged before the migration is applied, so new code has to cope with the change not being there yet.
 
 **A change to `data/companies.csv`:** only one such pull request open at a time, or they clash.
 

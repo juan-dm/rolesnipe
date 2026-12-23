@@ -14,9 +14,11 @@
 import { loadEnvFile } from "node:process";
 import { parseArgs } from "node:util";
 import { runCrawl } from "../lib/crawler/crawl";
+import { refuseAtNight } from "../lib/night-guard.mjs";
 import { createAdminClient } from "../lib/supabase-admin";
 
 async function main() {
+  refuseAtNight("crawl");
   const { values } = parseArgs({
     options: { company: { type: "string" }, all: { type: "boolean" }, minutes: { type: "string" } },
   });

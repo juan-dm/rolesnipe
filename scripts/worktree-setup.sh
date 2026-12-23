@@ -10,7 +10,7 @@ main="${T3CODE_PROJECT_ROOT:-$(dirname "$(git rev-parse --path-format=absolute -
 cd "$here"
 
 if [ "$(cd "$main" && pwd -P)" != "$(pwd -P)" ]; then
-  for item in .env.local CLAUDE.local.md .claude/settings.local.json private/build-plan.md supabase/.temp; do
+  for item in .env.local CLAUDE.local.md .claude/settings.local.json private/build-plan.md supabase/.temp evals/data/listings.jsonl $(cd "$main" && ls evals/data/answers-*.jsonl 2>/dev/null || true); do
     if [ ! -e "$main/$item" ]; then
       echo "Not in the main checkout, skipped: $item"
     elif [ -e "$item" ]; then

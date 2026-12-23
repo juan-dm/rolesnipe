@@ -24,6 +24,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { loadEnvFile } from "node:process";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { requireEnv } from "../lib/env";
+import { refuseAtNight } from "../lib/night-guard.mjs";
 import { createAdminClient } from "../lib/supabase-admin";
 
 const run = randomUUID().slice(0, 8);
@@ -58,6 +59,7 @@ async function signIn(email: string, password: string): Promise<SupabaseClient> 
 }
 
 async function main() {
+  refuseAtNight("rls-check");
   loadEnvFile(".env.local");
   const admin = createAdminClient();
   const createdIds: string[] = [];
