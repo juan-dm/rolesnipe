@@ -73,10 +73,11 @@ export function offlineAnswer(llm: Llm, promptVersion: string, jobId: number, re
 }
 
 /**
- * Reads `todo` in order and hands each answer to `save`. Stops, without an
- * answer for the current listing, when the provider says the day's allowance
- * is used up or when our own count gets near `neuronCap`. Our own cap matters
- * because an account on a paid plan would be billed instead of refused.
+ * Reads `todo`, a few listings at a time, and hands each answer to `save`.
+ * Stops, without an answer for the current listings, when the provider says
+ * the day's allowance is used up or when our own count gets near `neuronCap`.
+ * Our own cap matters because an account on a paid plan would be billed
+ * instead of refused.
  */
 export async function readOffline(
   todo: FrozenListing[],
@@ -87,6 +88,8 @@ export async function readOffline(
     save: (answer: OfflineAnswer) => void;
     neuronsUsedToday: number;
     neuronCap: number;
+    /** Listings read at the same time. */
+    atOnce?: number;
     now?: () => Date;
     log?: (line: string) => void;
   },
@@ -94,24 +97,22 @@ export async function readOffline(
   const log = options.log ?? (() => {});
   const now = options.now ?? (() => new Date());
   const summary: OfflineSummary = { done: 0, failed: 0, postponed: 0, neuronsUsed: 0, stopReason: null };
-  // Every reply counts, also one before an error that leaves the listing without an answer.
-  let spent = NO_USAGE;
-  const llm: Llm = {
-    ...options.llm,
-    async generateJson(request, call) {
-      const reply = await options.llm.generateJson(request, call);
-      spent = addUsage(spent, reply.usage);
-      return reply;
-    },
-  };
+  const queue = [...todo];
+  let stopped = false;
+  let reading = 0;
   let dearest = 0;
-  for (const listing of todo) {
-    // Room for another listing as dear as the dearest so far.
-    if (options.neuronsUsedToday + summary.neuronsUsed + dearest >= options.neuronCap) {
-      summary.stopReason = "neuron_cap";
-      break;
-    }
-    const before = summary.neuronsUsed;
+
+  async function readOne(listing: FrozenListing): Promise<void> {
+    // Every reply counts, also one before an error that leaves the listing without an answer.
+    let spent = NO_USAGE;
+    const llm: Llm = {
+      ...options.llm,
+      async generateJson(request, call) {
+        const reply = await options.llm.generateJson(request, call);
+        spent = addUsage(spent, reply.usage);
+        return reply;
+      },
+    };
     try {
       const result = await extractText(listing.text, { llm, limiter: options.limiter, prompt: options.prompt });
       const answer = offlineAnswer(llm, options.prompt.version, listing.job_id, result, now());
@@ -123,18 +124,38 @@ export async function readOffline(
           `(${answer.input_tokens} in, ${answer.output_tokens} out, ${answer.neurons} neurons)`,
       );
     } catch (err) {
-      if (err instanceof DailyLimitReached || err instanceof RateLimitError) {
-        summary.stopReason = err instanceof RateLimitError ? "rate_limit" : "daily_limit";
-        log(`  stopped: ${err.message}`);
-        break;
+      if (err instanceof TransientError) {
+        summary.postponed++;
+        log(`  ${listing.job_id} → postponed: ${err.message}`);
+        return;
       }
-      if (!(err instanceof TransientError)) throw err;
-      summary.postponed++;
-      log(`  ${listing.job_id} → postponed: ${err.message}`);
+      stopped = true;
+      if (!(err instanceof DailyLimitReached || err instanceof RateLimitError)) throw err;
+      summary.stopReason = err instanceof DailyLimitReached ? "daily_limit" : "rate_limit";
+      log(`  stopped: ${err.message}`);
     } finally {
-      summary.neuronsUsed = neurons(spent);
-      dearest = Math.max(dearest, summary.neuronsUsed - before);
+      const used = neurons(spent);
+      summary.neuronsUsed += used;
+      dearest = Math.max(dearest, used);
     }
   }
+
+  async function worker(): Promise<void> {
+    while (!stopped && queue.length > 0) {
+      // Room for this listing and those still being read, each as dear as the dearest so far.
+      if (options.neuronsUsedToday + summary.neuronsUsed + dearest * (reading + 1) >= options.neuronCap) {
+        summary.stopReason ??= "neuron_cap";
+        stopped = true;
+        return;
+      }
+      reading++;
+      try {
+        await readOne(queue.shift()!);
+      } finally {
+        reading--;
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: options.atOnce ?? 1 }, worker));
   return summary;
 }

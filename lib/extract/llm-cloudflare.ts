@@ -5,6 +5,12 @@
  *
  * Docs read on 23 Dec 2026, all under developers.cloudflare.com/workers-ai:
  * features/json-mode, platform/errors, platform/pricing and the model's page.
+ *
+ * It asks for plain text and puts the answer's schema in the instructions,
+ * instead of using Cloudflare's JSON mode. In JSON mode a different build of
+ * the model answers ("llama-3.3-70b-json") and it got enum fields wrong: 6 of
+ * 6 dev listings came back "graduate", internships included. The same
+ * listings in plain text came back right (docs/decisions.md, 23 Dec 2026).
  */
 import { RateLimitError, TransientError, type Llm, type LlmReply, type Usage } from "./llm";
 
@@ -22,14 +28,18 @@ export const MAX_OUTPUT_TOKENS = 1_024;
 
 const TIMEOUT_MS = 90_000;
 
-/** What `usage` costs in neurons, from the published price: calculated, not a meter reading. */
+/** What `usage` costs in neurons, from the published price. It matched the figure Cloudflare returned (97.79 on 23 Dec 2026). */
 export function neurons(usage: Usage): number {
   return (usage.inputTokens * NEURONS_PER_MTOK.input + (usage.outputTokens + usage.thinkingTokens) * NEURONS_PER_MTOK.output) / 1_000_000;
 }
 
-/** The parts of a reply this file reads. In JSON mode `response` can be an object or a string. */
+/** The parts of a reply this file reads. `response` is an object when the whole answer is JSON, otherwise a string. */
 type Body = {
-  result?: { response?: unknown; usage?: { prompt_tokens?: number; completion_tokens?: number } } | null;
+  result?: {
+    response?: unknown;
+    choices?: { finish_reason?: string }[];
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
+  } | null;
   errors?: { code?: number; message?: string }[];
 };
 
@@ -48,10 +58,9 @@ export function createCloudflareLlm(options: { accountId: string; apiToken: stri
           headers: { Authorization: `Bearer ${options.apiToken}`, "Content-Type": "application/json" },
           body: JSON.stringify({
             messages: [
-              { role: "system", content: request.system },
+              { role: "system", content: withSchema(request.system, request.jsonSchema) },
               { role: "user", content: request.user },
             ],
-            response_format: { type: "json_schema", json_schema: request.jsonSchema },
             max_tokens: MAX_OUTPUT_TOKENS,
             // The same listing should get the same answer. The default is 0.6.
             temperature: 0,
@@ -69,6 +78,17 @@ export function createCloudflareLlm(options: { accountId: string; apiToken: stri
   };
 }
 
+/** The instructions, then the shape the answer must have. extract.ts checks every answer against it. */
+function withSchema(system: string, jsonSchema: Record<string, unknown>): string {
+  return `${system}\n\n## Answer format\n\nAnswer with one JSON object and nothing else, with every field, in this JSON Schema:\n${JSON.stringify(jsonSchema)}`;
+}
+
+/** The JSON object inside a text answer: the model usually puts it in a ```json block. */
+function onlyJson(text: string): string {
+  const [start, end] = [text.indexOf("{"), text.lastIndexOf("}")];
+  return start === -1 || end < start ? text : text.slice(start, end + 1);
+}
+
 /** Turns one HTTP answer into a reply, or throws the extraction's own error for it. */
 export function readBody(status: number, text: string): LlmReply {
   let body: Body | null = null;
@@ -77,7 +97,7 @@ export function readBody(status: number, text: string): LlmReply {
   } catch {
     // Not JSON, such as a gateway's HTML error page: the status decides.
   }
-  if (status !== 200) return readError(status, body);
+  if (status !== 200) readError(status, body);
   if (!body?.result) throw new TransientError("Cloudflare 200: an answer without a result");
 
   const usage: Usage = {
@@ -86,8 +106,8 @@ export function readBody(status: number, text: string): LlmReply {
     thinkingTokens: 0,
   };
   const answer = body.result.response;
-  const answerText = answer === null || answer === undefined ? null : typeof answer === "string" ? answer : JSON.stringify(answer);
-  const cutOff = usage.outputTokens >= MAX_OUTPUT_TOKENS;
+  const answerText = answer === null || answer === undefined ? null : typeof answer === "string" ? onlyJson(answer) : JSON.stringify(answer);
+  const cutOff = body.result.choices?.[0]?.finish_reason === "length" || usage.outputTokens >= MAX_OUTPUT_TOKENS;
   return { text: answerText, problem: cutOff ? `the answer was cut off at ${MAX_OUTPUT_TOKENS} tokens` : null, usage };
 }
 
@@ -96,13 +116,9 @@ export function readBody(status: number, text: string): LlmReply {
  * 3036 is the day's free allowance used up (stop), 3040 is no capacity right
  * now (try again shortly).
  */
-function readError(status: number, body: Body | null): LlmReply {
+function readError(status: number, body: Body | null): never {
   const { code, message: said } = body?.errors?.[0] ?? {};
   const message = `Cloudflare ${status}${code ? ` (${code})` : ""}: ${said ?? "no message"}`.slice(0, 500);
-  // The model couldn't fit the schema: this answer's problem, so it's asked once more like any unusable answer.
-  if (said && /JSON Mode couldn.?t be met/i.test(said)) {
-    return { text: null, problem: message, usage: { inputTokens: 0, outputTokens: 0, thinkingTokens: 0 } };
-  }
   if (status === 429 && code !== 3040) {
     const daily = code === 3036;
     throw new RateLimitError(message, {

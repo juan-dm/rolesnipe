@@ -36,9 +36,9 @@ function client(replies: ({ status: number; body: unknown } | Error)[]) {
 const request = { system: "rules", user: "listing", jsonSchema: { type: "object" } };
 
 describe("the Cloudflare client", () => {
-  test("a good answer: the JSON as text, with its tokens, whether it comes as an object or a string", async () => {
-    const { llm, sent } = client([good(), good(JSON.stringify(fields))]);
-    for (let i = 0; i < 2; i++) {
+  test("a good answer: the JSON as text, with its tokens, whether it comes as an object, a string or a ```json block", async () => {
+    const { llm, sent } = client([good(), good(JSON.stringify(fields)), good("Here it is:\n```json\n" + JSON.stringify(fields, null, 2) + "\n```")]);
+    for (let i = 0; i < 3; i++) {
       const reply = await llm.generateJson(request);
       assert.deepEqual(JSON.parse(reply.text ?? ""), fields);
       assert.equal(reply.problem, null);
@@ -46,7 +46,9 @@ describe("the Cloudflare client", () => {
     }
     assert.ok(sent[0].url.endsWith(`/accounts/acc/ai/run/${LLAMA_MODEL}`));
     const body = JSON.parse(String(sent[0].init.body));
-    assert.deepEqual(body.response_format, { type: "json_schema", json_schema: { type: "object" } });
+    // Not Cloudflare's JSON mode: it answers with another build of the model, which gets fields wrong.
+    assert.equal(body.response_format, undefined);
+    assert.ok(body.messages[0].content.startsWith("rules") && body.messages[0].content.endsWith('{"type":"object"}'));
     assert.equal(body.max_tokens, MAX_OUTPUT_TOKENS);
   });
 
@@ -72,10 +74,6 @@ describe("the Cloudflare client", () => {
     const { llm } = client([refused(401, 10000, "Authentication error")]);
     await assert.rejects(llm.generateJson(request), (err: Error) =>
       !(err instanceof TransientError) && !(err instanceof RateLimitError) && err.message === "Cloudflare 401 (10000): Authentication error");
-  });
-
-  test("a model that couldn't follow the schema is an unusable answer, not a crash", () => {
-    assert.match(readBody(400, JSON.stringify({ errors: [{ code: 5024, message: "JSON Mode couldn't be met" }] })).problem ?? "", /JSON Mode/);
   });
 
   test("neurons follow the published price", () => {
@@ -121,6 +119,23 @@ describe("scoring without the database", () => {
     assert.equal((await summary).stopReason, "daily_limit");
     assert.deepEqual(saved.map((answer) => answer.job_id), [1]);
     assert.equal(sent.length, 2);
+  });
+
+  test("several at once: every listing is read once, and a daily limit still stops the rest", async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ job_id: i, split: "dev", text: `Title: ${i}` }));
+    const read = async (replies: Parameters<typeof client>[0]) => {
+      const { llm, sent } = client(replies);
+      const saved: number[] = [];
+      const summary = await readOffline(many, {
+        llm, limiter: new Limiter({ requestsPerMinute: 60_000, requestsPerDay: Infinity, usedToday: 0, sleep: async () => {} }),
+        prompt: loadPrompt("v3"), save: (answer) => saved.push(answer.job_id), neuronsUsedToday: 0, neuronCap: 9_700, atOnce: 5, now,
+      });
+      return { summary, saved: saved.sort((a, b) => a - b), requests: sent.length };
+    };
+    assert.deepEqual((await read(many.map(() => good()))).saved, many.map((listing) => listing.job_id));
+    const limited = await read([good(), good(), ...many.map(() => dailyLimit)]);
+    assert.equal(limited.summary.stopReason, "daily_limit");
+    assert.ok(limited.requests <= 7, `${limited.requests} requests`);
   });
 
   test("it stops by itself before the free allowance runs out", async () => {

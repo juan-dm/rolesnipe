@@ -25,8 +25,9 @@ const LISTINGS = `${DATA}/listings.jsonl`;
 const ANSWERS_PREFIX = "answers-llama-3.3-70b-";
 /** Our own stop, under the free allowance. */
 const NEURON_CAP = FREE_NEURONS_PER_DAY - 300;
-/** Cloudflare allows 300. Slower is kinder and still takes only minutes. */
-const REQUESTS_PER_MINUTE = 30;
+/** Cloudflare allows 300 a minute. Five at a time, at about 5 s each, is about 60. */
+const REQUESTS_PER_MINUTE = 240;
+const AT_ONCE = 5;
 
 function readLines<T>(file: string): T[] {
   if (!existsSync(file)) return [];
@@ -66,6 +67,7 @@ async function main() {
     save: (answer) => appendFileSync(file, `${JSON.stringify(answer)}\n`),
     neuronsUsedToday: used,
     neuronCap: NEURON_CAP,
+    atOnce: AT_ONCE,
     log: console.log,
   });
   const read = summary.done + summary.failed;
