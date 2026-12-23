@@ -1,13 +1,13 @@
 # Roadmap
 
-Product work as small tasks, for Juan and the agents. [night-shift.md](night-shift.md) says how the 2:00 agent uses it. [status.md](status.md) says where the build is: its "Next action" order still holds, and this file splits it into tasks.
+Product work as small tasks, for Juan and the agents. [night-shift.md](night-shift.md) says how the 2:00 agent uses it. [status.md](status.md) says where the build is: its "Next action" order still holds, and this file splits it into tasks. One change: status.md lists the weekly email under "Before announcing it". Here it comes a month after the launch (B2, B3), because a weekly email with one or two jobs in it would put people off.
 
 **Current phase: A.**
 
 - **Agent alone:** an agent can take it from start to an open pull request. Nothing goes live until Juan merges.
 - **Needs Juan:** a decision, a dashboard, money, a change to the live database, or another AI model.
 - A task is done when the pull request with its number is merged. A pull request closed without merging is a no.
-- Sizes: S is under an hour of agent work, M one to three hours. Split anything bigger.
+- Sizes: S is a small change in one place, M touches several files and needs new tests. Split anything bigger.
 - Numbers marked (e) are estimates.
 
 ## Phase A: more tech jobs, read correctly (now to the end of January 2027)
@@ -27,17 +27,17 @@ Product work as small tasks, for Juan and the agents. [night-shift.md](night-shi
 
 **A2. Cloudflare connection** · agent alone · M
 - Goal: the extraction can talk to Workers AI through the same interface as before (`lib/extract/llm.ts`).
-- Done when: tests with made-up replies cover a good answer, broken JSON, a timeout and the daily limit (429, which stops the run). Token and neuron use is logged per job. `.env.example` has the two new names, no values.
+- Done when: tests with made-up replies cover a good answer, broken JSON, a timeout and the daily limit (429, which stops the run). Token and neuron use is logged per job. `.env.example` has the two new names, no values. A scoring script reads `evals/data/listings.jsonl`, writes answers only to a local file, needs no database key, and continues with the listings that have no answer yet.
 - Depends on: nothing.
 
 **A3. Score Llama 3.3 70B on dev and dev2** · agent alone · M
 - Goal: know if it reads jobs better than the local rules.
-- Done when: `evals/results/` has a table for 50 dev and 49 dev2 listings against the local rules and prompt v3, plus measured neurons per job and jobs per day. Any prompt change is a new version folder, tuned on dev only. Run dev one night and dev2 the next if the free allowance runs out.
+- Done when: `evals/results/` has a table for 50 dev and 49 dev2 listings against the local rules and prompt v3, plus measured neurons per job and jobs per day. Any prompt change is a new version folder, tuned on dev only. The free allowance covers about 92 listings a day (e), so this takes two nights: dev, then dev2. After each night, copy the answers file to `~/job-radar/evals/data/`, where the next night picks it up.
 - Depends on: A2.
 
 **A4. Score it once on test** · agent alone · S
 - Goal: an honest final number.
-- Done when: the 124 test listings are scored once with the version chosen in A3, and the README table has the result, good or bad. Skip it if A3 doesn't beat the local rules on level, role family and languages.
+- Done when: the 124 test listings are scored once with the version chosen in A3, over two nights, and the README table has the result, good or bad. Skip it if A3 doesn't beat the local rules on level, role family and languages.
 - Depends on: A3.
 
 **A5. Try a second, cheaper model** · needs Juan (another AI model)
@@ -62,23 +62,23 @@ Product work as small tasks, for Juan and the agents. [night-shift.md](night-shi
 
 ### More companies
 
-Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Recruitee, Teamtailor and Workable. Pick companies likely to hire interns, graduates or juniors in tech. A company's own website is a new site: read its robots.txt and terms first, or find the board without it.
+Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Recruitee, Teamtailor and Workable. Pick companies likely to hire interns, graduates or juniors in tech. A company's own website is a new site: read its robots.txt and terms first, or find the board without it. A9 to A13 change the same file, so only one of them is open at a time.
 
 **A9. Batch 4: UK** · agent alone · M
 - Goal: 25 to 40 more companies.
 - Done when: `data/companies.csv` has them, `npm run check-boards` has confirmed each board, and the pull request lists each one with its country, system and open early-career tech roles.
 - Depends on: nothing.
 
-**A10. Batch 5: Germany and the Netherlands** · agent alone · M. Same goal and "done when" as A9.
+**A10. Batch 5: Germany and the Netherlands** · agent alone · M. Same goal and "done when" as A9. Depends on: A9 merged.
 
-**A11. Batch 6: France and Spain** · agent alone · M. Same goal and "done when" as A9.
+**A11. Batch 6: France and Spain** · agent alone · M. Same goal and "done when" as A9. Depends on: A10 merged.
 
-**A12. Batch 7: US companies and scale-ups with offices in the five countries** · agent alone · M. Same goal and "done when" as A9.
+**A12. Batch 7: US companies and scale-ups with offices in the five countries** · agent alone · M. Same goal and "done when" as A9. Depends on: A11 merged.
 
 **A13. Second look at the companies we can't read** · agent alone · S
 - Goal: some of the 27 with no known system may have moved to one we read.
 - Done when: each has a result and a date in its notes, and the ones found are filled in.
-- Depends on: nothing.
+- Depends on: no other company pull request being open.
 
 **A14. Load a batch** · needs Juan (live database), once per batch
 - Goal: the new companies' jobs appear.
@@ -169,15 +169,18 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 - Depends on: nothing.
 
 **A31. Count regular users: apply it** · needs Juan (live database)
-- Done when: applied and seen working with Juan's own account. Depends on: A30.
+- Goal: the count starts before the first visitors arrive.
+- Done when: applied and seen working with Juan's own account.
+- Depends on: A30.
 
 **A32. Ready for the domain** · agent alone · S
 - Goal: changing the address takes minutes.
 - Done when: no page depends on the old address, old links would redirect, and the pull request has the click list for the domain, sign-in and Search Console.
 - Depends on: nothing.
 
-**A33. Domain, contact address and sign-in test** · needs Juan
-- Done when: the site runs on its own domain, `/privacy` names who runs it and has a working contact address, and Save → Google → saved works on the live site.
+**A33. Domain, privacy and sign-in test** · needs Juan
+- Goal: nothing embarrassing or unlawful waits for the first visitors.
+- Done when: the site runs on its own domain, `/privacy` names who runs it and has a working contact address that is read daily, the "Before promotion" list in privacy-launch.md is done, and Save → Google → saved works on the live site.
 - Depends on: A32.
 
 **Launch check.** Phase B starts when A7, A16, A31 and A33 are done and the phase's two numbers are reached. If the AI doesn't beat the local rules, Juan decides whether to start without it.
@@ -201,7 +204,9 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 - Depends on: A28, A30.
 
 **B3. Weekly email: send it** · needs Juan (new service, domain, live database)
-- Done when: Juan gets his own first, then the people who asked for it. Depends on: B2, A33.
+- Goal: a reason to come back each week.
+- Done when: Juan gets his own first, then the people who asked for it.
+- Depends on: B2, A33.
 
 **B4. New since your last visit** · agent alone · S
 - Goal: honest curiosity. "9 new roles since Tuesday", or nothing.
@@ -224,7 +229,9 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 - Depends on: B6.
 
 **B8. List the MCP server** · needs Juan (public listing under his account)
-- Done when: it's in the official registry. Depends on: B7, A33.
+- Goal: people who use AI assistants can find it.
+- Done when: it's in the official registry.
+- Depends on: B7, A33.
 
 **B9. Match agent: score it offline** · agent alone · M
 - Goal: know if AI can rank jobs for a person well enough to ship.
@@ -236,7 +243,10 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 - Done when: a migration drops description text of jobs closed for over 90 days, and the pull request says how much space it frees and what is lost for good.
 - Depends on: A15.
 
-**B11. Closed jobs keep less text: apply it** · needs Juan (deletes data). Depends on: B10.
+**B11. Closed jobs keep less text: apply it** · needs Juan (deletes data)
+- Goal: free the space.
+- Done when: Juan has said yes, it ran, and the shown jobs are unchanged.
+- Depends on: B10.
 
 ## Phase C: 100 to 1,000 regular users (June to November 2027)
 

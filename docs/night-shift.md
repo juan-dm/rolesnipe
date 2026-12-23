@@ -21,10 +21,10 @@ Nobody is awake to answer. Never ask a question or wait for one: take the safest
 | --- | --- | --- |
 | Time | 3 hours | 3 hours |
 | Tasks | 4 | 8 |
-| Claude allowance | about 14% of the week per day, day and night together | the two nights together may use up to 60 points of the week |
+| Claude allowance | about 14% of the week per day, day and night together | stop when the weekly reading reaches 70% |
 | Pull requests waiting for Juan | 5 | 5 |
 
-The right-hand column ends on 25 December 2026 at 9:00, Madrid time.
+The right-hand column ends on 25 December 2026 at 9:00 CET. The 70% is the 10% already used on 23 December plus the 60 Juan allowed for these nights.
 
 - **Time.** Save the start with `date`. Start no new task after 2 h 15 min. Keep the last 20 minutes for the report.
 - **Tasks.** The weekly research round counts as one. Fixing an old pull request doesn't.
@@ -45,9 +45,9 @@ f=$(ls -t ~/.codex/sessions/*/*/*/*.jsonl | head -20 | xargs grep -l used_percen
 grep used_percent "$f" | tail -1 | jq -c '.. | .rate_limits? // empty'
 ```
 
-- **The week.** Count the days since the weekly reset, rounding up. The line is 14% × that number. Start a task only if usage is at least 4 points under the line.
+- **The week.** Count the days since the weekly reset, rounding up. The line is 14% × that number. Start a task only if usage is at least 4 points under the line. **Until 25 December at 9:00 CET this line doesn't apply:** the only weekly limit is 70%.
 - **The 5-hour window.** Start no task above 80%.
-- **Codex** follows the same 14% line.
+- **Codex** follows the 14% line on every night, these two included.
 - **Can't read it?** Try once more. If it still fails, do one small task at most, and put "I couldn't read the usage" at the top of the report.
 
 A limit can stop you mid-task. Commit and push after each working step, so the next night can pick it up.
@@ -57,9 +57,9 @@ A limit can stop you mid-task. Commit and push after each working step, so the n
 ### 1. Set up
 
 1. Check you are in a new worktree, not in `~/job-radar` itself. If you're in the main checkout, change nothing in it: write the report and stop.
-2. Use Node 24. Save the start time. Run `git fetch origin`.
-3. Run `npm run health` and, on Mondays, `npm run metrics`. Metrics are private: they never go in the report.
-4. For extraction tasks, copy the frozen scoring files, which Git leaves out: `cp ~/job-radar/evals/data/{listings,answers-v3,answers-local-v1}.jsonl evals/data/`. If a task needs `npm run local-eval`, run it now: it only reads, but it needs the key.
+2. Save the start time. Run `git fetch origin && git switch --detach origin/main`, because a new worktree can start from an old copy. Then read this file again. Use Node 24.
+3. Run `npm run health` and, on Mondays, `npm run metrics`. Metrics are private, and so is anything health says about waiting privacy requests: both go only in your last message in the T3 thread.
+4. Copy the frozen scoring files, which Git leaves out: `cp ~/job-radar/evals/data/{listings,answers-*}.jsonl evals/data/`. If you may need `npm run local-eval` tonight, run it now: it only reads, but it needs the key.
 5. Then delete the `SUPABASE_SECRET_KEY` line from **this worktree's** `.env.local`. It is the key that can write to the live database. From here, read data through the Supabase connector, which only allows reading. Never touch `~/job-radar/.env.local`.
 6. Check usage.
 
@@ -88,11 +88,13 @@ Take a task only if everything it depends on is already merged into `main`. Neve
 3. Make the smallest change that meets "Done when". Write tests for new rules.
 4. Run `npm run check`. Run `npm run build` too when routes, pages or settings changed. Run the checks `AGENTS.md` lists for search and extraction. For a page, open it locally and look at it at phone and desktop width.
 5. Read your whole diff once as a reviewer. Look for keys, private details and anything outside the task.
-6. Push with `git push`, then open the pull request.
+6. Push with `git push -u origin <branch>`, then open the pull request with `pull_request_create`. Pass `head` with the branch name, and check that `headBranch` in the answer is the right one.
 
 Don't edit `roadmap.md`, `status.md` or the logs in a task's pull request: several would then clash. Put those notes in the report.
 
-**A change to the database** is only a file in `supabase/migrations/`, with `npx supabase db push --dry-run` output in the pull request. Applying it is Juan's.
+**A change to the database** is only a file in `supabase/migrations/`, with `npx supabase db push --dry-run` output in the pull request. Applying it is Juan's. The live site must keep working if the pull request is merged before the migration is applied, so new code has to cope with the change not being there yet.
+
+**A change to `data/companies.csv`:** only one such pull request open at a time, or they clash.
 
 **A change to sign-in, user data or the crawler** needs a Codex review. Start it with `delegate_task`, giving it the task, the branch and "Review against `origin/main`. Read only. Report bugs, privacy problems and anything that could write to the live database." Fix what is right and answer what isn't. If Codex can't run, leave the pull request as a draft with "Codex review missing" on its first line. Never replace it with a review of your own.
 
@@ -126,7 +128,7 @@ At most 30 minutes, on building with AI and on marketing small products. At most
 
 ## The Night report
 
-One GitHub issue called **Night report**, opened by `juan-dm`. Replace its text each night, never open a second one. If it's missing, create it. One page at most, plain language, nothing private:
+One GitHub issue called **Night report**, opened by `juan-dm`. Replace its text each night with `gh issue edit <number> --body-file <file>`, never open a second one. If it's missing, create it. One page at most, plain language, nothing private:
 
 ```
 # Night of <date>
@@ -155,4 +157,4 @@ Update it even when nothing got done, and after an error if you still can. Then 
 
 ## Test run
 
-If the prompt says "test run": do only the task it names, in about 10 minutes. Go through every step above once, including health, removing the key, usage, push, pull request and the Night report, titled "Test run". Also ask Codex for a two-minute read-only review of the diff, even if the task doesn't need one. The point is to find anything that stops to ask for permission. List each such stop in the report.
+If the prompt says "test run": do only the task it names, in about 10 minutes. Read the usage, but no usage limit applies. Go through every step above once, including health, removing the key, usage, push, pull request and the Night report, titled "Test run". Also ask Codex for a two-minute read-only review of the diff, even if the task doesn't need one. Then read `~/job-radar/private/research/inbox.md`, write a small file `test.md` beside it and delete that file, since Monday's research needs that folder. The point is to find anything that stops to ask for permission. List each such stop in the report.
