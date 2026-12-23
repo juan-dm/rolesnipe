@@ -966,3 +966,9 @@ Use multilingual rules with no external model, read-only CLI by default and a pr
 - **Options considered:** Keep Codex in its own permanent checkout (`~/Documents/Codex/RoleSnipe`); let both agents share one folder; one worktree per task.
 - **Why:** The second checkout held nine unpushed commits that nobody saw. In a shared folder the agents overwrite each other. With one worktree per task, every change ends in a branch and a preview. A session start now reads about a quarter of the notes it did, which saves tokens.
 - **Cost:** each worktree installs its own packages (about 800 MB until the thread is settled) and holds a copy of `.env.local`.
+
+### 2026-12-23: Fewer rules for the agents, and a health script
+- **Decision:** `AGENTS.md` keeps only what the code can't tell: what needs Juan's yes, data and privacy rules, the check commands, and known traps. Removed: the stack and folder lists, "explain the plan first", "summarise every file", "hint before fix", "use a subagent for every large task", the `runner` agents, and rules that later rules overruled. `npm run health` does the session-start check and prints only problems.
+- **Options considered:** Delete both files; keep them as they were; keep the facts and the limits, drop the instructions on how to work.
+- **Why:** Anthropic's guides for current models say that step-by-step and "always delegate" rules written for older ones cost tokens without better results. With no file at all, the agents couldn't know that `main` deploys, that the database is production, or which sites are off limits.
+- **Measured:** the `/back-to-work` of 23 Dec, 16:51 took 93 seconds and added about 42,000 tokens before any work, partly because it looked into the paused extraction.

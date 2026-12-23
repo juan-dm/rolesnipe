@@ -56,7 +56,7 @@ export async function processLocal(db: SupabaseClient, options: { dryRun: boolea
       summary.written += batch.length;
     }
   } catch (error) {
-    // Kept in the run's row, so /back-to-work can say why a run failed.
+    // Kept in the run's row: `npm run health` points there when a run fails.
     failure = (error instanceof Error ? error.message : String(error)).slice(0, 500);
     throw error;
   } finally {

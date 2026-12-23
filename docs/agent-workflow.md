@@ -20,7 +20,7 @@ The repo is [juan-dm/rolesnipe](https://github.com/juan-dm/rolesnipe). On the Ma
 
 1. New thread, pick the agent, describe the task. The Setup action copies the local files and installs the packages first.
 2. The agent works, runs `npm run check` and pushes its branch.
-3. For anything big, start a second thread with the other agent: "Review branch X against main. Don't edit."
+3. For changes to sign-in, user data, the database or the crawler, start a second thread with the other agent: "Review branch X against main. Don't edit."
 4. Juan opens the preview, says yes, and the agent merges.
 5. Settle the thread. T3 Code removes its worktree if nothing is using it.
 
@@ -36,13 +36,7 @@ With two dev servers running, the second one moves to another port. If Google si
 
 ## Agent setup
 
-| | Claude Code | Codex |
-| --- | --- | --- |
-| Rules | `CLAUDE.md`, which loads `AGENTS.md` | `AGENTS.md`, which points to `CLAUDE.md` |
-| Reviewer | `code-reviewer` | `rolesnipe-reviewer` |
-| Routine checks | `runner` | `rolesnipe-runner` |
-| GSAP | `.claude/skills/gsap-*` | `rolesnipe-gsap`, same files |
-| Connectors | Claude's own | `.codex/config.toml`: Supabase (read-only), Vercel, shadcn |
+Both agents read `AGENTS.md`; `CLAUDE.md` only imports it. Claude Code's reviewer is `code-reviewer`, Codex's is `rolesnipe-reviewer`. Codex's connectors are in `.codex/config.toml`.
 
 Codex connectors need one sign-in each: `codex mcp login rolesnipe_supabase` and `codex mcp login rolesnipe_vercel`.
 

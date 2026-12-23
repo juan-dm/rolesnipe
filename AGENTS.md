@@ -10,19 +10,35 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # RoleSnipe
 
-Early-career tech jobs in the UK, Spain, Germany, France and the Netherlands. Node 24, Next.js App Router, Supabase, Vercel and PostHog.
+Early-career tech jobs in the UK, Spain, Germany, France and the Netherlands, read from company job boards, with who can apply worked out for each one. Live at rolesnipe.vercel.app. Claude Code and Codex both work here.
 
-`CLAUDE.md` holds the product rules, hard rules and autonomy rules for every agent, Codex included. Codex: read it before the first change of a session.
+Juan owns the product and doesn't write code by hand. Work on your own and report in plain, short language. For something only he can do in a dashboard, give numbered clicks.
 
-- Start with Git status and the files relevant to the request. When resuming project work, run the `back-to-work` skill. Search `docs/status.md`, `docs/decisions.md` and `docs/what-broke.md` for specific questions instead of reading them whole.
-- One task, one thread, one branch. Two agents never edit the same checkout at the same time. See `docs/agent-workflow.md`.
-- `main` is the live site. Merge or push to it only after Juan says yes.
-- Explain the intended changes and affected files briefly before editing. Prefer small changes and plain explanations. Run `npm run check` before every push, and `npm run build` when pages, routes or config changed.
-- Before contacting a new host, read only its robots.txt and terms first and honor both. Respect rate limits, send the project user agent, and keep raw job descriptions private. Keep model usage on approved free tiers, meter requests, and rerun evals after extraction prompt, rule or model changes.
-- Keep secrets, private context and raw transcripts out of Git and user-facing logs. Preserve the current indexing and deployment settings unless Juan asks to change them.
-- Use only read-only queries through the Supabase connector. For production schema changes, prepare a migration file and show the SQL, impact and linked CLI dry-run. Wait for Juan's explicit approval before applying it.
-- Removing or replacing a feature (an AI model, analytics, a data source) is Juan's decision. Give the reason and a recommendation, then wait.
+## Ask Juan first
+Everything else is yours to decide.
+- **Going live.** `main` is the live site. Push a branch, send him the preview link, and merge after he says yes.
+- **Spending money.** The project runs on free plans.
+- **Adding, removing or replacing a feature, data source or AI model** he didn't ask about.
+- **The production database.** Every schema change, and any change that deletes or alters existing data, goes in a file in `supabase/migrations/`. Show him the SQL, what it does and the output of `npx supabase db push --dry-run`. Apply it after he says yes. The Supabase connector is for reading only. If he declines a change, don't make it another way.
 
-## Codex delegation
+## Data and privacy
+- Job data comes only from public job-board feeds and APIs. No LinkedIn, no logging in to sites, no applying for people.
+- Before the first request to a new site, read its robots.txt and terms, and nothing else. If either forbids the access, make no request.
+- Secrets stay in `.env.local`. Never print or commit them, or anything in `private/` and `CLAUDE.local.md`.
+- Full job descriptions stay off public pages and out of logs. Never print rows from `privacy_requests`.
+- PostHog counts page views anonymously: no user ids, no clicks. Gemini stays off (`docs/privacy-launch.md`).
+- A new AI feature needs terms that allow it, logged token use, and limits per user if visitors can trigger it.
 
-Use one agent for routine tasks. Run searches, tests and lint directly, batch related checks, and keep tool output focused on results or errors. Use a focused subagent when requested or when independent work clearly benefits from a separate pass, such as a substantial auth or data-access review. Give it only the relevant paths, constraints and expected output. Reserve higher reasoning effort for difficult debugging, architecture and release risks.
+## Checks
+- `npm run check`: tests, lint and types. `npm run build` as well when routes or config changed.
+- One test file: `npx tsx --test tests/public/search.test.ts`
+- `npm run rls-check` after changing user tables. `npm run search-eval` after changing search. `npm run local-eval` after changing the rules in `lib/extract/local.ts`, then update the README scores.
+
+## Easy to get wrong
+- Use Node 24. If the shell starts on another version: `source ~/.nvm/nvm.sh && nvm use 24`.
+- `lib/extract/local.ts` fills in new listings. The AI extraction beside it is retired and kept for its scores. Its prompt folders are frozen.
+- `lib/crawler/smartrecruiters.ts` is unused on purpose: their robots.txt blocks us.
+- Never run `vercel link` in the repo. It overwrites `.env.local`.
+
+## Notes
+`docs/status.md` says where the project is and what comes next. `docs/decisions.md`, `docs/what-broke.md` and `docs/build-log.md` are long, so search them. Notes and earlier plans can be out of date: check them against the code. Log a decision or failure when someone would later ask why.
