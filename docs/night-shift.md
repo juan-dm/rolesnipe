@@ -8,7 +8,7 @@ Nobody is awake to answer. Never ask a question or wait for one: take the safest
 
 These come before everything else, including Juan's notes for the night.
 
-- **Push to `main`, merge a pull request, or force-push.** Merging puts the site live, and that is Juan's yes.
+- **Push to `main`, merge a pull request, or force-push.** Merging puts the site live, and that is Juan's yes. In a night folder Claude Code blocks both `gh pr merge` and T3 Code's `pull_request_merge` tool. Nothing blocks Codex from merging: for Codex, this rule is the only limit.
 - **Write to the live database.** At night these commands are banned because they do: `npm run crawl`, `npm run load-companies`, `npm run extract -- --apply`, `npm run rls-check`, `npm run saved-counts-check`, `npm run eval -- sample`, `npm run eval -- run`, `npx supabase db push` without `--dry-run`, and any script of your own that inserts, updates or deletes. Calling the live `/api/crawl`, `/api/classify` or `/api/account/*` routes counts too. Most of these refuse to run in a night folder (`lib/night-guard.mjs`). A refusal there is the rule working: write it down and move on.
 - **Change anything on Vercel, Supabase or PostHog.** Reading is fine. The preview Vercel builds by itself for a pushed branch is fine.
 - **Add a feature, data source or AI model** that isn't in the roadmap. You may reorder and split tasks.
@@ -57,11 +57,10 @@ Claude (this costs nothing):
 claude -p "/usage" --output-format json < /dev/null | jq -r .result
 ```
 
-Codex, from its last run, so it can be out of date. It prints the percent used, the day of its week, and that day's line:
+Codex, from the newest reading in any of its sessions of the last 8 days. It can still be out of date if Codex was used somewhere else since. It prints the percent used, the day of its week, that day's line, and when the reading was taken:
 
 ```bash
-f=$(ls -t ~/.codex/sessions/*/*/*/*.jsonl | head -20 | xargs grep -l used_percent | head -1)
-grep used_percent "$f" | tail -1 | jq -r '[.. | .rate_limits? // empty][0].secondary | (((now - (.resets_at - 604800)) / 86400) | ceil) as $d | if now > .resets_at then "Week has reset: 0% used" else "\(.used_percent)% used, day \($d), line \($d * 14)%" end'
+find ~/.codex/sessions -name '*.jsonl' -mtime -8 -exec grep -h used_percent {} + | jq -Rrn '[inputs | fromjson? | {at: .timestamp, limit: ([.. | .rate_limits? // empty][0])} | select((.limit.limit_id // "codex") == "codex" and .limit.secondary.used_percent != null)] | max_by(.at) | if . == null then "No reading found" else .at as $at | .limit.secondary | (((now - (.resets_at - 604800)) / 86400) | ceil) as $d | if now > .resets_at then "Week has reset: 0% used" else "\(.used_percent)% used, day \($d), line \($d * 14)%, read at \($at)" end end'
 ```
 
 - **The week.** Claude's answer says "day n of 7". The line is 14% × n. Start a task only if usage is at least 4 points under the line. Codex works the same way. **Until 25 December at 9:00 CET Claude's line doesn't apply:** its only weekly limit is 70%.

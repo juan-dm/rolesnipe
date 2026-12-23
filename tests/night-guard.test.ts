@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
-import { bannedAtNight, isNight, isNightHere } from "../lib/night-guard.mjs";
+import { bannedAtNight, bannedToolAtNight, isNight, isNightHere } from "../lib/night-guard.mjs";
 
 test("night is a worktree with no branch, or a night branch", () => {
   assert.equal(isNight(null, true), true);
@@ -64,14 +64,34 @@ test("ordinary night work is allowed", () => {
   ]) assert.equal(bannedAtNight(command), null, command);
 });
 
+test("T3 Code's own merge tool is banned, its other pull request tools are not", () => {
+  assert.notEqual(bannedToolAtNight("mcp__t3-code__pull_request_merge", {}), null);
+  assert.equal(bannedToolAtNight("mcp__t3-code__pull_request_create", {}), null);
+  assert.equal(bannedToolAtNight("mcp__t3-code__pull_request_read", {}), null);
+  assert.notEqual(bannedToolAtNight("Bash", { command: "gh pr merge 12" }), null);
+  assert.equal(bannedToolAtNight("Bash", { command: "npm run check" }), null);
+});
+
+test("the settings send both shell commands and T3 Code's merge tool to the hook", () => {
+  const settings = JSON.parse(readFileSync(".claude/settings.json", "utf8")) as {
+    hooks: { PreToolUse: { matcher: string; hooks: { command: string }[] }[] };
+  };
+  for (const tool of ["Bash", "mcp__t3-code__pull_request_merge"]) {
+    const entry = settings.hooks.PreToolUse.find(({ matcher }) => matcher === tool);
+    assert.match(entry?.hooks[0].command ?? "", /night-guard-hook\.mjs/, tool);
+  }
+});
+
 test("the hook blocks in a night folder only", () => {
   const root = mkdtempSync(join(tmpdir(), "night-"));
   const git = (cwd: string, ...args: string[]) =>
     execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", ...args], { cwd, stdio: "ignore" });
-  const hook = (cwd: string, command: string) =>
+  const call = (cwd: string, tool_name: string, tool_input: object) =>
     spawnSync(process.execPath, [resolve("scripts/night-guard-hook.mjs")], {
-      input: JSON.stringify({ cwd, tool_input: { command } }),
+      input: JSON.stringify({ cwd, tool_name, tool_input }),
     }).status;
+  const hook = (cwd: string, command: string) => call(cwd, "Bash", { command });
+  const t3Merge = (cwd: string) => call(cwd, "mcp__t3-code__pull_request_merge", { number: 12, expectedHeadSha: "x" });
   try {
     const main = join(root, "main");
     const tree = join(root, "tree");
@@ -83,10 +103,14 @@ test("the hook blocks in a night folder only", () => {
     assert.equal(hook(main, "npm run crawl"), 0);
     assert.equal(hook(tree, "npm run crawl"), 2);
     assert.equal(hook(tree, "npm run check"), 0);
+    assert.equal(t3Merge(main), 0);
+    assert.equal(t3Merge(tree), 2);
     git(tree, "switch", "-q", "-c", "t3/day-task");
     assert.equal(hook(tree, "npm run crawl"), 0);
+    assert.equal(t3Merge(tree), 0);
     git(tree, "switch", "-q", "-c", "night/a1");
     assert.equal(hook(tree, "npm run crawl"), 2);
+    assert.equal(t3Merge(tree), 2);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
