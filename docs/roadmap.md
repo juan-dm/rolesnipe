@@ -67,7 +67,7 @@ Each Sunday the night shift compares the result with the goal, says why, and pro
 
 **A4. Score it once on test** · agent alone · S
 - Goal: an honest final number.
-- Done when: the 124 test listings are scored once with the version chosen in A3, over two nights, and the README table has the result, good or bad. Skip it if A3 doesn't beat the local rules on level, role family and languages.
+- Done when: the 124 test listings are scored once with the version chosen in A3, over two nights, and the README table has the result, good or bad. Skip it unless A3 passes on dev2: more listings right than the local rules on level, on languages, and on level, role family and languages all right together, and at most one listing fewer on role family (rule set by Juan on 23 December, before dev2 was read).
 - Depends on: A3.
 
 **A5. Try a second, cheaper model** · needs Juan (another AI model)
