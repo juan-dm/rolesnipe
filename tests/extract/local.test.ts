@@ -17,6 +17,15 @@ test("explicit signals in all five markets and multilingual locations", () => {
   }
   assert.deepEqual(localFields({ ...job, location: "München / Munich / Londres" }).cities.sort(), ["London", "Munich"]);
 });
+test("a senior word doesn't hide an internship or a job open to juniors", () => {
+  const level = (title: string, employment_type: string | null = null) => localFields({ ...job, title, employment_type }).level;
+  assert.equal(level("Business Development Intern to the Senior Growth Leadership (m/w/d)", "Internship"), "intern");
+  assert.equal(level("Head of Sales Associate (Internship)", "Intern"), "intern");
+  assert.equal(level("Turbomachinery Engineer (Junior/Senior)", "FullTime"), "junior");
+  // Still senior: running an internship programme isn't an internship.
+  assert.equal(level("Senior Manager, Internship Programme", "FullTime"), "other");
+  assert.equal(level("Initiativbewerbung", "Internship"), "other");
+});
 test("avoid guessing from optional requirements and arbitrary dates", () => {
   const result = localFields({ ...job, description: "French preferred. German optional. Fluent in English. Start 2027-01-02." });
   assert.deepEqual(result.languages_required, ["en"]);
@@ -84,4 +93,27 @@ test("dry runs, retries and writes use only the expected Supabase operations", a
   assert.equal((await processLocal(db, options)).written, 1);
   assert.equal((await processLocal(db, options)).written, 0);
   assert.deepEqual([writes, finished], [1, 1]);
+});
+
+test("a failed write keeps its reason in the run's row", async t => {
+  const { createClient } = await import("@supabase/supabase-js");
+  const { processLocal } = await import("../../lib/extract/process-local");
+  const db = createClient("https://example.org", "test-only", { auth: { persistSession: false } });
+  let logged: { error: string; jobs_done: number; jobs_failed: number } | undefined;
+  t.mock.method(globalThis, "fetch", async (input: string, init: RequestInit) => {
+    const url = new URL(input);
+    if (url.pathname.endsWith("/jobs")) {
+      if (url.searchParams.get("offset") === "1") return Response.json([]);
+      return Response.json([{ ...job, id: 5, description: null, description_hash: null, updated_at: "2026-01-01", job_extractions: [] }]);
+    }
+    if (url.pathname.endsWith("/extraction_runs")) {
+      if (init.method !== "PATCH") return Response.json({ id: 4 });
+      logged = JSON.parse(String(init.body));
+      return new Response(null, { status: 204 });
+    }
+    return Response.json({ code: "23514", message: "violates check constraint" }, { status: 400 });
+  });
+  await assert.rejects(processLocal(db, { dryRun: false, executionId: "x" }), /check constraint/);
+  assert.match(logged?.error ?? "", /saving local results: violates check constraint/);
+  assert.deepEqual([logged?.jobs_done, logged?.jobs_failed], [0, 1]);
 });

@@ -11,7 +11,13 @@ const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCas
 
 export function listingLevel(job: Source): Level {
   const title = fold(job.title);
-  if (/\b(open application|talent pool|future opportunities|ausbildung|initiativbewerbung|senior|sr|principal|head of|director|lead engineer|staff engineer)\b/.test(title)) return "other";
+  if (/\b(open application|talent pool|future opportunities|ausbildung|initiativbewerbung)\b/.test(title)) return "other";
+  // Open to several levels: the most junior one counts (evals/labelling-guide.md, "Level").
+  if (/\b(junior|jr) ?(\/|or|oder|ou|o|of) ?(mid|senior|sr)\b/.test(title)) return "junior";
+  // A senior word usually settles it, unless the board itself files the job as an
+  // internship: "Business Development Intern to the Senior Growth Leadership".
+  const filedAsIntern = /\b(interns?|internship|working student)\b/.test(fold(job.employment_type ?? ""));
+  if (!filedAsIntern && /\b(senior|sr|principal|head of|director|lead engineer|staff engineer)\b/.test(title)) return "other";
   const evidence = [title, fold(job.employment_type ?? ""), fold(job.seniority ?? "")];
   for (const text of evidence) {
     if (/\b(graduated internship|practicas para titulados)\b/.test(text)) return "graduate";

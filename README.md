@@ -10,9 +10,17 @@ Early-career tech roles in the UK, Spain, Germany, France and the Netherlands. I
 
 The private `classify` schedule runs hourly after deployment. It reads open postings in the five markets, preserves successful historical extractions and updates changed local records. The crawler still owns closures. No external model is involved. Run `npm run extract` for a read-only preview. The explicit `--apply` flag writes results. Dry runs and the offline tests do not publish anything.
 
-The frozen test sample contains 124 listings, including 117 early-career roles. Local rules selected 98, all with the labelled level (83.8% recall). Among those 98, exact role family matched on 77, city sets on 73 and required language sets on 50. The sample has only seven negatives. These are sample results, not estimates of catalog-wide precision. Score with `node --env-file=.env.local --import tsx scripts/local-eval.ts --test` using the project database. Only aggregate counts are printed.
+**How good are the rules?** A stopgap, clearly behind the AI they replace. Scored like the AI below, on the same 124 test listings:
 
-The rules rely on explicit wording. They miss some jobs described only in body text and do not infer graduation windows, compensation, start dates or technologies. Language, location and deadline coverage is partial. Verify details with the employer.
+| Field | Local rules | AI (prompt v3, off since 22 Dec 2026) |
+|---|---|---|
+| Level | 85% (106/124) | 95% (118/124) |
+| Role family | 81% (100/124) | 87% (108/124) |
+| Cities | 77% (96/124) | 98% (121/124) |
+| Languages required | 49% (61/124) | 95% (118/124) |
+| Visa sponsorship | 88% (109/124) | 100% (124/124) |
+
+For languages, cities and visa they miss by leaving the field empty, not by claiming something wrong. In the 223 labelled listings (dev, dev2 and test) they claimed one wrong language and no wrong city, and gave a visa answer only once, correctly. Of the 15 listings labelled `other`, they would have published 1 as early-career; 15 is too few to say how often that happens across the whole site. They miss jobs whose level is only clear from the body text, and don't read graduation years, pay, start dates or technologies. Every miss: [`evals/results/local-v1-test.md`](evals/results/local-v1-test.md). Rerun: `npm run local-eval`, then `python3 evals/score.py --prompt local-v1 --split test`.
 
 ## Historical AI evaluation
 
