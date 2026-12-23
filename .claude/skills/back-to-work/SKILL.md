@@ -12,7 +12,7 @@ Run these in order. Don't write or change any project code during this skill.
 3. **Local setup.**
    - If `node_modules/` or `.env.local` is missing in a T3 Code worktree, run `bash scripts/worktree-setup.sh`. In the main checkout, run `npm ci`.
    - Check that `.env.local` exists and contains the variable names listed in `.env.example`. Never print the values.
-4. **Crawl and classify health.** `classify` is the hourly job that fills in new listings with local rules (`lib/extract/local.ts`); it replaced the Gemini `extract` schedule on 22 Dec 2026, which must stay off (docs/privacy-launch.md). Nothing alerts Juan when a scheduled run fails, so check both here. Run this read-only query with the Supabase connector's `execute_sql` (project `vosaysttcucknfvttyvt`). Only `select`: never change data in this skill. The `ats` list is the systems in `READERS` (`lib/crawler/readers.ts`); update it if that changes.
+4. **Crawl, classify and privacy inbox health.** `classify` is the hourly job that fills in new listings with local rules (`lib/extract/local.ts`); it replaced the Gemini `extract` schedule on 22 Dec 2026, which must stay off (docs/privacy-launch.md). Nothing alerts Juan when a scheduled run fails, so check both here. Run this read-only query with the Supabase connector's `execute_sql` (project `vosaysttcucknfvttyvt`). Only `select`: never change data in this skill. The `ats` list is the systems in `READERS` (`lib/crawler/readers.ts`); update it if that changes.
    ```sql
    select
      (select max(started_at) from public.crawl_runs where trigger = 'schedule') as last_scheduled_run,
@@ -39,7 +39,8 @@ Run these in order. Don't write or change any project code during this skill.
         where provider = 'local' and started_at > now() - interval '24 hours') as jobs_classified_24h,
      (select count(*) from public.extraction_runs
         where provider <> 'local' and trigger = 'schedule'
-          and started_at > now() - interval '24 hours') as extract_runs_24h;
+          and started_at > now() - interval '24 hours') as extract_runs_24h,
+     (select count(*) from public.privacy_requests) as privacy_requests_pending;
    ```
    Then run `npm run extract -- --dry-run` on Node 24 (`source ~/.nvm/nvm.sh && nvm use 24`). It runs the same rules, only reads the database and sends nothing to any AI. `eligible` is the number of new or changed listings the next `classify` run will publish.
    - `boards_not_read_26h` above 0 is the one that matters: the "every board about once a day" promise is broken, whatever the cause.
@@ -50,11 +51,12 @@ Run these in order. Don't write or change any project code during this skill.
    - `failed_classify_runs_24h` counts runs that crashed (the reason is in `extraction_runs.error`) or never finished. Should be 0. The next run picks up what a failed one missed.
    - `jobs_classified_24h` is how many listings got details. A few to a few dozen a day is normal; 0 for a whole weekday while the crawl keeps adding jobs points at the rules.
    - `extract_runs_24h` must be 0. Above 0 means the Gemini schedule is back on: tell Juan first.
+   - `privacy_requests_pending` is how many people wait for an answer about their data. A row stays until the request is resolved, and nothing notifies Juan. Above 0: put it first in the report, and Juan opens the table in the Supabase dashboard. Count only: never select or print the rows, they hold email addresses.
    - `eligible` above about 20 at two sessions in a row means `classify` isn't keeping up or isn't saving.
    - If anything is off, look up the details (`crawl_runs.error`, `crawl_state.error`, `extraction_runs.error`) before reporting.
 5. **Report to Juan in 8 lines or fewer:**
    - Where we are: current step, and what was done last time.
-   - Crawl health in one line and classify health in one line: the numbers, or what's wrong.
+   - Crawl health in one line, classify health in one line and the number of pending privacy requests: the numbers, or what's wrong.
    - Anything blocking, for example a missing `.env.local` variable, uncommitted work, or a paused Supabase project (give the dashboard link: https://supabase.com/dashboard/project/vosaysttcucknfvttyvt).
    - The single next action, and the plan for it in 2–3 plain sentences.
 6. **Wait** for Juan to say go before writing any code.

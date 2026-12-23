@@ -4,8 +4,8 @@ Source of truth for where the build is. Updated by `/wrap-up` at the end of ever
 
 **Last updated:** 23 Dec 2026
 **Name and address (19 Dec):** the product is RoleSnipe, live at https://rolesnipe.vercel.app (old address redirects). Repo renamed to `juan-dm/rolesnipe`. Search Console: verified and `/sitemap.xml` submitted (Juan, 19 Dec).
-**Current step:** launch. Branch `ui-second-pass` (UI second pass, search, Codex's work up to `db14188`, and the 23 Dec fixes) is ready and pushed; it reaches `main`, and so the live site, only when Juan says yes. Steps 1–6 are done and live. Step 7 (accounts) is live; its last items are in "Before going public". Step 8 (match agent) is parked until after launch (Juan, 21 Dec).
-**Gemini is off for good** (terms, docs/privacy-launch.md). New jobs get their details from local rules once this branch is live; until then no new job appears on the site.
+**Current step:** launch. Juan approved the merge on 23 Dec: `main` now holds the UI second pass, search, the local rules, anonymous PostHog and the T3 Code setup. Steps 1–6 are done and live. Step 7 (accounts) is live; its last items are in "Before going public". Step 8 (match agent) is parked until after launch (Juan, 21 Dec).
+**Gemini is off for good** (terms, docs/privacy-launch.md). New jobs get their details from local rules, through the hourly `classify` schedule.
 
 ## Done
 The day-by-day history is in [build-log.md](build-log.md). Search it when you need a detail; don't read it whole.
@@ -19,9 +19,8 @@ The day-by-day history is in [build-log.md](build-log.md). Search it when you ne
 - **Job 6014** is fixed by v3 (read on 19 Dec with the start date cut to `YYYY-MM`); it counted as a gap under v2 only.
 
 ## Next action
-1. **Juan reviews the `ui-second-pass` preview and says yes or no to merging it to `main`.** Preview (Vercel login): https://rolesnipe-git-ui-second-pass-jundm-rgbs-projects.vercel.app/
-2. After the merge: check that `classify` runs (hourly at :20 UTC), new jobs appear, `extract` stays off, and PostHog receives page views.
-3. Then AI extraction on Cloudflare Workers AI (Llama 3.3 70B): check that the free quota covers a day's new jobs, score it on dev and dev2 against v3 and the local rules, and switch only if it beats the local rules. Needs the Cloudflare token, steps 1–4 below.
+1. Juan checks that cookieless mode is on in PostHog's project settings and that page views arrive (without it, PostHog drops them).
+2. **Then AI extraction on Cloudflare Workers AI (Llama 3.3 70B):** check that the free quota covers a day's new jobs, score it on dev and dev2 against v3 and the local rules, and switch only if it beats the local rules. Needs the Cloudflare token, steps 1–4 below.
 
 **Step 8 is parked until after launch (Juan, 21 Dec).** When resumed, Juan makes the Cloudflare token first. Click-by-click, with why:
 1. Go to https://dash.cloudflare.com/sign-up and make a free account (needed: Workers AI runs under an account; no card is required for the free plan).
@@ -50,9 +49,9 @@ Later:
 
 ## Before going public (checklist, 21 Dec)
 The site is already indexable (19 Dec), so "going public" here means the launch push: announcing it, the digest, the UI first pass reaching `main`. Tick when done.
-- [ ] **UI second pass** (branch `ui-second-pass`, includes the first pass): Juan reviews the preview, then OKs the merge to `main` (pushing `main` deploys it to the live, indexable site).
-- [ ] **Privacy** (docs/privacy-launch.md, "Before promotion"): someone checks the data-request inbox daily; decide on a public contact address (`PRIVACY_CONTACT_EMAIL` on Vercel).
-- [x] **"N people saved this"**: migration `20261221120000_saved_counts.sql` applied to production on 21 Dec (Juan's condition: only if counts show at 3+ and never expose who saved; both tested, `npm run saved-counts-check` 19/19, `rls-check` 25/25). The line only appears once a job has 3 savers, and only in the UI on `ui-second-pass`, which is not merged.
+- [x] **UI second pass** (includes the first pass): Juan reviewed the preview and approved the merge to `main` on 23 Dec.
+- [ ] **Privacy** (docs/privacy-launch.md, "Before promotion"): someone checks the data-request inbox daily (`/back-to-work` shows how many are pending); decide on a public contact address (`PRIVACY_CONTACT_EMAIL` on Vercel).
+- [x] **"N people saved this"**: migration `20261221120000_saved_counts.sql` applied to production on 21 Dec (Juan's condition: only if counts show at 3+ and never expose who saved; both tested, `npm run saved-counts-check` 19/19, `rls-check` 25/25). The line only appears once a job has 3 savers.
 - [x] Two-Google-account browser test: passed on production on 22 Dec (each account saw only its own saved job). `npm run rls-check` 29/29 on 23 Dec.
 - [ ] Weekly email digest, and the domain (rolesnipe.vercel.app until then).
 - [ ] Search volumes for Germany, France, Netherlands (WordStream).
