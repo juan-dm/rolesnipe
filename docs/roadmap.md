@@ -1,0 +1,304 @@
+# Roadmap
+
+Product work as small tasks, for Juan and the agents. [night-shift.md](night-shift.md) says how the 2:00 agent uses it. [status.md](status.md) says where the build is.
+
+**Current phase: A.** User numbers, and the user goals of each phase, are private and not in this file.
+
+## This week: until Sunday 3 January 2027
+
+Approved by Juan on 23 December.
+
+| Goal | Start | Tasks |
+| --- | --- | --- |
+| **150 core tech roles live** | 104 roles from 37 companies | A9, A10, A14 |
+| **The Cloudflare model scored on dev and dev2** | not started | A2, A3 |
+| **The home page opens on tech roles** | opens on everything | A18 |
+| **The search timeout fix is ready:** written, tested and waiting for Juan's yes | cause known | A15 |
+
+**Core tech** means intern, graduate and junior roles in software engineering, data, AI, product, and forward deployed or solutions engineering. Count it with:
+
+```sql
+select count(*) from public_jobs
+where level in ('intern','graduate','junior')
+  and role_family in ('swe','ai','data','product','fde_solutions');
+```
+
+Each Sunday the night shift compares the result with the goal, says why, and proposes one ambitious goal for the next week in a `[Goal]` pull request. Merging it is Juan's approval.
+
+### Past weeks
+
+| Week to | Goal | Result | Why |
+| --- | --- | --- | --- |
+
+## How tasks work
+
+- **Agent alone:** an agent can take it from start to an open pull request. Nothing goes live until Juan merges.
+- **Needs Juan:** a decision, a dashboard, money, a change to the live database, or another AI model.
+- A task is done when the pull request with its number is merged. A pull request closed without merging is a no.
+- Someone has a task when there is an open branch or pull request with its number. `night/` branches are the night shift's, the rest are Juan's.
+- If Juan changes direction, this file changes the same day.
+- Sizes: S is a small change in one place, M touches several files and needs new tests. Split anything bigger.
+- Numbers marked (e) are estimates.
+
+## Phase A: more tech jobs, read correctly (now to about 10 January 2027)
+
+**Goal:** a student looking for a tech job finds enough open roles to come back, and the site knows which languages each one needs.
+
+**Finished when:** 200 open core tech roles are shown (104 on 23 December), and the required languages are right on at least 80% of the test listings (49% today).
+
+**Change direction if:** two batches of companies add under 15 core tech roles each. Then the missing jobs sit on systems we can't read, and the next step is A25 instead of more companies.
+
+### Reading jobs with AI, free plan only
+
+**A1. Checks on every pull request** · agent alone · S
+- Goal: a broken change shows up before Juan looks at it. Today checks run only after a merge.
+- Done when: `npm run check` runs on each pull request with no secrets and read-only rights, and passes on its own.
+- Depends on: nothing. Merging a workflow file may only work on GitHub's website: say so in the pull request.
+
+**A2. Cloudflare connection** · agent alone · M
+- Goal: the extraction can talk to Workers AI through the same interface as before (`lib/extract/llm.ts`).
+- Done when: tests with made-up replies cover a good answer, broken JSON, a timeout and the daily limit (429, which stops the run). Token and neuron use is logged per job. `.env.example` has the two new names, no values. A scoring script reads `evals/data/listings.jsonl`, writes answers only to a local file, needs no database key, and continues with the listings that have no answer yet.
+- Depends on: nothing.
+
+**A3. Score Llama 3.3 70B on dev and dev2** · agent alone · M
+- Goal: know if it reads jobs better than the local rules.
+- Done when: `evals/results/` has a table for 50 dev and 49 dev2 listings against the local rules and prompt v3, plus measured neurons per job and jobs per day. Any prompt change is a new version folder, tuned on dev only. The free allowance covers about 92 listings a day (e), so this takes two nights: dev, then dev2. After each night, copy the answers file to `~/job-radar/evals/data/`, where the next night picks it up.
+- Depends on: A2.
+
+**A4. Score it once on test** · agent alone · S
+- Goal: an honest final number.
+- Done when: the 124 test listings are scored once with the version chosen in A3, over two nights, and the README table has the result, good or bad. Skip it if A3 doesn't beat the local rules on level, role family and languages.
+- Depends on: A3.
+
+**A5. Try a second, cheaper model** · needs Juan (another AI model)
+- Goal: cover more jobs a day. Llama fits about 90 a day in the free allowance (e), which may be too few after the company list grows.
+- Done when: the same table exists for one model Juan picks. Candidates: gpt-oss-120b, about 100 a day (e), or gemma-4-26b, about 330 a day (e).
+- Depends on: A3.
+
+**A6. Put it in the hourly run, switched off** · needs Juan (his go after seeing the scores), then an agent can build it · M
+- Goal: everything ready to turn on.
+- Done when: `classify` can use Workers AI behind a setting that is off by default, stops at a daily cap below the free allowance, falls back to the local rules, and never overwrites a better earlier answer. The new privacy text and "Built with Llama" show only when the setting is on. The existing table fits, or a migration is written and not applied.
+- Depends on: A4 beating the local rules, and Juan's go.
+
+**A7. Turn it on** · needs Juan
+- Goal: new jobs are read by AI.
+- Done when: the two Cloudflare names are in Vercel's production settings, the setting is on, and the first 24 hours are checked.
+- Depends on: A6.
+
+**A8. Count the jobs we miss** · agent alone · S
+- Goal: know how many early-career jobs are read but never shown.
+- Done when: a results file covers 100 open tech-looking jobs in the five countries that we don't show, with title, company, and whether each should have been shown and why it wasn't. No descriptions.
+- Depends on: nothing.
+
+### More companies
+
+Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Recruitee, Teamtailor and Workable. Pick companies likely to hire interns, graduates or juniors in tech. A company's own website is a new site: read its robots.txt and terms first, or find the board without it. A9 to A13 change the same file, so only one of them is open at a time.
+
+**A9. Batch 4: most open tech roles first** · agent alone · M
+- Goal: the biggest step towards the week's number.
+- Done when: `data/companies.csv` has 30 or more new companies from any of the five countries, each with at least one core tech role open today and 25 or more between them. Count roles by running the local rules (`lib/extract/local.ts`) on each board's postings in the five countries, because the site only shows what those rules recognise. `npm run check-boards` has confirmed each board. The pull request lists each one with its country, system and number of core tech roles, and the expected new total.
+- Depends on: nothing.
+
+**A10. Batch 5: the next best** · agent alone · M. Same goal and "done when" as A9. Depends on: A9 merged.
+
+**A11. Batch 6: UK, Germany and the Netherlands** · agent alone · M
+- Goal: employers that hire students every year, even with nothing open today.
+- Done when: as A9, but a company counts if it had an intern, graduate or junior tech role in the past year, with a link that shows it.
+- Depends on: A10 merged.
+
+**A12. Batch 7: France and Spain** · agent alone · M. Same goal and "done when" as A11. Depends on: A11 merged.
+
+**A13. Second look at the companies we can't read** · agent alone · S
+- Goal: some of the 27 with no known system may have moved to one we read.
+- Done when: each has a result and a date in its notes, and the ones found are filled in.
+- Depends on: no other company pull request being open.
+
+**A14. Load a batch** · needs Juan (live database), once per batch
+- Goal: the new companies' jobs appear the same day.
+- Done when: Juan has merged the batch and said yes to `npm run load-companies`, the new boards have been read, the core tech count is written on the pull request, and the next health check is clean.
+- Depends on: the batch.
+
+### Faster and clearer
+
+**A15. Search index for shown jobs only: write it** · agent alone · M
+- Goal: stop the description search timing out. The index covers all 5,027 jobs with a description, but the site shows about 320.
+- Done when: a migration file limits it to shown jobs and keeps it up to date, the pull request has the dry-run output and the size and speed before and expected after, and search results stay the same on `npm run search-eval`.
+- Depends on: nothing.
+
+**A16. Search index: apply it** · needs Juan (live database)
+- Goal and done when: 20 fresh searches on the live site give no timeout in the logs.
+- Depends on: A15.
+
+**A17. Keep the job list in memory longer** · agent alone · S
+- Goal: fewer database reads. The list is fetched again every minute, but each job board is read about once a day, in runs 30 minutes apart.
+- Done when: it's kept for about 15 minutes and a change still shows within 30 minutes of being read.
+- Depends on: nothing.
+
+**A18. Tech roles first** · agent alone · M
+- Goal: the first list a visitor sees is core tech.
+- Done when: home and search open on the five tech groups, growth and sales are one tap away, "other" is hidden, and old shared links still show the same jobs.
+- Depends on: nothing.
+
+**A19. Honest numbers on the home page** · agent alone · S
+- Goal: "You can apply to 301 of 301" tells a visitor nothing.
+- Done when: before anyone answers, the box asks for languages and study year. After, it separates jobs that say yes from jobs that don't say.
+- Depends on: nothing.
+
+**A20. Home page title and description** · agent alone · S
+- Goal: search results say what the site is. The title is only "RoleSnipe" today.
+- Done when: the home page has a clear title and description, checked in the page's code.
+- Depends on: nothing.
+
+**A21. Role, city and company titles and descriptions** · agent alone · S
+- Goal: each page describes itself. They all share one description today.
+- Done when: every role, city and company page has its own, built from its real open roles, with tests.
+- Depends on: A20.
+
+**A22. Page listing all companies** · agent alone · S
+- Goal: `/companies` says "not found" today. People and search engines need a way into the company pages.
+- Done when: it lists companies with open early-career roles and their count, and is in the sitemap and the footer.
+- Depends on: nothing.
+
+**A23. Preview image for shared links** · agent alone · S
+- Goal: a link pasted in a chat shows the name and what the page is.
+- Done when: home, role, city and company pages have one, with no numbers that go out of date.
+- Depends on: A21.
+
+**A24. README that explains the project** · agent alone · S
+- Goal: it still says "early setup".
+- Done when: a stranger learns in two minutes what it does, how it works, how well it reads jobs, and what's missing, with one picture. The detailed results move to `evals/`.
+- Depends on: A4 for the final scores. Can start before.
+
+**A25. Workday, second look** · needs Juan (new data source)
+- Goal: decide whether to build a reader. Many large employers use it.
+- Done when: the three checks in decisions.md are answered with current evidence.
+- Depends on: Juan asking for it, or two weak batches.
+
+### Ready for the first users
+
+**A26. New searches to practise on** · agent alone · M
+- Goal: a way to improve search without looking at the benchmark.
+- Done when: 30 new searches in English and Spanish have marked answers, separate from every older set, with a first score.
+- Depends on: A18.
+
+**A27. Better search results** · agent alone · M
+- Goal: fewer searches that miss good jobs.
+- Done when: the A26 score goes up, no older set goes down, and the pull request shows which searches changed.
+- Depends on: A26.
+
+**A28. How many new jobs does a person get each week?** · agent alone · S
+- Goal: decide if a weekly email is worth opening.
+- Done when: a table shows new matching jobs per week for 12 typical profiles over the last four weeks, and suggests what to do in an empty week.
+- Depends on: nothing. Better after A14.
+
+**A29. Demo tracker for recordings** · agent alone · S
+- Goal: film the tracker with no real person's data.
+- Done when: a page that only exists when running locally shows a tracker full of made-up entries. A test proves the live build doesn't include it.
+- Depends on: nothing.
+
+**A30. Count regular users: write it** · agent alone · M
+- Goal: a number for "came back". A regular is a signed-in person active in two of the last four weeks.
+- Done when: a migration stores one row per person per week and nothing else, old rows are deleted after 12 weeks, deleting the account removes them, the privacy page says so, and `npm run metrics` prints the count. Codex has reviewed it.
+- Depends on: nothing.
+
+**A31. Count regular users: apply it** · needs Juan (live database)
+- Goal: the count starts before the first visitors arrive.
+- Done when: applied and seen working with Juan's own account.
+- Depends on: A30.
+
+**A32. Ready for the domain** · agent alone · S
+- Goal: changing the address takes minutes.
+- Done when: no page depends on the old address, old links would redirect, and the pull request has the click list for the domain, sign-in and Search Console.
+- Depends on: nothing.
+
+**A33. Domain, privacy and sign-in test** · needs Juan
+- Goal: nothing embarrassing or unlawful waits for the first visitors.
+- Done when: the site runs on its own domain, `/privacy` names who runs it and has a working contact address that is read daily, the "Before promotion" list in privacy-launch.md is done, and Save → Google → saved works on the live site.
+- Depends on: A32.
+
+**Launch check.** Phase B starts as soon as A7, A16, A31 and A33 are done and the phase's two numbers are reached, whatever the date. If the AI doesn't beat the local rules, Juan decides whether to start without it.
+
+## Phase B: the first regular users (from the launch check)
+
+**Goal:** people who try it have a reason to come back each week.
+
+**Finished when:** the weekly email is live, B1 to B7 are done, and Juan says the phase's user goal is reached.
+
+**Change direction if:** people try it and don't come back. Then stop adding features and ask ten of them why.
+
+**B1. Pages for "English is enough"** · agent alone · M
+- Goal: answer what our first visitors search for, such as tech internships in Germany in English.
+- Done when: one page per country with at least 5 open roles where the listing confirms English is enough, with text that says how we know. No page with fewer.
+- Depends on: A7, A21.
+
+**B2. Weekly email: build it without sending** · agent alone · M
+- Goal: "new for you this week" in the inbox.
+- Done when: the email renders from a made-up profile, says nothing when there's nothing, has a one-click way out, and is off until a person turns it on. Matching happens in the browser today, so the privacy page changes too. Migration written, not applied. Codex has reviewed it.
+- Depends on: A28, A30.
+
+**B3. Weekly email: send it** · needs Juan (new service, domain, live database)
+- Goal: a reason to come back each week.
+- Done when: Juan gets his own first, then the people who asked for it.
+- Depends on: B2, A33.
+
+**B4. New since your last visit** · agent alone · S
+- Goal: honest curiosity. "9 new roles since Tuesday", or nothing.
+- Done when: the last visit is kept only in the browser and the privacy page says so.
+- Depends on: A18.
+
+**B5. Progress in the tracker** · agent alone · M
+- Goal: see your own work: applied this week, last four weeks, replies waiting.
+- Done when: it uses only what the person already entered, counts weeks and not days, and a quiet week loses nothing.
+- Depends on: nothing.
+
+**B6. Public read-only API** · agent alone · M
+- Goal: other people can build on the job list.
+- Done when: one address returns shown jobs with filters and pages, no descriptions, cached so it can't overload the database, with a documentation page and tests.
+- Depends on: A17.
+
+**B7. MCP server** · agent alone · M
+- Goal: ask Claude or another assistant "which internships in Berlin can I apply to?" and get our jobs. MCP is the standard way an AI assistant uses an outside tool.
+- Done when: a read-only server offers search, job details and "can I apply", works in one real assistant, and has a short guide. Nothing about the person asking is stored.
+- Depends on: B6.
+
+**B8. List the MCP server** · needs Juan (public listing under his account)
+- Goal: people who use AI assistants can find it.
+- Done when: it's in the official registry.
+- Depends on: B7, A33.
+
+**B9. Match agent: score it offline** · agent alone · M
+- Goal: know if AI can rank jobs for a person well enough to ship.
+- Done when: 20 made-up people and 200 real jobs have marked answers, and the ranking is compared with today's filters. Nothing on the site.
+- Depends on: A7.
+
+**B10. Closed jobs keep less text: write it** · agent alone · S
+- Goal: stay inside the free database size as companies grow.
+- Done when: a migration drops description text of jobs closed for over 90 days, and the pull request says how much space it frees and what is lost for good.
+- Depends on: A15.
+
+**B11. Closed jobs keep less text: apply it** · needs Juan (deletes data)
+- Goal: free the space.
+- Done when: Juan has said yes, it ran, and the shown jobs are unchanged.
+- Depends on: B10.
+
+## Phase C: people bring people
+
+**Goal:** it grows without a push from us, in time for the autumn 2027 hiring season.
+
+**Finished when:** Juan says the phase's user goal is reached.
+
+Split these into smaller tasks when the phase starts.
+
+- **C1. Match agent on the site** · needs Juan. With limits per person and logged use. Depends on: B9 beating the filters.
+- **C2. Public profiles: design** · needs Juan. Off by default, hidden from search engines, showing studies, skills and totals. Never company names or rejections. Depends on: phase B finished.
+- **C3. Public profiles: build** · agent alone up to a pull request. Depends on: C2.
+- **C4. Autumn company batches** · agent alone, loading needs Juan. Repeat A9 to A12 in August and September.
+- **C5. Workday, if A25 said yes** · needs Juan.
+- **C6. Free plan warnings** · agent alone. `npm run health` says when the database, email or hosting passes 70% of its free limit.
+- **C7. Fresh test set of 250 listings** · needs Juan (labels). The current one has been used for every version.
+
+## Not doing
+
+- Daily streaks, countdowns that aren't real deadlines, or invented activity.
+- Applying for people, LinkedIn data, or sites that forbid automated reading.
+- Pages made only for search engines, with few or no jobs on them.
