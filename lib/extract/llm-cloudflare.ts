@@ -8,9 +8,9 @@
  *
  * It asks for plain text and puts the answer's schema in the instructions,
  * instead of using Cloudflare's JSON mode. In JSON mode a different build of
- * the model answers ("llama-3.3-70b-json") and it got enum fields wrong: 6 of
- * 6 dev listings came back "graduate", internships included. The same
- * listings in plain text came back right (docs/decisions.md, 23 Dec 2026).
+ * the model answers ("llama-3.3-70b-json") and it got enum fields wrong: all 6
+ * dev listings tried came back "graduate", 4 of them wrongly. In plain text
+ * all 6 came back with the right level (docs/decisions.md, 23 Dec 2026).
  */
 import { RateLimitError, TransientError, type Llm, type LlmReply, type Usage } from "./llm";
 

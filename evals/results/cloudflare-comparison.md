@@ -19,18 +19,32 @@ Roadmap task A3. Prompt v3 unchanged, answers read on 23 December 2026. Same lab
 
 One listing is 2 points, so one listing apart is a tie. Bold: ahead of the local rules by more than that.
 
+**No verdict yet.** The roadmap goes on to the test set (A4) only if Llama beats the local rules on level, role family and languages. On dev it's clearly ahead on level and languages, and tied on role family. Dev2 decides.
+
 **Where Llama is worse than the rules:** it sometimes adds something the listing doesn't say. It added a language in 4 of 50 listings (the rules: 0) and claimed visa sponsorship once where the listing doesn't state it. The rules leave gaps instead. A language that isn't required could put someone off a job they can apply for.
 
 ## Dev2 (49 listings)
 
-Not read yet: it needs about 6,500 neurons, more than was left of the day's free allowance.
+Llama hasn't read it yet: it needs about 6,500 neurons, more than was left of the day's free allowance. The scores it has to beat, from before:
+
+| Field | Local rules (live today) | Llama 3.3 70B | Gemini v3 (retired) |
+|---|---|---|---|
+| Level | 94% (46) | to do | 98% (48) |
+| Role family | 82% (40) | to do | 94% (46) |
+| Cities | 82% (40) | to do | 94% (46) |
+| Languages | 49% (24) | to do | 92% (45) |
+| Stack | not read | to do | 71% (35) |
+| Grad years | not read | to do | 100% (49) |
+| Visa | 90% (44) | to do | 98% (48) |
+| Level, role family and languages all right | 39% (19) | to do | 86% (42) |
 
 ## What it costs
 
 - **130 neurons per listing**, from 108 to 166 (about 3,700 tokens in, 160 out). Cloudflare's own figure for a request matched our calculation.
 - **About 75 listings a day** on the free 10,000 neurons. The roadmap's estimate was 92.
+- **Enough for now, with limited room.** On 18 December new jobs needed about 25–55 requests a day (docs/decisions.md). That was before the new company batches (A9 to A12), which will add to it.
 - No failed reads and no second tries. Five at a time, 50 listings took 34 seconds.
 
 ## Request format
 
-These scores are for plain text answers with the schema in the instructions. Cloudflare's JSON mode was tried first and dropped: 6 of 6 listings came back "graduate", internships included (docs/decisions.md, 23 December 2026).
+These scores are for plain text answers with the schema in the instructions. Cloudflare's JSON mode was tried first and dropped: all 6 listings tried came back "graduate", 4 of them wrongly, internships included (docs/decisions.md, 23 December 2026).
