@@ -46,7 +46,7 @@ Run these in order. Don't write or change any project code during this skill.
    - `last_scheduled_run` more than 1 hour old (runs are every 30 minutes) means the scheduler stopped: schedule disabled, or a broken deploy. Null means the scheduled crawl isn't live yet.
    - `failed_runs_24h` counts whole runs that crashed (an error) or never finished (cut off at the time limit). Should be 0.
    - `boards_failing_now` counts boards whose last try failed. One now and then is normal (a feed was briefly down); the same board failing for a day also shows in `boards_not_read_26h`.
-   - `last_scheduled_classify` more than 90 minutes old (runs are hourly at :20, up to 5 minutes late) means the schedule stopped: schedule disabled, a broken deploy, or a crash before the run's row is written (Vercel's schedule history shows those as failed). A run writes a row even when it had nothing to do. Null means `classify` isn't live yet.
+   - `last_scheduled_classify` more than 90 minutes old (runs are hourly at :20, up to 15 minutes late) means the schedule stopped: schedule disabled, a broken deploy, or a crash before the run's row is written (Vercel's schedule history shows those as failed). A run writes a row even when it had nothing to do. Null means `classify` isn't live yet.
    - `failed_classify_runs_24h` counts runs that crashed (the reason is in `extraction_runs.error`) or never finished. Should be 0. The next run picks up what a failed one missed.
    - `jobs_classified_24h` is how many listings got details. A few to a few dozen a day is normal; 0 for a whole weekday while the crawl keeps adding jobs points at the rules.
    - `extract_runs_24h` must be 0. Above 0 means the Gemini schedule is back on: tell Juan first.

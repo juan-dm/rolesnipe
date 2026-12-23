@@ -12,7 +12,7 @@
     "classify": {
       "schedule": "20 * * * *",
       "timezone": "UTC",
-      "jitter": 5,
+      "jitter": 15,
       "function": "api/classify"
     },
     "crawl": {

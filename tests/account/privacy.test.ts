@@ -45,6 +45,8 @@ test("launch keeps crawling without third-party extraction", () => {
   const schedules = JSON.parse(readFileSync("vercel.json", "utf8")).schedules;
   assert.deepEqual(Object.keys(schedules).sort(), ["classify", "crawl"]);
   assert.equal(schedules.classify.function, "api/classify");
+  // Vercel's Hobby plan refuses the whole deploy for any other jitter (docs/what-broke.md, 23 Dec).
+  for (const { jitter } of Object.values(schedules) as { jitter?: number }[]) assert.ok(jitter === undefined || jitter === 15);
 });
 
 // /privacy promises anonymous page counting only. Fail if the code could do more.

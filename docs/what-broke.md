@@ -159,3 +159,9 @@ Resolved on 22 Dec. Disabled the obsolete Hive board in production and CSV, clos
 - **What happened:** a search for words nobody has used in a while can take about 2 s, then falls back to titles and fields ("canceling statement due to statement timeout"). Seen in production too (21–22 Dec).
 - **Cause (likely):** the needed database pages aren't in memory yet. The same kind of query takes 85 ms once they are.
 - **Status:** not fixed. The search still answers. Fixing it means changing the database function, so a migration for Juan to approve.
+
+### 2026-12-23: The preview deploy was refused because of the classify schedule
+- **What happened:** the build passed, then the deploy failed with `schedules_invalid_jitter`: "Hobby plans require a jitter of 15 minutes or omit the field". Production would have failed the same way.
+- **Cause:** `classify` was written with `jitter: 5`. It had never been deployed: the branch was only built locally, and a local build doesn't check schedules.
+- **Fix:** `jitter: 15`, as for `crawl`. Runs start between :20 and :35. A test checks every schedule in `vercel.json`.
+- **Prevention:** push a branch and wait for its preview to be Ready before calling it launchable.
