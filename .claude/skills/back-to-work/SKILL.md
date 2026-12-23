@@ -7,10 +7,10 @@ description: Start a RoleSnipe work session. Syncs with GitHub, loads the status
 
 Run these in order. Don't write or change any project code during this skill.
 
-1. **Sync first.** Run `git pull --ff-only`, then `git status --short`. If there are uncommitted changes, list them.
+1. **Sync first.** Run `git fetch origin`. If the branch has an upstream, run `git pull --ff-only`. If it has none and no commits of its own (a new T3 Code worktree), run `git merge --ff-only origin/main`. Then run `git status --short` and list any uncommitted changes. If `origin/main` has commits this branch lacks, say so in the report.
 2. **Load context.** Read `docs/status.md`. It's the source of truth for the current step and the next action, and it syncs between Juan's Mac and PC through GitHub. The build plan is already loaded through CLAUDE.local.md. If CLAUDE.local.md's "Current step" line disagrees with docs/status.md, docs/status.md wins.
 3. **Local setup.**
-   - If `node_modules/` is missing, run `npm install`.
+   - If `node_modules/` or `.env.local` is missing in a T3 Code worktree, run `bash scripts/worktree-setup.sh`. In the main checkout, run `npm ci`.
    - Check that `.env.local` exists and contains the variable names listed in `.env.example`. Never print the values.
 4. **Crawl and classify health.** `classify` is the hourly job that fills in new listings with local rules (`lib/extract/local.ts`); it replaced the Gemini `extract` schedule on 22 Dec 2026, which must stay off (docs/privacy-launch.md). Nothing alerts Juan when a scheduled run fails, so check both here. Run this read-only query with the Supabase connector's `execute_sql` (project `vosaysttcucknfvttyvt`). Only `select`: never change data in this skill. The `ats` list is the systems in `READERS` (`lib/crawler/readers.ts`); update it if that changes.
    ```sql

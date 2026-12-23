@@ -1,4 +1,5 @@
 model = "gpt-6.3-astra"
+model_reasoning_effort = "low"
 
 [agents]
 default_subagent_model = "gpt-6.2-sol"

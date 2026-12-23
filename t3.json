@@ -1,0 +1,30 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "iconPath": "app/icon.svg",
+  "defaultThreadEnvMode": "worktree",
+  "scripts": [
+    {
+      "name": "Setup",
+      "command": "bash scripts/worktree-setup.sh",
+      "icon": "configure",
+      "runOnWorktreeCreate": true,
+      "async": false
+    },
+    {
+      "name": "Open the site",
+      "command": "npm run dev",
+      "icon": "play",
+      "stopOnSettle": true
+    },
+    {
+      "name": "Check everything",
+      "command": "npm run check",
+      "icon": "test"
+    },
+    {
+      "name": "Build",
+      "command": "npm run build",
+      "icon": "build"
+    }
+  ]
+}

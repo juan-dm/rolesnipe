@@ -11,6 +11,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "tsx --test \"tests/**/*.test.ts\"",
+    "check": "npm test && npm run lint && tsc --noEmit",
     "check-boards": "tsx scripts/check-boards.ts",
     "load-companies": "tsx scripts/load-companies.ts",
     "crawl": "tsx scripts/crawl.ts",

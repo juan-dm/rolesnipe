@@ -9,7 +9,7 @@ description: End a RoleSnipe work session. Reviews the changes, updates the stat
 2. **Update `docs/status.md`:**
    - Date of this session.
    - Current step.
-   - What got done (bullets).
+   - What got done goes at the end of `docs/build-log.md` (bullets), not here.
    - The single next action.
    - Anything blocking.
    - The "Before step 6" list.
@@ -25,5 +25,5 @@ description: End a RoleSnipe work session. Reviews the changes, updates the stat
      - **Concepts:** each new technical term, with a one-line definition.
      - **Decisions:** the main choices, the alternatives considered, and why.
      - **Questions to be able to answer:** 5 questions about this step, with 2–3 line answers.
-5. **Commit and push.** Make small commits with clear messages, then `git push`, so the other computer gets everything. Never commit `.env.local`, `CLAUDE.local.md` or `private/`.
-6. **Tell Juan in 3 lines:** what was pushed, the next action, and whether a build note was written.
+5. **Commit and push the branch.** Make small commits with clear messages, then `git push -u origin HEAD`, so the other agent and the other computer get everything. Never push to `main` or merge into it here: `main` is the live site, and that needs Juan's yes. Never commit `.env.local`, `CLAUDE.local.md` or `private/`.
+6. **Tell Juan in 4 lines:** the branch and what was pushed, the preview link, the next action, and whether a build note was written.

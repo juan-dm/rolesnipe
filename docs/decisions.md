@@ -960,3 +960,9 @@ Use multilingual rules with no external model, read-only CLI by default and a pr
 - **Decision:** `sortChoice` (`lib/public/search.ts`) says which orders a page offers. The usual one ("Best match" with typed text, "Deadline" without) has an empty value in the address; only a real choice puts `sort=` in it.
 - **Options considered:** Treat `sort=deadline` as "nothing chosen" (then nobody could ask for deadline order in a search); an empty value for the usual order.
 - **Why:** an HTML form sends its lists on every submit, so a default with a value looks the same as a choice.
+
+### 2026-12-23: One setup for both agents, in T3 Code
+- **Decision:** Claude Code and Codex both run from T3 Code on `~/job-radar`. `t3.json` gives every new thread its own worktree and branch and runs `scripts/worktree-setup.sh`. Both agents use the same two routines, `back-to-work` and `wrap-up`, with one copy of each. `main` changes only after Juan says yes. The history in `status.md` moved to `build-log.md`.
+- **Options considered:** Keep Codex in its own permanent checkout (`~/Documents/Codex/RoleSnipe`); let both agents share one folder; one worktree per task.
+- **Why:** The second checkout held nine unpushed commits that nobody saw. In a shared folder the agents overwrite each other. With one worktree per task, every change ends in a branch and a preview. A session start now reads about a quarter of the notes it did, which saves tokens.
+- **Cost:** each worktree installs its own packages (about 800 MB until the thread is settled) and holds a copy of `.env.local`.
