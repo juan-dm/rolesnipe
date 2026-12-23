@@ -13,7 +13,7 @@ export async function NewThisWeek() {
   try {
     jobs = seenThisWeek(await getPublicJobs(), new Date());
   } catch {
-    // This list is extra: if reading the jobs fails, the saved-jobs tracker below must still work.
+    // This list is extra: if reading the jobs fails, the saved-jobs tracker above must still work.
     return null;
   }
   return <NewForYou jobs={jobs} />;

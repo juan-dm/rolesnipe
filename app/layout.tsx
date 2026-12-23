@@ -50,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-dvh flex-col">
         <AuthProvider>
           <header>
-            <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+            <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4">
               <Link href="/" aria-label="RoleSnipe home">
                 <Logo />
               </Link>

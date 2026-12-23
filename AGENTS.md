@@ -26,12 +26,13 @@ Everything else is yours to decide.
 - Before the first request to a new site, read its robots.txt and terms, and nothing else. If either forbids the access, make no request.
 - Secrets stay in `.env.local`. Never print or commit them, or anything in `private/` and `CLAUDE.local.md`.
 - Full job descriptions stay off public pages and out of logs. Never print rows from `privacy_requests`.
-- PostHog counts page views anonymously: no user ids, no clicks. Gemini stays off (`docs/privacy-launch.md`).
+- PostHog counts page views, searches and Apply clicks anonymously: no user ids, no search text, no job, no other clicks. Gemini stays off (`docs/privacy-launch.md`).
 - A new AI feature needs terms that allow it, logged token use, and limits per user if visitors can trigger it.
 
 ## Checks
 - `npm run check`: tests, lint and types. `npm run build` as well when routes or config changed.
 - One test file: `npx tsx --test tests/public/search.test.ts`
+- `npm run metrics` prints the weekly numbers.
 - `npm run rls-check` after changing user tables. `npm run search-eval` after changing search. `npm run local-eval` after changing the rules in `lib/extract/local.ts`, then update the README scores.
 
 ## Easy to get wrong

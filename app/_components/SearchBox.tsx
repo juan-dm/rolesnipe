@@ -64,6 +64,7 @@ export function SearchBox() {
       method="get"
       action="/search"
       role="search"
+      data-count="search"
       className="home-search mx-auto flex w-full max-w-2xl items-center gap-2 rounded-full border border-rule bg-surface p-1.5 pl-5"
     >
       <label htmlFor="home-q" className="sr-only">

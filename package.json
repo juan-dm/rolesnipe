@@ -19,6 +19,7 @@
     "local-eval": "tsx scripts/local-eval.ts",
     "eval": "tsx scripts/eval.ts",
     "health": "tsx scripts/health.ts",
+    "metrics": "tsx scripts/metrics.ts",
     "rls-check": "tsx scripts/rls-check.ts",
     "make-logo-paths": "tsx scripts/make-logo-paths.ts",
     "saved-counts-check": "tsx scripts/saved-counts-check.ts",

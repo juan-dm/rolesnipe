@@ -34,6 +34,8 @@ export default function PrivacyPage() {
         <li>Your optional profile stores graduation year, languages, countries and role preferences to filter jobs.</li>
         <li>Saved jobs include a job ID, title, company, link, status, application date and any notes you enter.
           We record when you save or update data. A saved job can stay in your tracker after the listing closes.</li>
+        <li>We count how many people save a job for the first time each week, and how many come back to save in a later
+          week. We keep only the totals.</li>
         <li>Other visitors can see a total when at least three people save a job. We do not show who saved it.</li>
       </ul>
       <p>
@@ -43,13 +45,14 @@ export default function PrivacyPage() {
       </p>
       <h2 className="text-lg font-medium">Analytics and job listings</h2>
       <p>
-        We count page views with PostHog, on servers in the EU. It sets no cookies and stores nothing in your browser.
-        We send no account ID, name, email, searches or filters, and no clicks. For each page view the page path is
-        recorded without its query string or anything after a #, and the same goes for the page you came from. If the link
-        you followed has a campaign tag, such as utm_source, we record that too.
+        We count page views, searches and Apply clicks with PostHog, on servers in the EU. It sets no cookies and stores
+        nothing in your browser. We send no account ID, name, email or filters, and no other clicks. A search is counted without the words you
+        typed. An Apply click, on any link that opens a job on the employer’s site, is counted without saying which
+        job. Each count records the path of the page you were on, without its query string or anything after a #, and
+        the same goes for the page you came from. If the link you followed has a campaign tag, such as utm_source, we record that too.
       </p>
       <p>
-        Each page view also carries your browser, operating system, screen size, language and time zone, and PostHog
+        Each count also carries your browser, operating system, screen size, language and time zone, and PostHog
         receives your IP address, as any website does. To count visitors without cookies, its servers combine the IP
         address, browser type, site name and a random value that changes every day, and keep only the result, which
         cannot be turned back into your IP address. PostHog drops the IP address itself and does not work out your

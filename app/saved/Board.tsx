@@ -151,7 +151,7 @@ export function Board({ rows, message, onMove, onEdit, onRemove }: Props) {
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
           {row.applied_on && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-foreground">Applied {formatDate(row.applied_on)}</span>}
           {link && (
-            <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm underline sm:min-h-0">
+            <a data-count="apply" href={link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm underline sm:min-h-0">
               Apply link<span className="sr-only"> for {row.title} (opens in a new tab)</span>
             </a>
           )}

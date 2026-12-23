@@ -972,3 +972,10 @@ Use multilingual rules with no external model, read-only CLI by default and a pr
 - **Options considered:** Delete both files; keep them as they were; keep the facts and the limits, drop the instructions on how to work.
 - **Why:** Anthropic's guides for current models say that step-by-step and "always delegate" rules written for older ones cost tokens without better results. With no file at all, the agents couldn't know that `main` deploys, that the database is production, or which sites are off limits.
 - **Measured:** the `/back-to-work` of 23 Dec, 16:51 took 93 seconds and added about 42,000 tokens before any work, partly because it looked into the paused extraction.
+
+### 2026-12-23: Count searches, Apply clicks and returning savers
+- **Decision (Juan):** PostHog also counts `search` and `apply_click`. Each is a name with no details: no words, no job, no user id. First saves and people who save again in a later week come from `saved_jobs`, as totals only. `npm run metrics` prints the last four weeks. This extends "PostHog back, as an anonymous page-view counter".
+- **What counts:** a search is one of the two search forms sent with something typed. Changing a filter, removing a tag, paging or opening a shared link is not one. An Apply click is any link that opens a job on the employer's site: the Apply button, and job titles on the lists that link straight out.
+- **How:** links and forms carry `data-count`; one listener in `instrumentation-client.ts` sends the count as a beacon, because a search reloads the page. `lib/analytics.ts` drops every property that isn't PostHog's own or a campaign tag.
+- **Options considered:** Count page views of `/search` (also fires for filters, paging and every job opened); a database function for the save totals (needs a migration, and the script can add them up).
+- **Cost:** removed saves and deleted accounts leave no trace, so the save numbers are minimums. We can't see which jobs or words are popular.

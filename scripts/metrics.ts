@@ -1,0 +1,62 @@
+// The weekly numbers, as totals: npm run metrics
+// Saves come from our database; visits, searches and Apply clicks from PostHog. Read-only.
+import { loadEnvFile } from "node:process";
+import { readAll } from "../lib/crawler/store";
+import { lastWeeks, saversByWeek } from "../lib/metrics";
+import { SITE_URL } from "../lib/public/site";
+import { createAdminClient } from "../lib/supabase-admin";
+
+const WEEKS = 4;
+const weeks = lastWeeks(Date.now(), WEEKS);
+
+function table(rows: [string, (string | number)[]][]) {
+  const heads = weeks.map((week, i) => new Date(week).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) + (i === WEEKS - 1 ? "*" : ""));
+  for (const [label, cells] of [["Week starting", heads] as [string, string[]], ...rows])
+    console.log(label.padEnd(32) + cells.map((cell) => String(cell).padStart(9)).join(""));
+}
+
+/** Runs one PostHog SQL query. Its first column is the week number: 0 is the oldest week shown. */
+async function posthog(name: string, columns: string, groupBy = ""): Promise<(string | number | null)[][]> {
+  const start = weeks[0] / 1000;
+  const week = `intDiv(toUnixTimestamp(timestamp) - ${start}, 604800)`;
+  const query = `SELECT ${week} AS week, ${columns} FROM events
+    WHERE timestamp >= fromUnixTimestamp(${start}) AND event IN ('$pageview', 'search', 'apply_click')
+      AND properties.$host = '${new URL(SITE_URL).host}' -- the live site only, not local runs
+    GROUP BY week${groupBy} ORDER BY week`;
+  const response = await fetch(`https://eu.posthog.com/api/projects/${process.env.POSTHOG_PROJECT_ID}/query/`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${process.env.POSTHOG_PERSONAL_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ name, query: { kind: "HogQLQuery", query } }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) throw new Error(`PostHog answered ${response.status}. Check the key, its Query Read permission and the project ID.`);
+  return (await response.json()).results;
+}
+
+async function main() {
+  loadEnvFile(".env.local");
+  const db = createAdminClient();
+  const saves = await readAll<{ user_id: string; saved_at: string }>("reading saves", (a, b) =>
+    db.from("saved_jobs").select("user_id, saved_at").order("id").range(a, b));
+  const savers = saversByWeek(saves, weeks);
+  table([
+    ["People saving for the first time", savers.map((week) => week.first)],
+    ["People back to save again", savers.map((week) => week.cameBack)],
+  ]);
+  console.log("* This week so far. Removed saves and deleted accounts leave no trace, so these are minimums. Your own account counts too.\n");
+
+  if (!process.env.POSTHOG_PERSONAL_API_KEY || !process.env.POSTHOG_PROJECT_ID) {
+    console.log("Visits, searches and Apply clicks: add POSTHOG_PERSONAL_API_KEY and POSTHOG_PROJECT_ID to .env.local (see .env.example).");
+    return;
+  }
+  const [totals, channels] = await Promise.all([
+    posthog("weekly totals", "uniqIf($session_id, event = '$pageview'), countIf(event = '$pageview'), countIf(event = 'search'), countIf(event = 'apply_click')"),
+    posthog("weekly visits by channel", "session.$channel_type AS channel, uniqIf($session_id, event = '$pageview')", ", channel"),
+  ]);
+  const column = (at: number) => weeks.map((_, week) => totals.find((row) => Number(row[0]) === week)?.[at] ?? 0);
+  table([["Visits", column(1)], ["Page views", column(2)], ["Searches", column(3)], ["Apply clicks", column(4)]]);
+  console.log("\nVisits by channel");
+  const names = [...new Set(channels.map((row) => String(row[1] ?? "Unknown")))].sort();
+  table(names.map((name) => [name, weeks.map((_, week) => channels.find((row) => Number(row[0]) === week && String(row[1] ?? "Unknown") === name)?.[2] ?? 0)]));
+}
+main().catch((error) => { console.error(error.message); process.exitCode = 1; });

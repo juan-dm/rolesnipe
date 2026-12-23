@@ -11,24 +11,43 @@ import { getBrowserClient } from "../../lib/supabase-browser";
 import { useAuth } from "../_components/AuthProvider";
 import { Board, type BoardRow } from "./Board";
 
+/** A board row plus the id of the job it was saved from (null once that job is deleted). */
+type SavedRow = BoardRow & { job_id: number | null };
+
+const readRows = () =>
+  getBrowserClient()
+    .from("saved_jobs")
+    .select("id, job_id, title, company_name, apply_url, status, applied_on, notes, saved_at")
+    .order("saved_at", { ascending: false });
+
 export function SavedView() {
-  const { user, loading, reloadSaved } = useAuth();
-  const [rows, setRows] = useState<BoardRow[] | null>(null);
+  const { user, loading, savedIds, reloadSaved } = useAuth();
+  const [rows, setRows] = useState<SavedRow[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const userId = user?.id ?? null;
 
   useEffect(() => {
     if (!userId) return;
-    getBrowserClient()
-      .from("saved_jobs")
-      .select("id, title, company_name, apply_url, status, applied_on, notes, saved_at")
-      .order("saved_at", { ascending: false })
-      .then(({ data, error }) => {
-        if (error) setLoadError("Couldn't load your saved jobs. Reload the page.");
-        else setRows(data as BoardRow[]);
-      });
+    void readRows().then(({ data, error }) => {
+      if (error) setLoadError("Couldn't load your saved jobs. Reload the page.");
+      else setRows(data as SavedRow[]);
+    });
   }, [userId]);
+
+  // A job saved from the list below isn't on the board yet: fetch it and put it on top.
+  // Only missing rows are added, so a move or an edit still being sent isn't overwritten.
+  const notShown = rows && savedIds ? [...savedIds].filter((id) => !rows.some((row) => row.job_id === id)).join() : "";
+  useEffect(() => {
+    if (!notShown) return;
+    void readRows().then(({ data, error }) => {
+      if (error) return setMessage("Saved, but it couldn't be shown here. Reload the page.");
+      setRows((current) => {
+        const shown = current ?? [];
+        return [...(data as SavedRow[]).filter((row) => !shown.some((item) => item.id === row.id)), ...shown];
+      });
+    });
+  }, [notShown]);
 
   /** Shows `changes` now, writes them, and puts the old values back if the write fails. */
   const update = useCallback(
@@ -89,16 +108,6 @@ export function SavedView() {
   }
   if (loadError) return <p className="text-sm text-red-700">{loadError}</p>;
   if (rows === null) return <p className="text-sm text-muted">Loading your saved jobs…</p>;
-  if (rows.length === 0) {
-    return (
-      <p className="text-sm">
-        Nothing saved yet. Press Save on a job in the{" "}
-        <Link href="/jobs" className="underline">
-          role lists
-        </Link>
-        .
-      </p>
-    );
-  }
+  if (rows.length === 0) return <p className="text-sm">No saved jobs yet. Press Save on a role to add it.</p>;
   return <Board rows={rows} message={message} onMove={move} onEdit={edit} onRemove={(id) => void remove(id)} />;
 }

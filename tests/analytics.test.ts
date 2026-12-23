@@ -13,9 +13,27 @@ describe("anonymizeEvent", () => {
     assert.equal(anonymizeEvent({ uuid: "u", event: "$pageview" } as CaptureResult), null);
   });
 
-  test("drops everything except page views", () => {
+  test("drops everything except page views, searches and Apply clicks", () => {
     for (const name of ["$autocapture", "$pageleave", "$identify", "$set", "$exception", "signed_in_visit"]) {
       assert.equal(anonymizeEvent({ uuid: "u", event: name, properties: {} }), null);
+    }
+  });
+
+  test("a search or an Apply click never carries words, a job or an address query", () => {
+    for (const name of ["search", "apply_click"]) {
+      const out = anonymizeEvent({
+        uuid: "u", event: name,
+        properties: {
+          token: "phc_test", distinct_id: "$posthog_cookieless", utm_source: "reddit",
+          $current_url: "https://rolesnipe.vercel.app/search?q=secret+words&job=12", $pathname: "/search",
+          q: "secret words", title: "secret words", job: 12, url: "https://employer.test/12",
+        },
+      } as CaptureResult);
+      assert.ok(out);
+      assert.deepEqual(out.properties, {
+        token: "phc_test", distinct_id: "$posthog_cookieless", utm_source: "reddit",
+        $current_url: "https://rolesnipe.vercel.app/search", $pathname: "/search",
+      });
     }
   });
 

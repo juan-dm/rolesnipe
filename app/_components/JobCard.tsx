@@ -72,7 +72,7 @@ export function JobCard({
                 {job.title}
               </Link>
             ) : applyUrl ? (
-              <a href={applyUrl} target="_blank" rel="noopener noreferrer" className={titleClass}>
+              <a data-count="apply" href={applyUrl} target="_blank" rel="noopener noreferrer" className={titleClass}>
                 {job.title}
                 <span className="sr-only"> (opens the company&apos;s page)</span>
               </a>

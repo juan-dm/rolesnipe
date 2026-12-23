@@ -49,7 +49,7 @@ test("launch keeps crawling without third-party extraction", () => {
   for (const { jitter } of Object.values(schedules) as { jitter?: number }[]) assert.ok(jitter === undefined || jitter === 15);
 });
 
-// /privacy promises anonymous page counting only. Fail if the code could do more.
+// /privacy promises anonymous counts only. Fail if the code could do more.
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const path = join(dir, e.name);
@@ -65,11 +65,14 @@ test("analytics stays anonymous: no identify calls and anonymous init options", 
     if (!/posthog/i.test(code)) continue;
     assert.doesNotMatch(code, people, file + " calls a PostHog person or identity function");
   }
+  // Only one file sends anything, and it sends a name with no details.
+  const senders = files.filter((file) => /\.capture\s*\(/.test(readFileSync(file, "utf8")));
+  assert.deepEqual(senders, ["instrumentation-client.ts"]);
   const init = readFileSync("instrumentation-client.ts", "utf8");
   for (const option of [
     'cookieless_mode: "always"', 'person_profiles: "never"', "autocapture: false", "capture_pageleave: false",
     "capture_heatmaps: false", "capture_dead_clicks: false", "capture_exceptions: false", "capture_performance: false",
     "rageclick: false", "disable_session_recording: true", "disable_surveys: true", "advanced_disable_flags: true",
-    "disable_external_dependency_loading: true", "before_send: anonymizeEvent",
+    "disable_external_dependency_loading: true", "before_send: anonymizeEvent", "posthog.capture(name, {}, {",
   ]) assert.ok(init.includes(option), "missing init option: " + option);
 });

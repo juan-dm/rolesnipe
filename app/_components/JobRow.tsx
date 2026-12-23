@@ -59,7 +59,7 @@ export function JobRow({ job, showCompany = true, today }: { job: PublicJob; sho
       <div className="min-w-0">
         <h3 className="-my-1 font-semibold leading-snug">
           {applyUrl ? (
-            <a href={applyUrl} target="_blank" rel="noopener noreferrer" className="inline-block py-1 underline decoration-transparent hover:decoration-foreground">
+            <a data-count="apply" href={applyUrl} target="_blank" rel="noopener noreferrer" className="inline-block py-1 underline decoration-transparent hover:decoration-foreground">
               {job.title}
             </a>
           ) : (

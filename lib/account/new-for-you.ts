@@ -10,7 +10,9 @@ import { applyFilters, earlyCareer, NO_FILTERS, type PublicJob } from "../public
 import type { Profile } from "./profile";
 
 export const NEW_DAYS = 7;
-/** The most jobs the server sends to the browser, newest first (the page shows 30). */
+/** How many the page shows before "Show all". */
+export const FIRST_SHOWN = 5;
+/** The most jobs the server sends to the browser, newest first. */
 export const MAX_SENT = 200;
 
 /** Early-career jobs first seen within the last NEW_DAYS days of `now`, newest first, at most MAX_SENT. */

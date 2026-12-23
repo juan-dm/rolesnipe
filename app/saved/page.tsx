@@ -1,4 +1,4 @@
-// /saved: your saved jobs and application tracker. Not for search engines.
+// /saved: your saved jobs and application tracker, then this week's new roles. Not for search engines.
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { NewThisWeek } from "./NewThisWeek";
@@ -10,10 +10,10 @@ export default function SavedPage() {
   return (
     <main className="flex flex-col gap-6">
       <h1 className="display text-3xl sm:text-4xl">Saved jobs</h1>
+      <SavedView />
       <Suspense fallback={null}>
         <NewThisWeek />
       </Suspense>
-      <SavedView />
     </main>
   );
 }

@@ -16,6 +16,8 @@ type AuthState = {
   loading: boolean;
   /** job_ids the user saved, or null while not signed in / not loaded yet. */
   savedIds: Set<number> | null;
+  /** True when the last read of those ids failed. */
+  savedFailed: boolean;
   /** Saves a job (a snapshot of its title, company and link). Returns an error message or null. */
   saveJob: (job: SaveableJob) => Promise<string | null>;
   unsaveJob: (jobId: number) => Promise<string | null>;
@@ -35,6 +37,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [savedIds, setSavedIds] = useState<Set<number> | null>(null);
+  const [savedFailed, setSavedFailed] = useState(false);
 
   useEffect(() => {
     const db = getBrowserClient();
@@ -55,6 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!userId) return setSavedIds(null);
     // Row level security limits this to the signed-in user's own rows.
     const { data, error } = await getBrowserClient().from("saved_jobs").select("job_id").not("job_id", "is", null);
+    setSavedFailed(error !== null);
     if (!error) setSavedIds(new Set((data ?? []).map((row) => row.job_id as number)));
   }, [userId]);
 
@@ -102,8 +106,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ user, loading, savedIds, saveJob, unsaveJob, reloadSaved }),
-    [user, loading, savedIds, saveJob, unsaveJob, reloadSaved],
+    () => ({ user, loading, savedIds, savedFailed, saveJob, unsaveJob, reloadSaved }),
+    [user, loading, savedIds, savedFailed, saveJob, unsaveJob, reloadSaved],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

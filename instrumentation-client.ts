@@ -1,8 +1,8 @@
 // Next.js runs this file in the browser before the page becomes interactive.
-// It starts PostHog as a page-view counter only. /privacy describes exactly this setup,
+// It starts PostHog as an anonymous counter of page views, searches and Apply clicks. /privacy describes exactly this setup,
 // and tests/account/privacy.test.ts fails if these options or the code around them change.
 import posthog from "posthog-js";
-import { anonymizeEvent } from "./lib/analytics";
+import { anonymizeEvent, type COUNTED } from "./lib/analytics";
 
 const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
@@ -16,7 +16,7 @@ if (key) {
     person_profiles: "never", // no person records, so an identify call would do nothing
     capture_pageview: "history_change", // count the first load and every client-side navigation
     capture_pageleave: false,
-    autocapture: false, // no clicks
+    autocapture: false, // no clicks, except the Apply count below
     rageclick: false,
     capture_dead_clicks: false,
     capture_heatmaps: false,
@@ -31,5 +31,25 @@ if (key) {
     disable_external_dependency_loading: true, // never load extra scripts from PostHog
     mask_personal_data_properties: true, // ad click ids in addresses are masked before before_send runs
     before_send: anonymizeEvent,
+  });
+
+  // Counts one search or Apply click: the name only, never the words or the job. Sent at once
+  // as a beacon (a request the browser finishes even if the page closes), because both can
+  // take the visitor to another page.
+  const count = (name: (typeof COUNTED)[number]) => posthog.capture(name, {}, { transport: "sendBeacon", send_instantly: true });
+
+  // A search: a form marked data-count="search", sent with something typed in it.
+  document.addEventListener("submit", ({ target }) => {
+    if (!(target instanceof HTMLFormElement) || target.dataset.count !== "search") return;
+    if (String(new FormData(target).get("q") ?? "").trim()) count("search");
+  });
+
+  // An Apply click: any link marked data-count="apply", which opens the job on the employer's site.
+  const onClick = ({ target }: Event) => {
+    if (target instanceof Element && target.closest('a[data-count="apply"]')) count("apply_click");
+  };
+  document.addEventListener("click", onClick);
+  document.addEventListener("auxclick", (event) => {
+    if (event.button === 1) onClick(event); // the middle button opens a new tab
   });
 }

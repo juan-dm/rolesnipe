@@ -95,6 +95,7 @@ export function JobPanel({ job, today, closeHref }: { job: PublicJob; today: str
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         {applyUrl ? (
           <a
+            data-count="apply"
             href={applyUrl}
             target="_blank"
             rel="noopener noreferrer"

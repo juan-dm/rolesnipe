@@ -12,14 +12,18 @@ The day-by-day history is in [build-log.md](build-log.md). Search it when you ne
 
 ## Known gaps
 - **Local rules score below the AI they replace** (test: level 85%, role family 81%, languages 49%). They leave gaps rather than claim wrong things. Until the AI is back, `classify` misses jobs whose level is only clear from the text.
-- **Description search** can time out on its first try and falls back to titles (what-broke.md, 23 Dec).
-- **Weekly active users and retention** can't come from anonymous PostHog counts; step 7's "Done when" needs another source or a new target (Juan decides).
+- **Description search** can time out on its first try and falls back to titles (what-broke.md, 23 Dec). It is the only current error in the live logs: 4 times between 16:28 and 17:18 UTC on 23 Dec.
+- **Weekly active users** can't come from anonymous PostHog counts. `npm run metrics` counts first saves and people back to save in a later week instead, from `saved_jobs`. Removed saves and deleted accounts leave no trace, so they are minimums.
 - **Search benchmark:** the fresh 20-query set scored 58.8% recall@10 using frozen titles and fields. Seven of the 17 answerable queries missed their relevant jobs. All three no-match queries returned zero. Keep the results as the first-run baseline and use separate examples to improve search.
 - **Role family on test: 87% (108/124), target 90%** (3 listings short). v3 was tuned on dev; dev2 (94%) didn't show the other vs growth_gtm boundary that causes 7 of the 16 test misses. Not fixed, not hidden: the README says so. Retest with the 250-listing sample in Aug–Sep 2027.
 
 ## Next action
-1. Juan checks that cookieless mode is on in PostHog's project settings and that page views arrive (without it, PostHog drops them).
-2. **Then AI extraction on Cloudflare Workers AI (Llama 3.3 70B):** check that the free quota covers a day's new jobs, score it on dev and dev2 against v3 and the local rules, and switch only if it beats the local rules. Needs the Cloudflare token, steps 1–4 below.
+Order set by Juan on 23 Dec. One at a time, top first.
+1. **Finish the release check.** Done on the live site: cookieless mode, sign-in back to the same job, Save and account deletion (Juan); mobile filters, Apply links, scheduled runs and error logs (agent, 23 Dec). Left: Juan's yes on the preview of branch `saved-page-and-counts`.
+2. **Measure use.** Built on the same branch: anonymous counts of searches and Apply clicks, and `npm run metrics`. After the merge, check that both counts arrive in PostHog. Visits by channel need a PostHog read key in `.env.local` (names in `.env.example`); the PostHog half of the command hasn't run against real data yet.
+3. **Signup benefit:** give people a clear reason to sign in. Not designed yet; Juan picks.
+4. **AI extraction on Cloudflare Workers AI (Llama 3.3 70B):** check that the free quota covers a day's new jobs, score it on dev and dev2 against v3 and the local rules, and switch only if it beats the local rules. Needs the Cloudflare token, steps below.
+5. **Marketing:** the launch push, see "Before announcing it".
 
 **Cloudflare token (Juan):**
 1. Go to https://dash.cloudflare.com/sign-up and make a free account (needed: Workers AI runs under an account; no card is required for the free plan).
