@@ -4,26 +4,28 @@ Roadmap task A3. Prompt v3 unchanged, answers read on 23 December 2026. Same lab
 
 ## Dev (50 listings)
 
-| Field | Local rules (live today) | Llama 3.3 70B | Gemini v3 (retired) |
-|---|---|---|---|
-| Level | 88% (44) | **98% (49)** | 96% (48) |
-| Role family | 94% (47) | 92% (46) | 96% (48) |
-| Cities | 78% (39) | **96% (48)** | 96% (48) |
-| Languages | 56% (28) | **92% (46)** | 98% (49) |
-| Stack | not read | 56% (28) | 72% (36) |
-| Grad years | not read | 98% (49) | 98% (49) |
-| Visa | 94% (47) | 94% (47) | 98% (49) |
-| Level, role family and languages all right | 44% (22) | **84% (42)** | 92% (46) |
-| Early-career jobs wrongly hidden | 6 | 1 | 0 |
-| Senior or other jobs wrongly shown | 0 | 0 | 2 |
+| Field | Local rules (live today) | Llama 3.3 70B, before the check | Llama, checked | Gemini v3 (retired) |
+|---|---|---|---|---|
+| Level | 88% (44) | 98% (49) | **98% (49)** | 96% (48) |
+| Role family | 94% (47) | 92% (46) | 92% (46) | 96% (48) |
+| Cities | 78% (39) | 96% (48) | **96% (48)** | 96% (48) |
+| Languages | 56% (28) | 92% (46) | **100% (50)** | 98% (49) |
+| Stack | not read | 56% (28) | 56% (28) | 72% (36) |
+| Grad years | not read | 98% (49) | 98% (49) | 98% (49) |
+| Visa | 94% (47) | 94% (47) | 96% (48) | 98% (49) |
+| Level, role family and languages all right | 44% (22) | 84% (42) | **90% (45)** | 92% (46) |
+| Early-career jobs wrongly hidden | 6 | 1 | 1 | 0 |
+| Senior or other jobs wrongly shown | 0 | 0 | 0 | 2 |
 
 One listing is 2 points, so one listing apart is a tie. Bold: ahead of the local rules by more than that.
+
+**Where Llama is worse than the rules:** before the check, it sometimes adds something the listing doesn't say. It added a language in 4 of 50 listings (the rules: 0) and claimed visa sponsorship once where the listing doesn't state it. The rules leave gaps instead. A language that isn't required could put someone off a job they can apply for.
 
 **No verdict yet.** Dev was used to choose the request format, so it can't decide. Dev2 does, by the rule below.
 
 ## The pass rule
 
-Written on 23 December 2026, before Llama read any dev2 listing, and approved by Juan. The model goes on to the test set (A4) only if all four hold on dev2, against the local rules' scores there:
+Written on 23 December 2026, before Llama read any dev2 listing, and approved by Juan. The model goes on to the test set (A4) only if all four hold on dev2, against the local rules' scores there. **The checked answers are the ones that count** (next section). The unchecked scores are shown beside them for information. `python3 evals/verdict.py --split dev2` applies the rule.
 
 | On dev2 (49 listings) | Local rules | Llama needs |
 |---|---|---|
@@ -32,13 +34,24 @@ Written on 23 December 2026, before Llama read any dev2 listing, and approved by
 | Level, role family and languages all right | 19 | 20 or more |
 | Role family | 40 | 39 or more (at most one listing worse) |
 
-**Where Llama is worse than the rules:** it sometimes adds something the listing doesn't say. It added a language in 4 of 50 listings (the rules: 0) and claimed visa sponsorship once where the listing doesn't state it. The rules leave gaps instead. A language that isn't required could put someone off a job they can apply for.
+## The check on made-up facts
+
+`lib/extract/evidence.ts` keeps a required language only if the listing names it somewhere other than in "send your CV in …", and a visa answer only if the listing talks about visas or the right to work. Otherwise the answer becomes "not stated". It never adds anything.
+
+| On dev | Caught | Correct answers broken |
+|---|---|---|
+| Languages | 4 of 4 | 0 of 52 |
+| Visa | 1 of 1 | 0 of 1 |
+
+**Read this with care.** The check was written while looking at these five mistakes, so 100% on languages is not what to expect on new listings. Dev has only one correct visa answer it could have broken, so that half is barely tested. It can't see a language that is named but not required ("Spanish is a plus"). Dev2 is the real test.
+
+**Frozen on 23 December 2026, before dev2:** prompt v3, the exact request sent to Cloudflare, and the check. A test fails if any of them changes.
 
 ## Dev2 (49 listings)
 
 Llama hasn't read it yet: it needs about 6,500 neurons, more than was left of the day's free allowance. The scores it has to beat, from before:
 
-| Field | Local rules (live today) | Llama 3.3 70B | Gemini v3 (retired) |
+| Field | Local rules (live today) | Llama, checked | Gemini v3 (retired) |
 |---|---|---|---|
 | Level | 94% (46) | to do | 98% (48) |
 | Role family | 82% (40) | to do | 94% (46) |

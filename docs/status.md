@@ -22,6 +22,11 @@ The day-by-day history is in [build-log.md](build-log.md). Search it when you ne
 
 The Cloudflare account ID and token are in `.env.local` on the Mac (23 Dec). They go into Vercel's production settings only when the AI is turned on (roadmap, A7).
 
+**In progress, A2 and A3 (draft pull request #3):** the Cloudflare connection works and Llama 3.3 70B is scored on dev. The scores, the pass rule and what is frozen are in `evals/results/cloudflare-comparison.md` on that branch. Nothing is switched on.
+- **Next:** Juan starts dev2 on 24 December. In a worktree of that branch, copy `listings.jsonl` and `answers-*.jsonl` from `~/job-radar/evals/data/` if they're missing, then `npm run cloudflare-eval -- --split dev2` (about 6,500 of the day's 10,000 free neurons, one minute) and `python3 evals/verdict.py --split dev2`, which says PASS or FAIL. Change neither the prompt nor the check first.
+- **Then:** score both versions into `evals/results/` (`score.py --prompt llama-3.3-70b-v3` and `llama-3.3-70b-v3-checked`), fill in the dev2 table and show Juan. PASS means A4 can start on a later day.
+- **Waiting for Juan:** pull request #4, the same pass rule in the roadmap.
+
 Later:
 - Step 7: the domain before the launch push, the weekly email after it (roadmap, A33 and B3).
 - Step 6 "Done when" is pages indexed: check Search Console's Pages report.
