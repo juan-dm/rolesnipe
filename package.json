@@ -15,6 +15,7 @@
     "load-companies": "tsx scripts/load-companies.ts",
     "crawl": "tsx scripts/crawl.ts",
     "extract": "tsx scripts/extract.ts",
+    "local-eval": "tsx scripts/local-eval.ts",
     "eval": "tsx scripts/eval.ts",
     "rls-check": "tsx scripts/rls-check.ts",
     "make-logo-paths": "tsx scripts/make-logo-paths.ts",
@@ -35,6 +36,7 @@
     "lenis": "^1.3.32",
     "next": "16.4.6",
     "node-html-parser": "^9.0.22",
+    "posthog-js": "^1.453.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "zod": "^4.6.7"

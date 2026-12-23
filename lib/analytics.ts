@@ -1,0 +1,46 @@
+// Last stop before PostHog sends an event (the `before_send` hook in instrumentation-client.ts).
+// RoleSnipe only counts page views, so everything else is dropped and every URL loses its query.
+import type { CaptureResult } from "posthog-js";
+
+// Properties never sent: person data, words typed into a search engine, and the ad click ids
+// posthog-js copies from the address. Campaign tags (utm_source and so on) are kept: they say
+// which post or list a visit came from, not who came, and /privacy mentions them.
+const DROPPED = [
+  "$set", "$set_once", "$unset", // person data
+  "ph_keyword",
+  "gclid", "gclsrc", "dclid", "gbraid", "wbraid", "fbclid", "msclkid", "twclid", "li_fat_id", "igshid",
+  "ttclid", "rdt_cid", "epik", "qclid", "sccid", "ScCid", "SsCid", "sscid", "oppref", "bfcid", "irclid", "_kx",
+];
+
+// Cut "?query" and "#hash" off a web address. Anything else ("$direct", a path) stays as it is.
+function stripUrl(value: string): string {
+  return /^https?:\/\//i.test(value) ? value.split(/[?#]/)[0] : value;
+}
+
+// The one-time sign-in code comes back to /auth/callback, so those page views never leave the browser.
+function isAuthCallback(properties: Record<string, unknown>): boolean {
+  const url = String(properties.$current_url ?? properties.$pathname ?? "");
+  const path = url.replace(/^https?:\/\/[^/]*/i, "").split(/[?#]/)[0];
+  return path === "/auth/callback" || path.startsWith("/auth/callback/");
+}
+
+// Returns a cleaned copy of the event, or null when it must not be sent. Never changes its input.
+export function anonymizeEvent(event: CaptureResult | null): CaptureResult | null {
+  if (!event || event.event !== "$pageview" || !event.properties) return null;
+  if (isAuthCallback(event.properties)) return null;
+
+  // Copy every property except those, stripping the query and hash from URL values.
+  // Kept on purpose, because PostHog's cookieless counting needs them on its server:
+  // token, distinct_id (the fixed "$posthog_cookieless" placeholder), $cookieless_mode,
+  // $config_defaults, $host (the hash includes the hostname) and $raw_user_agent. The server
+  // hashes them with the IP address and a daily salt (posthog.com/tutorials/cookieless-tracking).
+  const properties: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(event.properties)) {
+    if (DROPPED.includes(key)) continue;
+    properties[key] = typeof value === "string" ? stripUrl(value) : value;
+  }
+  // The same person data can also sit on the event itself: drop it there too.
+  const { $set, $set_once, $unset, ...rest } = event;
+  void $set; void $set_once; void $unset;
+  return { ...rest, properties };
+}

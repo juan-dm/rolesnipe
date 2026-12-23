@@ -43,9 +43,24 @@ export default function PrivacyPage() {
       </p>
       <h2 className="text-lg font-medium">Analytics and job listings</h2>
       <p>
-        Product analytics are off. Earlier versions used PostHog in the EU to record page addresses, clicks and visits.
-        Signed-in events could include your account ID. An earlier analytics preference may remain in your account.
-        Deleting your account does not automatically erase historical PostHog data.
+        We count page views with PostHog, on servers in the EU. It sets no cookies and stores nothing in your browser.
+        We send no account ID, name, email, searches or filters, and no clicks. For each page view the page path is
+        recorded without its query string or anything after a #, and the same goes for the page you came from. If the link
+        you followed has a campaign tag, such as utm_source, we record that too.
+      </p>
+      <p>
+        Each page view also carries your browser, operating system, screen size, language and time zone, and PostHog
+        receives your IP address, as any website does. To count visitors without cookies, its servers combine the IP
+        address, browser type, site name and a random value that changes every day, and keep only the result, which
+        cannot be turned back into your IP address. PostHog drops the IP address itself and does not work out your
+        location from it. So the same person can count as a new visitor each day, and two people on the same network
+        with the same browser can count as one.
+        PostHog describes this on its <a className="underline" href="https://posthog.com/docs/privacy/data-collection">data collection</a> page.
+      </p>
+      <p>
+        Earlier versions also sent clicks and, for signed-in users, your account ID to PostHog. An earlier analytics
+        preference may remain in your account. Deleting your account does not automatically erase those older PostHog
+        records; use “Request deletion of older analytics” under Privacy requests.
       </p>
       <p>
         We process public job listings using local rules. Earlier listings may include details extracted by Google Gemini. They can be wrong.

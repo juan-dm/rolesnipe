@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { POST } from "../../app/api/account/privacy/route";
 import { createLlm } from "../../lib/extract/run";
 
@@ -39,10 +40,34 @@ test("only Supabase-confirmed contact details enter the queue", async (t) => {
   assert.equal((await POST(request("contact"))).status, 503);
 });
 
-test("launch keeps crawling without third-party extraction or PostHog", () => {
+test("launch keeps crawling without third-party extraction", () => {
   assert.throws(createLlm, /disabled/);
   const schedules = JSON.parse(readFileSync("vercel.json", "utf8")).schedules;
   assert.deepEqual(Object.keys(schedules).sort(), ["classify", "crawl"]);
   assert.equal(schedules.classify.function, "api/classify");
-  assert.equal(JSON.parse(readFileSync("package.json", "utf8")).dependencies["posthog-js"], undefined);
+});
+
+// /privacy promises anonymous page counting only. Fail if the code could do more.
+function sources(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const path = join(dir, e.name);
+    return e.isDirectory() ? sources(path) : /\.(ts|tsx)$/.test(e.name) ? [path] : [];
+  });
+}
+
+test("analytics stays anonymous: no identify calls and anonymous init options", () => {
+  const files = [...sources("app"), ...sources("lib"), "instrumentation-client.ts"];
+  const people = /\b(identify|alias|group|setPersonProperties|setPersonPropertiesForFlags|register|register_once|reset)\s*\(/;
+  for (const file of files) {
+    const code = readFileSync(file, "utf8");
+    if (!/posthog/i.test(code)) continue;
+    assert.doesNotMatch(code, people, file + " calls a PostHog person or identity function");
+  }
+  const init = readFileSync("instrumentation-client.ts", "utf8");
+  for (const option of [
+    'cookieless_mode: "always"', 'person_profiles: "never"', "autocapture: false", "capture_pageleave: false",
+    "capture_heatmaps: false", "capture_dead_clicks: false", "capture_exceptions: false", "capture_performance: false",
+    "rageclick: false", "disable_session_recording: true", "disable_surveys: true", "advanced_disable_flags: true",
+    "disable_external_dependency_loading: true", "before_send: anonymizeEvent",
+  ]) assert.ok(init.includes(option), "missing init option: " + option);
 });
