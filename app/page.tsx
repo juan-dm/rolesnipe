@@ -17,7 +17,13 @@ import { checkJobs } from "../lib/public/can-apply";
 import { pickHeroPool, topCompanies } from "../lib/public/hero";
 import { getPublicJobs } from "../lib/public/queries";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+// `absolute`: the "%s | RoleSnipe" template in layout.tsx doesn't reach a page in the same folder.
+export const metadata: Metadata = {
+  title: { absolute: "Tech internships and graduate jobs in Europe | RoleSnipe" },
+  description:
+    "Find tech internships, graduate and junior jobs in the UK, Spain, Germany, France and the Netherlands, and check which ones you can apply to.",
+  alternates: { canonical: "/" },
+};
 
 // Plain links into the search page's filters (its URL contract: level, visa, lang).
 const CHIPS = [
