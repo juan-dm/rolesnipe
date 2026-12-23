@@ -1,6 +1,6 @@
 # Roadmap
 
-Product work as small tasks, for Juan and the agents. [night-shift.md](night-shift.md) says how the 2:00 agent uses it. [status.md](status.md) says where the build is.
+Product work as small tasks, for Juan and the agents. [night-shift.md](night-shift.md) says how the 0:00 agent uses it. [status.md](status.md) says where the build is.
 
 **Current phase: A.** User numbers, and the user goals of each phase, are private and not in this file.
 

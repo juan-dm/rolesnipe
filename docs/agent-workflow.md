@@ -26,7 +26,7 @@ The repo is [juan-dm/rolesnipe](https://github.com/juan-dm/rolesnipe). On the Ma
 
 Starting a session: the `back-to-work` skill. Ending one, or handing over: `wrap-up`. Both names work in both agents, and each routine has one copy, in `.claude/skills/`.
 
-**Day and night hand over to each other.** At 2:00 an agent works alone from [night-shift.md](night-shift.md), with Codex beside it on its own tasks. In the morning `back-to-work` starts from its Night report: what to approve, what to do next. In the evening `wrap-up` pushes everything and writes "For tonight": what to do first and what to leave alone. Juan's branches are off limits at night unless he comments `night shift: continue this`.
+**Day and night hand over to each other.** At 0:00 an agent works alone from [night-shift.md](night-shift.md), with Codex beside it on its own tasks. In the morning `back-to-work` starts from its Night report: what to approve, what to do next. In the evening `wrap-up` pushes everything and writes "For tonight": what to do first and what to leave alone. Juan's branches are off limits at night unless he comments `night shift: continue this`.
 
 **Switching agents halfway:** run `wrap-up` first, then change the model in the thread. T3 Code passes on a shortened version of the chat, so the notes in Git carry the detail.
 

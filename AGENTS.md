@@ -30,7 +30,7 @@ Everything else is yours to decide.
 - A new AI feature needs terms that allow it, logged token use, and limits per user if visitors can trigger it.
 
 ## Sharing work with the night shift
-An agent works alone at 2:00 from `docs/night-shift.md` and takes "agent alone" tasks from `docs/roadmap.md`. By day:
+An agent works alone at 0:00 from `docs/night-shift.md` and takes "agent alone" tasks from `docs/roadmap.md`. By day:
 - **Starting a roadmap task:** check that no open branch or pull request has its number. Then push your branch straight away (`git commit --allow-empty` if there's nothing yet) and open a draft pull request titled `[A18] What it does`. That keeps the night shift off it. Mark it ready when Juan can decide on it.
 - **Names:** `night/` branches belong to the night shift. Never use that prefix by day.
 - **When Juan changes direction:** update `docs/roadmap.md` the same day, in its own pull request, and ask him to merge it. The night follows an open one too.
