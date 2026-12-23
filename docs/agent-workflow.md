@@ -32,6 +32,8 @@ Starting a session: the `back-to-work` skill. Ending one, or handing over: `wrap
 
 ## What a new worktree gets
 
+T3 Code only runs scripts saved in its own project settings. It lists the ones in `t3.json`, but each has to be imported once, by hand: open a RoleSnipe thread, click **Actions** at the top, and under **From t3.json** click **Setup**. Until then new worktrees start empty and the agent runs `bash scripts/worktree-setup.sh` itself. After changing the Setup entry in `t3.json`, change the imported copy too.
+
 `scripts/worktree-setup.sh` copies `.env.local`, `CLAUDE.local.md`, `.claude/settings.local.json`, `private/build-plan.md`, the frozen scoring files in `evals/data/` and the Supabase link from the main checkout. All are ignored by Git. `.env.local` holds the key that can write to the production database, so treat a worktree like the main checkout. Other `private/` files stay in `~/job-radar/private/`.
 
 With two dev servers running, the second one moves to another port. If Google sign-in then fails, stop the other server and test on `localhost:3000`: Supabase only sends people back to addresses on its allow list.
