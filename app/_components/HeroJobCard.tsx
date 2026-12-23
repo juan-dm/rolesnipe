@@ -38,7 +38,7 @@ export function HeroJobCard({ job }: { job: PublicJob }) {
   const missing = missingText(job) === "not stated" ? "Not stated" : "Check posting";
   const visa = job.visa_sponsorship === "yes" ? "Sponsored" : job.visa_sponsorship === "no" ? "Not sponsored" : missing;
   const title = applyUrl ? (
-    <a data-count="apply" href={applyUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-transparent hover:decoration-foreground">
+    <a data-track="apply" href={applyUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-transparent hover:decoration-foreground">
       {job.title}
     </a>
   ) : (

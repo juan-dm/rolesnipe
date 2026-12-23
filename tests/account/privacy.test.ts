@@ -68,6 +68,9 @@ test("analytics stays anonymous: no identify calls and anonymous init options", 
   // Only one file sends anything, and it sends a name with no details.
   const senders = files.filter((file) => /\.capture\s*\(/.test(readFileSync(file, "utf8")));
   assert.deepEqual(senders, ["instrumentation-client.ts"]);
+  // The homepage animation overwrites whatever is marked data-count with a number, so tracking
+  // must not borrow that name (it once turned the search bar into "NaN").
+  for (const file of files) assert.doesNotMatch(readFileSync(file, "utf8"), /data-count="/, file + ": use data-track");
   const init = readFileSync("instrumentation-client.ts", "utf8");
   for (const option of [
     'cookieless_mode: "always"', 'person_profiles: "never"', "autocapture: false", "capture_pageleave: false",

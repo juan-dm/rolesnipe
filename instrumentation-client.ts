@@ -38,15 +38,15 @@ if (key) {
   // take the visitor to another page.
   const count = (name: (typeof COUNTED)[number]) => posthog.capture(name, {}, { transport: "sendBeacon", send_instantly: true });
 
-  // A search: a form marked data-count="search", sent with something typed in it.
+  // A search: a form marked data-track="search", sent with something typed in it.
   document.addEventListener("submit", ({ target }) => {
-    if (!(target instanceof HTMLFormElement) || target.dataset.count !== "search") return;
+    if (!(target instanceof HTMLFormElement) || target.dataset.track !== "search") return;
     if (String(new FormData(target).get("q") ?? "").trim()) count("search");
   });
 
-  // An Apply click: any link marked data-count="apply", which opens the job on the employer's site.
+  // An Apply click: any link marked data-track="apply", which opens the job on the employer's site.
   const onClick = ({ target }: Event) => {
-    if (target instanceof Element && target.closest('a[data-count="apply"]')) count("apply_click");
+    if (target instanceof Element && target.closest('a[data-track="apply"]')) count("apply_click");
   };
   document.addEventListener("click", onClick);
   document.addEventListener("auxclick", (event) => {

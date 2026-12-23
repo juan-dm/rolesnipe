@@ -3,7 +3,7 @@
 // away "graduating 2027"; the selected job and the page size reset.
 export function SearchBar({ q, keep }: { q: string; keep: [string, string][] }) {
   return (
-    <form method="get" action="/search" role="search" data-count="search" className="flex gap-2">
+    <form method="get" action="/search" role="search" data-track="search" className="flex gap-2">
       {keep.map(([name, value], index) => (
         <input key={`${name}-${index}`} type="hidden" name={name} value={value} />
       ))}
