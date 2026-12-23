@@ -20,7 +20,7 @@ The day-by-day history is in [build-log.md](build-log.md). Search it when you ne
 ## Next action
 Order set by Juan on 23 Dec. One at a time, top first.
 1. **Finish the release check.** Done on the live site: cookieless mode, sign-in back to the same job, Save and account deletion (Juan); mobile filters, Apply links, scheduled runs and error logs (agent, 23 Dec). Left: Juan's yes on the preview of branch `saved-page-and-counts`.
-2. **Measure use.** Built on the same branch: anonymous counts of searches and Apply clicks, and `npm run metrics`. After the merge, check that both counts arrive in PostHog. Visits by channel need a PostHog read key in `.env.local` (names in `.env.example`); the PostHog half of the command hasn't run against real data yet.
+2. **Measure use.** Built on the same branch: anonymous counts of searches and Apply clicks, and `npm run metrics`. After the merge, check that both counts arrive in PostHog. Visits by channel work: the PostHog read key is in `.env.local` and the command ran on real data (23 Dec).
 3. **Signup benefit:** give people a clear reason to sign in. Not designed yet; Juan picks.
 4. **AI extraction on Cloudflare Workers AI (Llama 3.3 70B):** check that the free quota covers a day's new jobs, score it on dev and dev2 against v3 and the local rules, and switch only if it beats the local rules. Needs the Cloudflare token, steps below.
 5. **Marketing:** the launch push, see "Before announcing it".
