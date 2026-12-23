@@ -181,7 +181,7 @@ function Checker({ jobs }: { jobs: CheckJob[] }) {
           A role counts unless it rules you out.{" "}
           {result.unclear === 0
             ? "Every one is confirmed by its posting."
-            : `${result.unclear === result.possible ? "All" : `${result.unclear} of ${result.possible}`} count as possible, not confirmed: the posting doesn't state the year, language or visa answer.`}
+            : `${result.unclear === result.possible ? "All" : `${result.unclear} of ${result.possible}`} count as possible, not confirmed: we have no answer from the posting on the year, language or visa.`}
         </p>
 
         <div className="mt-8 grid gap-8 sm:grid-cols-2">

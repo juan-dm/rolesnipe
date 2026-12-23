@@ -1,6 +1,5 @@
--- NOT APPLIED YET: Juan declined it when offered (21 Dec); production still runs the
--- versions from 20261221153953/20261221154047. lib/public/description-scores.ts reads
--- both answer shapes, so applying this later needs no code change.
+-- Applied to production on 22 Dec 2026. lib/public/description-scores.ts reads both
+-- the old answer shape and this one.
 --
 -- Review fixes for the description search (20261221153953, 20261221154047).
 --  * The trigger can never block a crawl: text is cut at 500 000 characters

@@ -3,6 +3,7 @@
 // plain CSS (home.css); HomeMotion floats it gently when motion is allowed.
 import Link from "next/link";
 import { CompanyLogo } from "./CompanyLogo";
+import { missingText } from "../../lib/public/job-facts";
 import { formatDate, LANGUAGE_NAMES, LEVEL_LABELS, safeHttpUrl, type PublicJob } from "../../lib/public/jobs";
 
 function Check() {
@@ -34,7 +35,8 @@ export function HeroJobCard({ job }: { job: PublicJob }) {
         ? `${job.grad_year_min}`
         : `${job.grad_year_min}–${job.grad_year_max}`;
   const languages = job.languages_required.map((code) => LANGUAGE_NAMES[code] ?? code.toUpperCase()).join(", ");
-  const visa = job.visa_sponsorship === "yes" ? "Sponsored" : job.visa_sponsorship === "no" ? "Not sponsored" : "Not stated";
+  const missing = missingText(job) === "not stated" ? "Not stated" : "Check posting";
+  const visa = job.visa_sponsorship === "yes" ? "Sponsored" : job.visa_sponsorship === "no" ? "Not sponsored" : missing;
   const title = applyUrl ? (
     <a href={applyUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-transparent hover:decoration-foreground">
       {job.title}
@@ -60,10 +62,10 @@ export function HeroJobCard({ job }: { job: PublicJob }) {
           </div>
         </div>
         <dl className="mt-4 grid grid-cols-2 gap-2.5">
-          <Fact label="Graduating" value={years ?? "Not stated"} stated={years !== null} />
-          <Fact label="Languages" value={languages || "Not stated"} stated={languages !== ""} />
+          <Fact label="Graduating" value={years ?? missing} stated={years !== null} />
+          <Fact label="Languages" value={languages || missing} stated={languages !== ""} />
           <Fact label="Visa" value={visa} stated={job.visa_sponsorship !== "not_stated"} />
-          <Fact label="Deadline" value={job.deadline ? formatDate(job.deadline) : "Not stated"} stated={job.deadline !== null} />
+          <Fact label="Deadline" value={job.deadline ? formatDate(job.deadline) : missing} stated={job.deadline !== null} />
         </dl>
         <p className="marker mt-4 inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-semibold">
           <Check />

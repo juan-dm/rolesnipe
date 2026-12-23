@@ -88,7 +88,7 @@ function visa(job: EligibilityJob): Criterion {
   const label = "Visa / right to work";
   if (job.visa_sponsorship === "yes") return { key: "visa", label, mark: "yes", text: "Sponsors visas." };
   if (job.visa_sponsorship === "no") return { key: "visa", label, mark: "unknown", text: "No sponsorship: check you have the right to work there." };
-  return { key: "visa", label, mark: "unknown", text: "Check right to work: the posting doesn't say." };
+  return { key: "visa", label, mark: "unknown", text: "We couldn't confirm visa sponsorship. Check the posting." };
 }
 
 /**

@@ -77,6 +77,24 @@ function first(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? "";
 }
 
+/** What a "Sort by" list offers: [value in the address, label] for each order, and the one in use. */
+export type SortChoice = { options: [string, string][]; chosen: string };
+
+/**
+ * The orders to offer for this address. With typed text the usual order is best
+ * match; without it, deadline. The usual order's value is always empty: a form
+ * sends its lists on every submit, so "sort=deadline" as the default would
+ * switch best match off as soon as someone ticked any filter.
+ */
+export function sortChoice(raw: RawParams): SortChoice {
+  const asked = first(raw.sort);
+  if (first(raw.q).trim() === "") return { options: [["", "Deadline"], ["newest", "Newest"]], chosen: asked === "newest" ? asked : "" };
+  return {
+    options: [["", "Best match"], ["deadline", "Deadline"], ["newest", "Newest"]],
+    chosen: asked === "deadline" || asked === "newest" ? asked : "",
+  };
+}
+
 /** The typed text as the search reads it: the page asks the database about descriptions with this before running the search. */
 export function parseSearchQuery(allJobs: PublicJob[], raw: RawParams): Query {
   const early = earlyCareer(allJobs);
@@ -99,7 +117,7 @@ export function runSearch(allJobs: PublicJob[], raw: RawParams, today: string, d
   }
   const ranking = rankJobs(pool, query, descriptions);
   // Best match first, unless the address asks for a sort (?sort=deadline|newest): then the same sort inside each group.
-  const sortAsked = first(raw.sort) !== "";
+  const sortAsked = sortChoice(raw).chosen !== "";
   const full = ranking.full.map((ranked) => ranked.job);
   const partial = ranking.partial.map((ranked) => ranked.job);
   const jobs = sortAsked ? [...sortJobs(full, addressFilters.sort), ...sortJobs(partial, addressFilters.sort)] : [...full, ...partial];

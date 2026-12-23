@@ -9,26 +9,25 @@ import { CompanyLogo } from "./CompanyLogo";
 import { LEVEL_TONE } from "./JobCard";
 import { PanelFrame } from "./PanelFrame";
 import { SaveButton } from "./SaveButton";
-import { gradText, languagesText, modeText, payText, visaText, whereText } from "../../lib/public/job-facts";
+import { gradText, languagesText, missingText, modeText, payText, visaText, whereText } from "../../lib/public/job-facts";
 import { deadlineIsSoon, formatDate, formatStart, LEVEL_LABELS, safeHttpUrl, type PublicJob } from "../../lib/public/jobs";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3 border-b border-rule py-2.5 text-sm last:border-b-0">
       <dt className="text-muted">{label}</dt>
-      <dd>{children ?? <span className="text-muted">not stated</span>}</dd>
+      <dd>{children}</dd>
     </div>
   );
 }
-
-const NOT_STATED = <span className="text-muted">not stated</span>;
 
 export function JobPanel({ job, today, closeHref }: { job: PublicJob; today: string; closeHref: string }) {
   const applyUrl = safeHttpUrl(job.url);
   const soon = job.deadline !== null && deadlineIsSoon(job.deadline, today);
   const agreement =
     job.student_agreement === "required" ? "Required (a university agreement)" : job.student_agreement === "not_required" ? "Not needed" : null;
-  const text = (value: string | null) => value ?? NOT_STATED;
+  const missing = <span className="text-muted">{missingText(job)}</span>;
+  const text = (value: string | null) => value ?? missing;
 
   return (
     <PanelFrame closeHref={closeHref} labelledBy="job-panel-title" jobId={job.id}>
@@ -71,11 +70,11 @@ export function JobPanel({ job, today, closeHref }: { job: PublicJob; today: str
               {soon && <span className="sr-only"> (soon)</span>}
             </span>
           ) : (
-            NOT_STATED
+            missing
           )}
         </Row>
-        <Row label="Start">{job.start_date ? formatStart(job.start_date) : NOT_STATED}</Row>
-        <Row label="Duration">{job.duration_months ? `${job.duration_months} months` : NOT_STATED}</Row>
+        <Row label="Start">{job.start_date ? formatStart(job.start_date) : missing}</Row>
+        <Row label="Duration">{job.duration_months ? `${job.duration_months} months` : missing}</Row>
         <Row label="Work mode">{text(modeText(job))}</Row>
         <Row label="Pay">{text(payText(job))}</Row>
         <Row label="Stack">
@@ -88,7 +87,7 @@ export function JobPanel({ job, today, closeHref }: { job: PublicJob; today: str
               ))}
             </ul>
           ) : (
-            NOT_STATED
+            missing
           )}
         </Row>
       </dl>

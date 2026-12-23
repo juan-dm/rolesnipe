@@ -18,7 +18,7 @@ import { SearchBar } from "../_components/SearchBar";
 import { citiesOf, earlyCareer, type Filters } from "../../lib/public/jobs";
 import { getPublicJobs } from "../../lib/public/queries";
 import { fetchDescriptionScores } from "../../lib/public/description-scores";
-import { parseSearchQuery, resultWindow, runSearch, searchHref, selectedJobId } from "../../lib/public/search";
+import { parseSearchQuery, resultWindow, runSearch, searchHref, selectedJobId, sortChoice } from "../../lib/public/search";
 import { createPublicClient } from "../../lib/supabase-public";
 import { queryWithout } from "../../lib/public/search-rank";
 
@@ -95,7 +95,7 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
         )}
 
         <div className="grid gap-x-8 gap-y-5 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_25rem]">
-          <FilterRail filters={filterForForm} path="/search" thisYear={now.getUTCFullYear()} hidden={hidden} cities={citiesOf(earlyCareer(allJobs)).slice(0, 12)} />
+          <FilterRail filters={filterForForm} path="/search" thisYear={now.getUTCFullYear()} hidden={hidden} cities={citiesOf(earlyCareer(allJobs)).slice(0, 12)} sort={sortChoice(raw)} />
 
           <section aria-label="Results" className="min-w-0">
             <h2 id="search-results-heading" tabIndex={-1} className="mb-3 text-sm text-muted" aria-live="polite">

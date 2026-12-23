@@ -1,5 +1,9 @@
 "use client";
-
+// The frame around the job detail panel. From xl up it is a sticky column on
+// the right, beside a list that stays usable: opening it leaves the keyboard
+// focus where it was. Below that it is a modal sheet over the list, so Tab
+// can't reach the page behind it. Escape closes both, and so does a plain
+// Close link inside, without JavaScript.
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
@@ -18,24 +22,29 @@ export function PanelFrame({ closeHref, labelledBy, jobId, children }: { closeHr
     let wasModal = false;
     function fitPanel() {
       if (!panel) return;
-      panel.close();
-      wasModal = !desktop.matches;
-      if (!wasModal) {
-        panel.show();
-        document.body.style.overflow = previousOverflow;
-      } else {
+      const modal = !desktop.matches;
+      if (modal) {
+        panel.close(); // it starts open (no-JavaScript visitors), and an open dialog can't become modal
         panel.showModal();
         document.body.style.overflow = "hidden";
+      } else {
+        // show() moves the focus into the panel, so only call it when coming back from the sheet.
+        if (wasModal) panel.close();
+        if (!panel.open) panel.show();
+        document.body.style.overflow = previousOverflow;
       }
+      wasModal = modal;
     }
 
     fitPanel();
     desktop.addEventListener("change", fitPanel);
     return () => {
-      panel.close();
+      if (wasModal) panel.close();
       document.body.style.overflow = previousOverflow;
       desktop.removeEventListener("change", fitPanel);
-      if (wasModal) requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        // Closed from inside, so the focused element is gone: put the focus back on the result it came from.
+        if (!wasModal && document.activeElement !== document.body) return;
         if (window.location.pathname !== "/search" || new URLSearchParams(window.location.search).has("job")) return;
         const opener = document.getElementById(`job-result-${jobId}`) ?? document.getElementById("search-results-heading");
         opener?.focus({ preventScroll: true });
@@ -43,9 +52,17 @@ export function PanelFrame({ closeHref, labelledBy, jobId, children }: { closeHr
     };
   }, [jobId]);
 
-  function close() {
-    router.push(closeHref, { scroll: false });
-  }
+  // The sheet's own Escape is onCancel below; this one is for the desktop column.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented || ref.current?.matches(":modal")) return;
+      // Escape in a field belongs to the field: it closes a list or clears the search box.
+      if (event.target instanceof Element && event.target.closest("input, select, textarea")) return;
+      router.push(closeHref, { scroll: false });
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [router, closeHref]);
 
   return (
     <dialog
@@ -54,10 +71,7 @@ export function PanelFrame({ closeHref, labelledBy, jobId, children }: { closeHr
       aria-labelledby={labelledBy}
       onCancel={(event) => {
         event.preventDefault();
-        close();
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && !event.currentTarget.matches(":modal")) close();
+        router.push(closeHref, { scroll: false });
       }}
       className="fixed inset-0 z-40 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-background p-4 text-foreground outline-none sm:p-6 xl:inset-auto xl:sticky xl:top-4 xl:z-auto xl:h-auto xl:max-h-[calc(100vh-2rem)] xl:rounded-2xl xl:border xl:border-rule xl:bg-surface xl:p-6"
     >

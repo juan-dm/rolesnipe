@@ -2,10 +2,11 @@
 // read from the posting (graduation year, languages, visa, deadline), in the
 // same place on every row so a list can be scanned down. The title links to the
 // company's own posting. Everything but the title and company is a guide, not
-// the posting: a dash means the posting doesn't say.
+// the posting: a dash means we have no answer (missingText says why).
 import Link from "next/link";
 import { SaveButton } from "./SaveButton";
 import { SavedBy } from "./SavedCounts";
+import { missingText } from "../../lib/public/job-facts";
 import { deadlineIsSoon, formatDate, formatPay, formatStart, LANGUAGE_NAMES, LEVEL_LABELS, safeHttpUrl, type PublicJob } from "../../lib/public/jobs";
 
 /** Grid shared with the header row in JobsView, so the columns line up. */
@@ -22,12 +23,14 @@ function Cell({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-const DASH = (
-  <span className="text-muted">
-    <span aria-hidden="true">–</span>
-    <span className="sr-only">not stated</span>
-  </span>
-);
+function Dash({ job }: { job: PublicJob }) {
+  return (
+    <span className="text-muted">
+      <span aria-hidden="true">–</span>
+      <span className="sr-only">{missingText(job)}</span>
+    </span>
+  );
+}
 
 export function JobRow({ job, showCompany = true, today }: { job: PublicJob; showCompany?: boolean; today?: string }) {
   const applyUrl = safeHttpUrl(job.url);
@@ -84,13 +87,13 @@ export function JobRow({ job, showCompany = true, today }: { job: PublicJob; sho
         )}
         <SavedBy jobId={job.id} />
       </div>
-      <Cell label="Graduating">{graduating ?? DASH}</Cell>
-      <Cell label="Languages">{languages.length > 0 ? languages.join(", ") : DASH}</Cell>
+      <Cell label="Graduating">{graduating ?? <Dash job={job} />}</Cell>
+      <Cell label="Languages">{languages.length > 0 ? languages.join(", ") : <Dash job={job} />}</Cell>
       <Cell label="Visa">
-        {job.visa_sponsorship === "yes" ? "Sponsors visas" : job.visa_sponsorship === "no" ? "Right to work needed" : DASH}
+        {job.visa_sponsorship === "yes" ? "Sponsors visas" : job.visa_sponsorship === "no" ? "Right to work needed" : <Dash job={job} />}
       </Cell>
       <Cell label="Apply by">
-        {job.deadline ? <span className={soon ? "marker px-1 font-semibold" : ""}>{formatDate(job.deadline)}</span> : DASH}
+        {job.deadline ? <span className={soon ? "marker px-1 font-semibold" : ""}>{formatDate(job.deadline)}</span> : <Dash job={job} />}
       </Cell>
       <div className="md:justify-self-end">
         <SaveButton job={job} />

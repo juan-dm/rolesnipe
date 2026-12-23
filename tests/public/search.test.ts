@@ -1,7 +1,7 @@
 // Tests for the search page's whole pipeline (lib/public/search.ts). Run: npm test
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { resultLimit, resultWindow, runSearch, searchHref, selectedJobId } from "../../lib/public/search";
+import { resultLimit, resultWindow, runSearch, searchHref, selectedJobId, sortChoice } from "../../lib/public/search";
 import type { PublicJob } from "../../lib/public/jobs";
 
 let nextId = 1;
@@ -77,6 +77,17 @@ describe("runSearch", () => {
     const soon = job({ title: "Data Intern", deadline: "2026-12-25" });
     const later = job({ title: "Data Intern Data", deadline: "2027-02-01" });
     assert.deepEqual(ids(runSearch([later, soon], { q: "data", sort: "deadline" }, TODAY).jobs), [soon.id, later.id]);
+  });
+
+  test("ticking a filter keeps best match first: the form's usual order is an empty value", () => {
+    const best = job({ title: "Data Intern", deadline: "2027-02-01", work_mode: "hybrid" });
+    const weaker = job({ title: "Marketing Intern", role_family: "data", deadline: "2026-12-25", work_mode: "hybrid" });
+    const form = { q: "data intern", mode: "hybrid", sort: sortChoice({ q: "data intern" }).chosen };
+    assert.deepEqual(ids(runSearch([weaker, best], form, TODAY).jobs), [best.id, weaker.id]);
+    assert.deepEqual(sortChoice({ q: "data", sort: "deadline" }).chosen, "deadline");
+    assert.deepEqual(sortChoice({ q: "data" }).options[0], ["", "Best match"]);
+    assert.deepEqual(sortChoice({}).options[0], ["", "Deadline"]);
+    assert.equal(sortChoice({ sort: "random", q: "data" }).chosen, "");
   });
 });
 

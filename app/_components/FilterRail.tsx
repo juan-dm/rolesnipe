@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { activeFilterCount, type CityCount, type Filters } from "../../lib/public/jobs";
 import { listAddress } from "../../lib/public/list-address";
+import type { SortChoice } from "../../lib/public/search";
 import { FilterForm, type HideableGroup } from "./FilterForm";
 import { FilterToggle } from "./FilterToggle";
 import { UseMyProfile } from "./UseMyProfile";
@@ -17,6 +18,7 @@ export function FilterRail({
   share,
   hide,
   cities,
+  sort,
 }: {
   filters: Filters;
   path: string;
@@ -28,6 +30,8 @@ export function FilterRail({
   hide?: HideableGroup[];
   /** The cities the City group offers. */
   cities?: CityCount[];
+  /** The orders to offer, if not the usual two. */
+  sort?: SortChoice;
 }) {
   const count = activeFilterCount(filters);
   return (
@@ -40,7 +44,7 @@ export function FilterRail({
         <span>{count > 0 ? `Filters (${count})` : "Filters"}</span>
       </label>
       <div id="filter-panel" className="hidden flex-col gap-3 peer-checked:flex lg:flex lg:max-h-[60dvh]">
-        <FilterForm filters={filters} path={path} thisYear={thisYear} hidden={hidden} hide={hide} cities={cities} />
+        <FilterForm filters={filters} path={path} thisYear={thisYear} hidden={hidden} hide={hide} cities={cities} sort={sort} />
         <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
           <UseMyProfile path={path} hidden={hidden} />
           {share && (

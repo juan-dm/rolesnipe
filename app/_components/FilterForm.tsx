@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { CLOSES_WINDOWS, EARLY_LEVELS, isFiltered, LANGUAGE_NAMES, LEVEL_LABELS, ROLES, WORK_MODES, type CityCount, type Filters } from "../../lib/public/jobs";
 import { COUNTRIES } from "../../lib/countries";
+import { sortChoice, type SortChoice } from "../../lib/public/search";
 
 const COUNTRY_NAMES: Record<string, string> = { GB: "United Kingdom", ES: "Spain", DE: "Germany", FR: "France", NL: "Netherlands" };
 
@@ -52,6 +53,7 @@ export function FilterForm({
   hidden,
   hide = [],
   cities = [],
+  sort = sortChoice({ sort: filters.sort }),
 }: {
   filters: Filters;
   path: string;
@@ -60,6 +62,8 @@ export function FilterForm({
   hide?: HideableGroup[];
   /** The cities to offer (most jobs first, about 12). Any city already in the address is added. */
   cities?: CityCount[];
+  /** The orders to offer; /search adds "Best match" when there is typed text. */
+  sort?: SortChoice;
 }) {
   const offered = [...cities];
   for (const slug of filters.cities) if (!offered.some((city) => city.slug === slug)) offered.push({ slug, name: slug.replace(/-/g, " "), count: 0 });
@@ -110,9 +114,12 @@ export function FilterForm({
           <span className="text-xs text-muted">Only shows jobs that state a deadline.</span>
         </Group>
         <Group title="Sort by">
-          <select name="sort" aria-label="Sort by" defaultValue={filters.sort} className="min-h-11 rounded-lg border border-foreground/40 bg-background px-2 lg:min-h-9">
-            <option value="deadline">Deadline</option>
-            <option value="newest">Newest</option>
+          <select name="sort" aria-label="Sort by" defaultValue={sort.chosen} className="min-h-11 rounded-lg border border-foreground/40 bg-background px-2 lg:min-h-9">
+            {sort.options.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
         </Group>
         <div className="col-span-full">

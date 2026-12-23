@@ -32,3 +32,12 @@ export function payText(job: PublicJob): string | null {
   if (job.salary_min === null || !job.salary_currency || !job.salary_period) return null;
   return formatPay({ min: job.salary_min, max: job.salary_max ?? job.salary_min, currency: job.salary_currency, period: job.salary_period });
 }
+
+/**
+ * What to show for a detail we don't have. The AI read the whole posting, so
+ * its gaps mean the posting doesn't say. The local rules only catch plain
+ * wording and never read pay, stack or start date, so their gaps mean nothing.
+ */
+export function missingText(job: Pick<PublicJob, "prompt_version">): string {
+  return job.prompt_version?.startsWith("local") ? "check posting" : "not stated";
+}

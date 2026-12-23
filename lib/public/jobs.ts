@@ -31,6 +31,8 @@ export type PublicJob = {
   company_name: string;
   company_slug: string;
   company_category: string | null;
+  /** What read the posting: an AI prompt ("v3") or the local rules ("local-v1"). */
+  prompt_version?: string;
   level: Level;
   role_family: RoleFamily;
   cities: string[];

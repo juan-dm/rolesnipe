@@ -1,7 +1,7 @@
 // Tests for the short fact texts shared by cards and the panel (lib/public/job-facts.ts). Run: npm test
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { gradText, languagesText, modeText, payText, visaText, whereText } from "../../lib/public/job-facts";
+import { gradText, languagesText, missingText, modeText, payText, visaText, whereText } from "../../lib/public/job-facts";
 import type { PublicJob } from "../../lib/public/jobs";
 
 const base = {
@@ -11,6 +11,10 @@ const base = {
 const job = (changes: Partial<PublicJob>): PublicJob => ({ ...base, ...changes });
 
 describe("job facts", () => {
+  test("a gap is only \"not stated\" when an AI read the whole posting", () => {
+    assert.equal(missingText({ prompt_version: "v3" }), "not stated");
+    assert.equal(missingText({ prompt_version: "local-v1" }), "check posting");
+  });
   test("nothing stated gives null", () => {
     for (const fn of [gradText, languagesText, visaText, whereText, modeText, payText]) assert.equal(fn(base), null);
   });
