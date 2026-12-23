@@ -2,17 +2,10 @@
 
 Source of truth for where the build is. Updated by `/wrap-up` at the end of every session.
 
-**Last updated:** 22 Dec 2026
-
-**22 Dec privacy review.** Vercel extract inactive, crawl active. Launch branch removes product analytics and Gemini requests. Production privacy inbox migration applied and synthetic test row removed. Local processor and hourly classify schedule ready on branch, pending deployment. Production preview found one eligible new role across 4,354 open jobs. No listings written. Frozen test found 98 of 117 eligible, with exact language sets on 50 of 98. 637 tests, lint, types and build passed. See [privacy launch notes](privacy-launch.md) for private requests, deployment and remaining checks.
-
-**22 Dec search closeout.** Production migration 20261221190000 applied. Linked dry run clean and public two-term search returned 191 distinct jobs with paired scores. Hive disabled after repeated 404s, four broken listings closed and zero public Hive jobs verified. Local search changes await deployment.
-
-Held-out 3 scored 63.7% recall@10 on frozen fields (11/17 found) and 69.6% using live descriptions with one timeout fallback. All three empty controls returned results. See README for scope. 635 tests passed, lint and types clean.
+**Last updated:** 23 Dec 2026
 **Name and address (19 Dec):** the product is RoleSnipe, live at https://rolesnipe.vercel.app (old address redirects). Repo renamed to `juan-dm/rolesnipe`. Search Console: verified and `/sitemap.xml` submitted (Juan, 19 Dec).
-**Current step:** 7 (accounts) is built and live; its last items are postponed to launch (see "Before going public"). Step 8 (match agent) is PARKED until after launch (Juan, 21 Dec). Model chosen: Cloudflare Workers AI, Llama 3.3 70B (decisions.md, 20 Dec). UI first pass built on branch `ui-first-pass` (pushed as a branch only, preview behind Vercel login; screenshots in `private/ui-first-pass/`; production untouched), waiting for Juan's review. Step 6 is live. Step 5 (evals) is done with one known gap: role family 87% on test, under the 90% target (below). Step 3 (crawler) is done (20 Dec, watch clean). Step 4 is done. Step 2 is done for now (188 companies, 159 with verified boards; next growth Aug–Sep 2027). Step 1 is done.
-
-**21 Dec handoff on `ui-second-pass`.** The branch reached `f223e56` with ranked search, typo suggestions, multi-city search, and description scores. The last Claude Code report left the preview browser check open and the search-text hardening migration pending Juan's approval. See `docs/agent-workflow.md` for the Codex checkout and the handoff routine.
+**Current step:** launch. Branch `ui-second-pass` (UI second pass, search, Codex's work up to `db14188`, and the 23 Dec fixes) is ready and pushed; it reaches `main`, and so the live site, only when Juan says yes. Steps 1–6 are done and live. Step 7 (accounts) is live; its last items are in "Before going public". Step 8 (match agent) is parked until after launch (Juan, 21 Dec).
+**Gemini is off for good** (terms, docs/privacy-launch.md). New jobs get their details from local rules once this branch is live; until then no new job appears on the site.
 
 ## Done
 - Step 1, 20–21 Nov:
@@ -172,12 +165,30 @@ Held-out 3 scored 63.7% recall@10 on frozen fields (11/17 found) and 69.6% using
   - Pushed 19 Dec night (`8fff586`); live, Google OAuth set up by Juan. **Still to do: the two-Google-account browser test (Juan signs in with both, saves a job in each, checks neither sees the other's), then rerun `npm run rls-check`.**
   - In-app "New for you this week" list on `/saved` built and pushed (decisions.md). Weekly email digest and the domain are deferred to launch (decisions.md).
 
+- 21–22 Dec, Codex (`f223e56`..`db14188`, branch `codex/rolesnipe-setup`, now part of `ui-second-pass`):
+  - Search: Dutch words, durations ("4 mois"), results past 300, sign-in returns to where you were, job sheet as a modal on phones, filters folded into groups. Two new blind search benchmarks: recall@10 58.8% and 63.7% (README).
+  - Migration `20261221190000` applied (search hardening). Hive's dead board retired, 4 dead jobs closed.
+  - Gemini `extract` schedule switched off on Vercel on 22 Dec, 23:05 CET, and its code removed. Replacement: local rules and the hourly `classify` schedule.
+  - Private inbox for data requests: table `privacy_requests` (migration `20261222223000`, applied) and buttons on `/account`. **Someone has to check it daily; it sends no notifications.**
+- 23 Dec, takeover and review (decisions.md and what-broke.md, 23 Dec entries):
+  - PostHog is back as an anonymous page-view counter; `/privacy` says exactly what is sent.
+  - Bugs fixed: filters switched off best-match order; the desktop job panel stole the focus; the rules hid some internships; "not stated" shown where the rules hadn't looked.
+  - Local rules scored on dev, dev2 and test (`evals/results/local-v1-*.md`), in the README next to v3.
+  - `/back-to-work` checks `classify` instead of `extract`. `rls-check` also covers `privacy_requests` (29 of 29).
+
 ## Known gaps
+- **Local rules score below the AI they replace** (test: level 85%, role family 81%, languages 49%). They leave gaps rather than claim wrong things. Until the AI is back, `classify` misses jobs whose level is only clear from the text.
+- **Description search** can time out on its first try and falls back to titles (what-broke.md, 23 Dec).
+- **Weekly active users and retention** can't come from anonymous PostHog counts; step 7's "Done when" needs another source or a new target (Juan decides).
 - **Search benchmark:** the fresh 20-query set scored 58.8% recall@10 using frozen titles and fields. Seven of the 17 answerable queries missed their relevant jobs. All three no-match queries returned zero. Keep the results as the first-run baseline and use separate examples to improve search.
 - **Role family on test: 87% (108/124), target 90%** (3 listings short). v3 was tuned on dev; dev2 (94%) didn't show the other vs growth_gtm boundary that causes 7 of the 16 test misses. Not fixed, not hidden: the README says so. Retest with the 250-listing sample in Aug–Sep 2027.
 - **Job 6014** is fixed by v3 (read on 19 Dec with the start date cut to `YYYY-MM`); it counted as a gap under v2 only.
 
 ## Next action
+1. **Juan reviews the `ui-second-pass` preview and says yes or no to merging it to `main`.** Preview (Vercel login): https://rolesnipe-git-ui-second-pass-jundm-rgbs-projects.vercel.app/
+2. After the merge: check that `classify` runs (hourly at :20 UTC), new jobs appear, `extract` stays off, and PostHog receives page views.
+3. Then AI extraction on Cloudflare Workers AI (Llama 3.3 70B): check that the free quota covers a day's new jobs, score it on dev and dev2 against v3 and the local rules, and switch only if it beats the local rules. Needs the Cloudflare token, steps 1–4 below.
+
 **Step 8 is parked until after launch (Juan, 21 Dec).** When resumed, Juan makes the Cloudflare token first. Click-by-click, with why:
 1. Go to https://dash.cloudflare.com/sign-up and make a free account (needed: Workers AI runs under an account; no card is required for the free plan).
 2. In the dashboard sidebar open **AI → Workers AI**, press **Use REST API**. Why: this page shows your **Account ID** and starts the token form.
@@ -185,12 +196,11 @@ Held-out 3 scored 63.7% recall@10 on frozen fields (11/17 found) and 69.6% using
 4. Put both in `.env.local` as `CLOUDFLARE_ACCOUNT_ID=` and `CLOUDFLARE_API_TOKEN=` and add the two names (no values) to `.env.example`. Never commit `.env.local`. For production, add them in Vercel project settings too.
 Then I build the match agent: tools over the public jobs view, per-user metering and daily caps, a match eval set, "Built with Llama" and `/privacy` text. Free allowance is about a few dozen matches a day across all users (decisions.md); more means paying, which is Juan's call.
 
-0. (Postponed to launch, see "Before going public".) **Step 7:** Juan does the two-Google-account browser test; then rerun `npm run rls-check`. Left in step 7's "Done when": use it weekly yourself, PostHog weekly active users and 4-week retention. Identify by user id is built and pushed (`f1b125f`, decisions.md). **Open: Juan authorizes the PostHog connector (link given in chat), then I create the two insights on `signed_in_visit`, after Juan has signed in once on the live site.** Browser test result not yet reported (Juan's message had the template text). Digest by email and the domain: deferred to launch.
-1. **Tomorrow after 09:00 CET (cap reset): the three open items below.** Step 6, public site, live and indexable (19 Dec).** Pages, filters, sitemap, canonicals and hard 404 are on main; `INDEXABLE = true`. Search Console done (19 Dec, Juan): site verified, `/sitemap.xml` submitted. Open: "Done when" is pages indexed there; check the Pages report once Google has crawled. Gemini stays on v3 for extraction; step 8 (match agent) must use a different free model (decisions.md).
-2. **Production's re-read of v3:** "To read" should fall from 326 to 0 over about two days (about 40–60 a run, 8 runs a day). Check `/back-to-work`'s extraction numbers: `jobs_failed_24h` near 0, no failed runs. v3 error rows: 0 so far.
-2b. **Step 5 leftover: done, 20 Dec.** CI eval run `50681977529` green (sample scored, not skipped); badge is in the README.
-3. Step 3: **done, 20 Dec.** Watch clean: 145 scheduled runs in 3 days, 0 failed, no gap over 90 min, 0 boards unread for 26 h. Still worth a glance at `boards_failed` for the 8 newer boards in `/back-to-work`.
-4. Aug–Sep 2027, when internships are posted:
+Later:
+- Step 7: Juan does the two-Google-account browser test (the sign-in button now always shows the account chooser), then `npm run rls-check`. Digest by email and the domain: at launch.
+- Step 6 "Done when" is pages indexed: check Search Console's Pages report.
+- Step 3: watch `boards_failed` for the 8 newer boards in `/back-to-work`.
+- Aug–Sep 2027, when internships are posted:
    - Re-check Workday: decisions.md lists the three checks to do before building a reader.
    - Grow the company list again. Batch 3b (UK) sources: Octopus Ventures (179 companies), MMC (82), JamJar (67), Accel. The batch 3 scripts are in `private/batch3-scripts/`.
    - Two [Check]s by hand: Booking.com's public jobs system (open any job's Apply link) and Bloomberg's Avature site.
@@ -206,8 +216,9 @@ Then I build the match agent: tools over the public jobs view, per-user metering
 
 ## Before going public (checklist, 21 Dec)
 The site is already indexable (19 Dec), so "going public" here means the launch push: announcing it, the digest, the UI first pass reaching `main`. Tick when done.
-- [ ] **UI first pass** (branch `ui-first-pass`): Juan reviews the before/after screenshots in `private/ui-first-pass/`, then OKs the merge to `main` (pushing `main` deploys it to the live, indexable site). Filters now collapse behind a button on phones. Preview (Vercel login, noindex): https://rolesnipe-git-ui-first-pass-jundm-rgbs-projects.vercel.app/
-- [x] **"N people saved this"**: migration `20261221120000_saved_counts.sql` applied to production on 21 Dec (Juan's condition: only if counts show at 3+ and never expose who saved; both tested, `npm run saved-counts-check` 19/19, `rls-check` 25/25). The line only appears once a job has 3 savers, and only in the UI on `ui-first-pass`, which is not merged.
+- [ ] **UI second pass** (branch `ui-second-pass`, includes the first pass): Juan reviews the preview, then OKs the merge to `main` (pushing `main` deploys it to the live, indexable site).
+- [ ] **Privacy** (docs/privacy-launch.md, "Before promotion"): someone checks the data-request inbox daily; decide on a public contact address (`PRIVACY_CONTACT_EMAIL` on Vercel).
+- [x] **"N people saved this"**: migration `20261221120000_saved_counts.sql` applied to production on 21 Dec (Juan's condition: only if counts show at 3+ and never expose who saved; both tested, `npm run saved-counts-check` 19/19, `rls-check` 25/25). The line only appears once a job has 3 savers, and only in the UI on `ui-second-pass`, which is not merged.
 - [ ] Juan's two-Google-account browser test, then `npm run rls-check`.
 - [ ] Weekly email digest, and the domain (rolesnipe.vercel.app until then).
 - [ ] Search volumes for Germany, France, Netherlands (WordStream).

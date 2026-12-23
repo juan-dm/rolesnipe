@@ -1,7 +1,9 @@
 /**
  * Checks that Row Level Security keeps each user's rows private.
  * Rerun it after ANY change to the policies or grants on `profiles` or
- * `saved_jobs` (supabase/migrations/20261219200000_create_user_tables.sql).
+ * `saved_jobs` (supabase/migrations/20261219200000_create_user_tables.sql) or
+ * `privacy_requests` (20261222223000_privacy_requests.sql), which holds
+ * reply addresses and is for the server only.
  *
  * Run: npm run rls-check
  *
@@ -134,6 +136,14 @@ async function main() {
     check("signed out can't read saved jobs", anonJobs.error !== null || anonJobs.data?.length === 0);
     const anonInsert = await signedOut.from("saved_jobs").insert({ user_id: a.id, title: "x", company_name: "x", apply_url: "https://x.example.com" });
     check("signed out can't insert (permission denied, 42501)", anonInsert.error?.code === "42501");
+
+    // Privacy requests: only the server's secret key may touch them.
+    for (const [who, client] of [["signed out", signedOut], ["A", asA]] as const) {
+      const read = await client.from("privacy_requests").select("user_id");
+      check(`${who} can't read privacy requests (permission denied, 42501)`, read.error?.code === "42501");
+      const write = await client.from("privacy_requests").insert({ user_id: a.id, request_type: "contact", reply_email: EMAIL_A });
+      check(`${who} can't write privacy requests (permission denied, 42501)`, write.error?.code === "42501");
+    }
 
     // B's rows survived all of the above, checked with the admin client.
     const bProfileLeft = await admin.from("profiles").select("grad_year").eq("user_id", b.id).single();

@@ -940,3 +940,23 @@ Disable all PostHog tracking in the release build. Separate historical requests 
 ### 22 Dec 2026 — Local processing for new listings
 
 Use multilingual rules with no external model, read-only CLI by default and a private hourly classify trigger. Preserve stored historical answers, including their original limitations. Changed local results are refreshed using the crawler update timestamp. Unknown fields stay unknown. Check the first scheduled run and sample its language and city coverage before promotion. The privacy inbox migration passed a linked history check and a synthetic database round trip.
+
+### 2026-12-23: PostHog back, as an anonymous page-view counter
+- **Decision:** Replaces "Disable all PostHog tracking" (22 Dec) and "Step 7: PostHog identify" (19 Dec). `instrumentation-client.ts` sends `$pageview` events only: `cookieless_mode: "always"`, `person_profiles: "never"`, and every other feature off (clicks, page leave, recordings, surveys, flags, errors, performance, external scripts). `lib/analytics.ts` is the last filter: it drops any other event and anything under `/auth/callback`, cuts the query string and hash off every address, and removes person properties, search-engine keywords and ad click ids. Campaign tags (`utm_source` and so on) stay, because step 10 needs to know which post brought a visit. Key on Vercel Production only.
+- **Options considered:** No analytics; the 19 Dec setup with the Supabase user id and a toggle; page views only.
+- **Why:** Juan's call. Visitor numbers are what the project is judged on, and a count needs no identity. It also removes the open GDPR question about identifying signed-in users.
+- **Cost:** no weekly active users or 4-week retention from PostHog (step 7's "Done when"), because the same person is a new visitor each day. Those have to come from our own database, or step 7's target has to change; that is Juan's decision. We also can't see what people search for.
+- **Checked:** 32 page views captured in a real browser against a local build: only `$pageview`, always the placeholder id `$posthog_cookieless`, no query strings, nothing in cookies or storage. `tests/account/privacy.test.ts` fails if an identify-style call or a changed option comes back.
+
+### 2026-12-23: Local rules ship as a stopgap, with their score in the README
+- **Decision:** Ship Codex's local rules (`lib/extract/local.ts`, hourly `classify` schedule) so new jobs keep appearing while Gemini is off. Show "check posting" instead of "not stated" for jobs only the rules read.
+- **Score on test (124), same scorer as the prompts** (`npm run local-eval`, then `score.py --prompt local-v1`): level 85%, role family 81%, cities 77%, languages 49%, visa 88%. Prompt v3 had 95, 87, 98, 95 and 100. The 90% target on level and role family is missed on both.
+- **Why ship them anyway:** they fail safe. In 223 labelled listings they claimed one wrong language and no wrong city, and gave a visa answer once, correctly; what they miss stays empty. Of the 15 labelled `other` they would have published 1 (few examples, so a rough number). Without them, no new job reaches the site at all.
+- **Why the label changed:** "not stated" is a fact about the posting. The AI had read all of it; the rules miss half of the language requirements and never look at pay, stack or start dates. Someone could have skipped checking that a job needs German.
+- **Known gaps:** a job Gemini read keeps that answer even if the posting changes later (3 of 312 open jobs on 23 Dec). Jobs whose level is only clear from the text are missed.
+- **Next:** AI extraction on Cloudflare Workers AI (Llama 3.3 70B) after launch. It replaces the rules only if it beats them on dev and dev2.
+
+### 2026-12-23: The usual sort order travels as an empty value
+- **Decision:** `sortChoice` (`lib/public/search.ts`) says which orders a page offers. The usual one ("Best match" with typed text, "Deadline" without) has an empty value in the address; only a real choice puts `sort=` in it.
+- **Options considered:** Treat `sort=deadline` as "nothing chosen" (then nobody could ask for deadline order in a search); an empty value for the usual order.
+- **Why:** an HTML form sends its lists on every submit, so a default with a value looks the same as a choice.

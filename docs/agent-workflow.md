@@ -10,7 +10,7 @@ The repo is [juan-dm/rolesnipe](https://github.com/juan-dm/rolesnipe). It starte
 
 ## Current handoff
 
-The crawler gathers public job postings, then Gemini extraction records structured eligibility fields. The public Supabase view feeds search and company pages. Signed-in users can save roles, set a profile and use the application board. Vercel hosts the app and schedules the crawler and extractor. PostHog handles product analytics.
+The crawler gathers public job postings, then local rules (the hourly `classify` schedule) record structured eligibility fields. Gemini, which did this until 22 Dec, is off for good. The public Supabase view feeds search and company pages. Signed-in users can save roles, set a profile and use the application board. Vercel hosts the app and schedules the crawler and extractor. PostHog counts page views anonymously.
 
 The latest UI, logos and search changes are on `ui-second-pass`. Search now ranks typed words, handles typos, supports several cities and can use description scores while keeping the text private. The last Claude Code report said the branch was pushed as `f223e56` and the preview had yet to be verified in a browser. That report also marked `20261221190000_search_text_hardening.sql` as pending approval. Check its current status read-only before relying on that history. Step 8, the match agent, is parked until launch. The extraction role-family score is 87% versus a 90% target. Codex kept the existing UI, fixed navigation and focus on its local branch, and completed the fresh 20-query search eval. The first run found relevant jobs in the top ten for 10 of 17 answerable queries. Keep this set for evaluation and create separate development queries for search improvements.
 

@@ -137,3 +137,25 @@ The full Role, Country, and City lists appeared ahead of the eligibility filters
 Hive's Greenhouse feed returns 404. Last successful read 21 Dec 02:01 UTC. Failed reads preserve listings. All four public Hive URLs redirected to a 404 on 22 Dec (job IDs 8213, 8214, 8215, 8217). Recheck the board and retire these listings if still dead before launch. Avoid closing jobs automatically on a single failed crawl.
 
 Resolved on 22 Dec. Disabled the obsolete Hive board in production and CSV, closed the four listed records and verified zero public Hive listings. A replacement feed needs verification before reactivation. One live description query in held-out 3 hit the timeout and used the field fallback.
+
+### 2026-12-23: Any filter switched off best-match order in search
+- **What happened:** search "software engineer intern", tick a filter, press Show jobs: results came back in deadline order, and stayed that way through every later link.
+- **Cause:** the filter form's "Sort by" list always sent `sort=deadline`, and the search took any `sort` in the address as the visitor's choice.
+- **Fix:** the usual order sends an empty value (`sortChoice`), and searches offer "Best match" as an option. Test in `tests/public/search.test.ts`.
+- **Prevention:** a form field's default must not look like a choice in the address.
+
+### 2026-12-23: The desktop job panel stole the keyboard focus
+- **What happened:** since the panel became a `<dialog>` (21 Dec), picking a result on a wide screen moved the focus out of the list and into the panel, and Escape only worked inside it.
+- **Cause:** `dialog.show()` always moves the focus into the dialog, and it ran on every pick.
+- **Fix:** `PanelFrame` calls `show()` only when coming back from the phone sheet, listens for Escape on the whole page again, and returns the focus to the result when the panel closes from inside.
+
+### 2026-12-23: The local rules hid internships with a senior word in the title
+- **What happened:** "Business Development Intern to the Senior Growth Leadership" and "Turbomachinery Engineer (Junior/Senior)" were read as not early-career.
+- **Cause:** the check for senior words ran first and always won.
+- **Fix:** a job its board files as an internship stays one, and "Junior/Senior" counts as junior (the labelling guide's rule). 3 more open jobs agree with the AI's answer, none got worse.
+- **Also fixed:** a failed `classify` run stored only "Local processing failed"; it now keeps the real reason in `extraction_runs.error`.
+
+### 2026-12-23: Description search sometimes times out on the first try
+- **What happened:** a search for words nobody has used in a while can take about 2 s, then falls back to titles and fields ("canceling statement due to statement timeout"). Seen in production too (21–22 Dec).
+- **Cause (likely):** the needed database pages aren't in memory yet. The same kind of query takes 85 ms once they are.
+- **Status:** not fixed. The search still answers. Fixing it means changing the database function, so a migration for Juan to approve.
