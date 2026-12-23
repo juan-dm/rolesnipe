@@ -194,8 +194,10 @@ Local on codex/rolesnipe-setup, no deploy. Dutch search aliases and stronger exa
   - On the preview, the count marker shared a name with the homepage's number animation and showed "NaN". Renamed, with a test.
   - Merged and checked live: homepage, `/saved` signed out, one search and one Apply click. Both showed in `npm run metrics` about two minutes later. The command now asks PostHog for fresh numbers each time.
 
-- 23 Dec, late: signup benefit, on branch `signup-benefit`.
+- 23 Dec, late: signup benefit, merged and live.
   - Save while signed out opens a panel, then Google, then back to the job, saved. Three optional questions if the profile is empty.
   - `/signin` has the same three benefits and button. The logo's name is readable in dark mode.
   - Checked with a fake sign-in server: cancel and retry, failed save, unreadable profile, reload, already saved, leaving by the header, phone sheet. The real Google step still needs a person.
   - The code review found six problems before the merge. Four bugs were fixed and retested: the page stayed locked after Back with the job sheet and the panel both open, Back to the questions could overwrite newer answers, no message when the saved list and the save both failed, and being pulled back after leaving mid-save. The `/privacy` wording on when the waiting job is removed was corrected. One is left as it is: if the panel's code fails to load, Save opens `/signin` instead, and the job isn't saved after sign-in.
+  - Checked live, signed out, on desktop and phone sizes: the panel, closing it, Continue as far as Google's page, and Back from there. Both counts reached PostHog. They took up to three minutes to show in `npm run metrics`, and not in the order they were sent.
+  - One `$identify` event was stored on 23 Dec at 17:46 UTC. It came from the old PostHog library (1.453.2; the live site has 1.467.8), so from a tab opened before the anonymous version. The current code drops that event.
