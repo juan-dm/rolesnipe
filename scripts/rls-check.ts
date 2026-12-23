@@ -3,7 +3,8 @@
  * Rerun it after ANY change to the policies or grants on `profiles` or
  * `saved_jobs` (supabase/migrations/20261219200000_create_user_tables.sql) or
  * `privacy_requests` (20261222223000_privacy_requests.sql), which holds
- * reply addresses and is for the server only.
+ * reply addresses and is for the server only. Also after changing `active_weeks`
+ * (20261224010000_active_weeks.sql), which nobody may read from the website.
  *
  * Run: npm run rls-check
  *
@@ -147,6 +148,25 @@ async function main() {
       check(`${who} can't write privacy requests (permission denied, 42501)`, write.error?.code === "42501");
     }
 
+    // Active weeks: a signed-in person can only mark this week, as themselves, and read nothing.
+    const noTable = (await admin.from("active_weeks").select("week").limit(1)).error;
+    if (noTable?.code === "PGRST205") console.log("SKIP  active weeks: the table isn't there yet (roadmap, A31)");
+    else {
+      for (let visit = 0; visit < 2; visit++) check(`A can mark this week (visit ${visit + 1})`, (await asA.rpc("mark_active_week")).error === null);
+      const marked = await admin.from("active_weeks").select("user_id, week").in("user_id", [a.id, b.id]);
+      check("two visits make one row, and only for A", marked.data?.length === 1 && marked.data[0].user_id === a.id);
+      const anonMark = await signedOut.rpc("mark_active_week");
+      check("signed out can't mark a week (permission denied, 42501)", anonMark.error?.code === "42501");
+      const wipe = await asA.rpc("delete_old_active_weeks");
+      check("A can't run the clean-up (permission denied, 42501)", wipe.error?.code === "42501");
+      for (const [who, client] of [["signed out", signedOut], ["A", asA]] as const) {
+        const read = await client.from("active_weeks").select("week");
+        check(`${who} can't read active weeks (permission denied, 42501)`, read.error?.code === "42501");
+        const write = await client.from("active_weeks").insert({ user_id: b.id, week: "2026-12-21" });
+        check(`${who} can't write active weeks (permission denied, 42501)`, write.error?.code === "42501");
+      }
+    }
+
     // B's rows survived all of the above, checked with the admin client.
     const bProfileLeft = await admin.from("profiles").select("grad_year").eq("user_id", b.id).single();
     check("B's profile is unchanged", bProfileLeft.data?.grad_year === 2027);
@@ -173,6 +193,8 @@ async function main() {
       const leftJobs = await admin.from("saved_jobs").select("id").in("user_id", createdIds);
       check("cleanup: no test profiles left", leftProfiles.error === null && leftProfiles.data?.length === 0);
       check("cleanup: no test saved jobs left", leftJobs.error === null && leftJobs.data?.length === 0);
+      const leftWeeks = await admin.from("active_weeks").select("week").in("user_id", createdIds);
+      if (!leftWeeks.error) check("cleanup: no active weeks left", leftWeeks.data.length === 0);
     }
   }
 

@@ -6,6 +6,11 @@ import { createAdminClient } from "@/lib/supabase-admin";
 // board cannot use up the time available to process the latest listings.
 export const maxDuration = 300;
 export const POST = handleSchedule(async ({ executionId }) => {
-  const result = await processLocal(createAdminClient(), { dryRun: false, executionId });
+  const db = createAdminClient();
+  // /privacy promises that active weeks are deleted after 12 weeks. A failure here is
+  // logged and never stops the listings; the next hour tries again.
+  const { error } = await db.rpc("delete_old_active_weeks");
+  if (error) console.error("Deleting old active weeks failed:", error.message);
+  const result = await processLocal(db, { dryRun: false, executionId });
   console.log("Local listing processing", result);
 });

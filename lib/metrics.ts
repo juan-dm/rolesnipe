@@ -36,3 +36,24 @@ export function saversByWeek(saves: { user_id: string; saved_at: string }[], wee
     return totals;
   });
 }
+
+/**
+ * For each week: signed-in people who used the site in it, and regulars, who used
+ * it in at least two of the four weeks that end with it. `rows` come from
+ * active_weeks; `week` is its Monday, as "YYYY-MM-DD".
+ */
+export function regularsByWeek(rows: { user_id: string; week: string }[], weeks: number[]) {
+  const byPerson = new Map<string, Set<number>>();
+  for (const row of rows) {
+    const active = byPerson.get(row.user_id) ?? new Set<number>();
+    byPerson.set(row.user_id, active.add(weekStart(Date.parse(row.week))));
+  }
+  return weeks.map((week) => {
+    const totals = { active: 0, regulars: 0 };
+    for (const active of byPerson.values()) {
+      if (active.has(week)) totals.active++;
+      if ([0, 1, 2, 3].filter((back) => active.has(week - back * WEEK)).length >= 2) totals.regulars++;
+    }
+    return totals;
+  });
+}

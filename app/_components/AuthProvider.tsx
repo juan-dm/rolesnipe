@@ -54,6 +54,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const userId = user?.id ?? null;
+  // Counts this week for the "regular users" total: one row per person per week, whatever
+  // they do (supabase/migrations/20261224010000_active_weeks.sql, and /privacy). If it
+  // fails, nothing changes for the visitor and nothing is retried.
+  useEffect(() => {
+    if (userId) void getBrowserClient().rpc("mark_active_week").then(() => {});
+  }, [userId]);
+
   const reloadSaved = useCallback(async () => {
     if (!userId) return setSavedIds(null);
     // Row level security limits this to the signed-in user's own rows.

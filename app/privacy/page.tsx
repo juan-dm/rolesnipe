@@ -37,6 +37,9 @@ export default function PrivacyPage() {
           We record when you save or update data. A saved job can stay in your tracker after the listing closes.</li>
         <li>We count how many people save a job for the first time each week, and how many come back to save in a later
           week. We work this out from the saved jobs above and look only at the totals.</li>
+        <li>While you are signed in, we record that you used RoleSnipe that week: your account ID and the week, once a
+          week. Not when, how often or what you looked at. We use it only to count how many people come back. Each
+          record is deleted after 12 weeks, or with your account.</li>
         <li>Other visitors can see a total when at least three people save a job. We do not show who saved it.</li>
       </ul>
       <p>
@@ -75,7 +78,7 @@ export default function PrivacyPage() {
       <p>
         You can edit your profile and remove saved jobs. We keep account data until you remove it or delete the account.
         Choosing “Delete my account and data” on the <Link className="underline" href="/account">account page</Link> removes
-        your sign-in record, profile, saved jobs and notes from the active database. Provider logs and backups can remain
+        your sign-in record, profile, saved jobs, notes and weekly activity from the active database. Provider logs and backups can remain
         until their retention periods expire.
       </p>
       <p>

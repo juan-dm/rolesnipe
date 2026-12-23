@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lastWeeks, saversByWeek, weekStart } from "../lib/metrics";
+import { lastWeeks, regularsByWeek, saversByWeek, weekStart } from "../lib/metrics";
 
 const iso = (time: number) => new Date(time).toISOString();
 
@@ -20,4 +20,17 @@ test("someone counts once as new, then once in each later week they save", () =>
     save("c", "11-02"), save("c", "12-22"), // first save before the weeks shown
   ], weeks);
   assert.deepEqual(totals, [{ first: 1, cameBack: 0 }, { first: 1, cameBack: 0 }, { first: 0, cameBack: 2 }]);
+});
+
+test("a regular came in two of the last four weeks, this one included", () => {
+  const weeks = lastWeeks(Date.parse("2026-12-23T12:00:00Z"), 4); // 30 Nov, 7, 14 and 21 Dec
+  const came = (user_id: string, ...days: string[]) => days.map((week) => ({ user_id, week }));
+  assert.deepEqual(regularsByWeek([
+    ...came("a", "2026-11-30", "2026-12-21"), // two of four, only once the second visit happens
+    ...came("b", "2026-11-23", "2026-12-21"), // five weeks apart is too far
+    ...came("c", "2026-12-07", "2026-12-14"), // still a regular the week after, without coming
+    ...came("d", "2026-12-21"),
+  ], weeks), [
+    { active: 1, regulars: 0 }, { active: 1, regulars: 0 }, { active: 1, regulars: 1 }, { active: 3, regulars: 2 },
+  ]);
 });
