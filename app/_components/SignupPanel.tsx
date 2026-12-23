@@ -20,11 +20,12 @@ export function SignupPanel({ job, returnTo, onClose }: { job: PendingSave; retu
   useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    const body = document.body.style;
-    const before = { overflow: body.overflow, paddingRight: body.paddingRight };
     // The page behind can't scroll, and doesn't jump sideways where its scrollbar was.
-    body.paddingRight = `${window.innerWidth - document.documentElement.clientWidth}px`;
-    body.overflow = "hidden";
+    // Set on <html>: the job sheet (PanelFrame) does the same on <body>, and with one
+    // shared setting the last to close would put the other's lock back.
+    const page = document.documentElement;
+    document.body.style.paddingRight = `${window.innerWidth - page.clientWidth}px`;
+    page.style.overflow = "hidden";
     dialog.showModal();
     heading.current?.focus();
     document.dispatchEvent(new Event(SIGNUP_PANEL_SEEN)); // counted in instrumentation-client.ts
@@ -33,7 +34,8 @@ export function SignupPanel({ job, returnTo, onClose }: { job: PendingSave; retu
     return () => {
       window.removeEventListener("popstate", onBack);
       dialog.close();
-      Object.assign(body, before);
+      document.body.style.paddingRight = "";
+      page.style.overflow = "";
     };
   }, []);
 

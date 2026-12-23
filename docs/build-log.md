@@ -198,3 +198,4 @@ Local on codex/rolesnipe-setup, no deploy. Dutch search aliases and stronger exa
   - Save while signed out opens a panel, then Google, then back to the job, saved. Three optional questions if the profile is empty.
   - `/signin` has the same three benefits and button. The logo's name is readable in dark mode.
   - Checked with a fake sign-in server: cancel and retry, failed save, unreadable profile, reload, already saved, leaving by the header, phone sheet. The real Google step still needs a person.
+  - The code review found five bugs before the merge, all fixed and retested: the page stayed locked after Back with the job sheet and the panel both open, Back to the questions could overwrite newer answers, no message when the saved list and the save both failed, being pulled back after leaving mid-save, and `/privacy` overstating when the waiting job is removed.

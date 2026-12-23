@@ -40,12 +40,14 @@ export function CallbackHandler() {
   const { land } = useSignup();
   const [failed, setFailed] = useState<Waiting | null>(null);
   const [step, setStep] = useState<(Waiting & { job: PendingSave; hasRow: boolean }) | null>(null);
-  const started = useRef(false);
+  const started = useRef<Waiting | null>(null);
+  const left = useRef(false);
   const userId = user?.id ?? null;
   // Save only once the saved list has been read: a read that ends after the save would hide it again.
   const listKnown = savedIds !== null || savedFailed;
 
   function leave({ next, job }: Waiting, saved: boolean) {
+    if (left.current) return; // they already went somewhere else: don't pull them back
     forgetWaiting();
     if (job) land({ jobId: job.id, saved });
     router.replace(next);
@@ -53,11 +55,11 @@ export function CallbackHandler() {
 
   useEffect(() => {
     if (loading) return;
-    const waiting = readWaiting();
     if (started.current) {
-      if (!userId) router.replace(waiting.next); // signed out during the questions
+      if (!userId) router.replace(started.current.next); // signed out during the questions
       return;
     }
+    const waiting = readWaiting();
     const { job } = waiting;
     if (!userId) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -65,7 +67,7 @@ export function CallbackHandler() {
       return;
     }
     if (job && !listKnown) return;
-    started.current = true;
+    started.current = waiting;
     if (!job) return leave(waiting, false);
 
     async function finish(job: PendingSave, userId: string) {
@@ -84,13 +86,17 @@ export function CallbackHandler() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, userId, listKnown]);
 
-  // Left through the header instead of a button: nothing waits any more.
-  useEffect(
-    () => () => {
-      if (started.current) forgetWaiting();
-    },
-    [],
-  );
+  // Left through the header instead of a button: nothing waits any more, and the
+  // questions are over. Next keeps this page hidden, so the browser's Back runs this
+  // again: go on to the job, because the profile may have been filled in meanwhile.
+  useEffect(() => {
+    if (left.current && started.current) router.replace(started.current.next);
+    return () => {
+      if (!started.current) return;
+      forgetWaiting();
+      left.current = true;
+    };
+  }, [router]);
 
   if (step && userId) {
     return <ProfileStep userId={userId} hasRow={step.hasRow} job={step.job} onDone={() => leave(step, true)} />;

@@ -14,7 +14,7 @@ import { preloadPanel, useSignup } from "./SignupProvider";
 const SHAPE = "inline-flex min-h-11 min-w-14 items-center justify-center rounded-full border px-3 text-xs font-medium sm:min-h-8";
 
 export function SaveButton({ job, returnTo }: { job: PendingSave; returnTo?: string }) {
-  const { user, loading, savedIds, saveJob, unsaveJob } = useAuth();
+  const { user, loading, savedIds, savedFailed, saveJob, unsaveJob } = useAuth();
   const { ask, landing, takeLanding } = useSignup();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +23,7 @@ export function SaveButton({ job, returnTo }: { job: PendingSave; returnTo?: str
 
   // Back from sign-in, and this is the job: go to it and say how the save went.
   const landed = landing?.jobId === job.id ? landing : null;
-  const shown = !loading && user !== null && savedIds !== null;
+  const shown = !loading && user !== null && (savedIds !== null || savedFailed);
   useEffect(() => {
     if (!landed || !shown) return;
     // One frame later, the job sheet on phones (PanelFrame) has opened.
@@ -56,7 +56,9 @@ export function SaveButton({ job, returnTo }: { job: PendingSave; returnTo?: str
       </button>
     );
   }
-  if (savedIds === null) return null;
+  const message = notice && <SavedNotice saved={notice.saved} target={notice.target} onClose={() => setNotice(null)} />;
+  // Without the saved list we can't tell Save from Saved, so there is no button. The message still shows.
+  if (savedIds === null) return savedFailed ? <span ref={spot}>{message}</span> : null;
   const saved = savedIds.has(job.id);
 
   async function toggle() {
@@ -78,7 +80,7 @@ export function SaveButton({ job, returnTo }: { job: PendingSave; returnTo?: str
         {saved ? "Saved" : "Save"}
       </button>
       {error && <span className="text-xs text-red-700">{error}</span>}
-      {notice && <SavedNotice saved={notice.saved} target={notice.target} onClose={() => setNotice(null)} />}
+      {message}
     </span>
   );
 }

@@ -29,7 +29,7 @@ export default function PrivacyPage() {
         Google sign-in gives Supabase your Google identifier, email, name and profile picture.
         Supabase assigns an account ID. Your browser keeps the session in local storage. While you sign in,
         it also keeps the page to return to in session storage and, if you pressed Save, the job to save for you.
-        Both are removed when you are back, or when you close the tab. Sign out on shared devices.
+        Both are removed once you are signed in and back on your page, or when you close the tab. Sign out on shared devices.
       </p>
       <ul className="list-disc space-y-2 pl-5">
         <li>Your optional profile stores graduation year, languages, countries and role preferences to filter jobs.</li>

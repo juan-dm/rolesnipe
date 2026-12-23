@@ -29,7 +29,7 @@ export function SavedNotice({ saved, target, onClose }: { saved: boolean; target
           </Link>
         </span>
       ) : (
-        <span className="py-2.5">You&apos;re signed in, but this job wasn&apos;t saved. Press Save to try again.</span>
+        <span className="py-2.5">You&apos;re signed in, but this job wasn&apos;t saved. Reload the page and press Save.</span>
       )}
       <button type="button" onClick={onClose} aria-label="Close message" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-on-forest/15 focus-visible:outline-on-forest!">
         <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
