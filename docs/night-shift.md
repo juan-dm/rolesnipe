@@ -1,6 +1,6 @@
 # Night shift
 
-Instructions for the agent that works alone at 2:00 while Juan sleeps. Tasks come from [roadmap.md](roadmap.md). `AGENTS.md` still applies in full. Where the two differ, the stricter rule wins.
+Instructions for the agent that works alone at 0:00 while Juan sleeps. Tasks come from [roadmap.md](roadmap.md). `AGENTS.md` still applies in full. Where the two differ, the stricter rule wins.
 
 Nobody is awake to answer. Never ask a question or wait for one: take the safest choice, write it down, and carry on.
 
@@ -33,17 +33,18 @@ Skip any task that has an open pull request or a branch on GitHub with its numbe
 
 | | Normal night | Until 25 Dec 2026, 9:00 CET |
 | --- | --- | --- |
-| Runs | 2:00 | 2:00 and 7:00 |
-| Time per run | 3 hours | 3 hours. On 25 Dec the 7:00 run is over by **8:40** |
-| Your tasks | 4 | 8, both runs together |
-| Codex's tasks | 4 | 4, both runs together |
+| Runs | 0:00 | 0:00 and 5:00 |
+| Run is over by, report included | **4:30** | 0:00 run: **4:30**. 5:00 run: **8:00**, on both days |
+| Start no new task after | 3:45 | 3:45 and 7:15 |
+| Your tasks | no limit | no limit |
+| Codex's tasks | no limit | no limit |
 | Claude allowance | 14% of the week per day, day and night together | stop when the weekly reading reaches 70% |
 | Codex allowance | 14% of its week per day, day and night together | the same 14% |
-| Pull requests waiting for Juan | 8 | 8 |
+| Pull requests waiting for Juan | 12 | 12 |
 
-- **Time.** Save the start with `date`. Start no new task after 2 h 15 min. Keep the last 20 minutes for the report. Look at `date` after each working step. At 2 h 40 min stop whatever is running, cancel Codex, push what works and write the report. On 25 December start nothing after 8:00, stop everything at 8:20, and have the report done by 8:40.
-- **Tasks.** The weekly research round counts as one. Fixing an old pull request and the Sunday review don't.
-- **Eight waiting.** Count every open pull request except Juan's drafts and the Sunday `[Goal]` one. At 8, open no more: only improve yours.
+- **Time.** Save the start with `date`, and look at it again after each working step. The end is a clock time, so a run that starts late still ends then. Start no new task in the last 45 minutes. Keep the last 20 minutes for the report: at 4:10, or 7:40 in the 5:00 run, stop whatever is running, cancel Codex, push what works and write the report.
+- **Tasks.** There is no number to reach and none to stop at. Stop for time, allowance or waiting pull requests. Never rush, and never skip a test or a check to fit in more. No filler: if no task left is worth Juan's time, write the report and end early.
+- **Twelve waiting.** Count every open pull request except Juan's drafts and the Sunday `[Goal]` one. At 12, open no more: only improve yours.
 
 ```bash
 gh pr list --author juan-dm --state open --limit 50 --json number,title,isDraft,headRefName,isCrossRepository --jq '[.[] | select(.isCrossRepository | not) | select((.isDraft and (.headRefName | startswith("night/") | not)) | not) | select(.title | startswith("[Goal]") | not)] | length'
@@ -64,7 +65,7 @@ find ~/.codex/sessions -name '*.jsonl' -mtime -8 -exec grep -h used_percent {} +
 ```
 
 - **The week.** Claude's answer says "day n of 7". The line is 14% × n. Start a task only if usage is at least 4 points under the line. Codex works the same way. **Until 25 December at 9:00 CET Claude's line doesn't apply:** its only weekly limit is 70%.
-- **The 5-hour window.** Start no task above 80%. If it resets within the hour, wait for it: `sleep 540`, then look again.
+- **The 5-hour window.** Start no task above 80%. If it resets at least an hour before the run has to be over, wait for it: `sleep 540`, then look again. If not, start nothing more and write the report.
 - **Can't read it?** Try once more. If it still fails, do one small task at most, and put "I couldn't read the usage" at the top of the report.
 
 A limit can stop you mid-task. Commit and push after each working step, so the next run can pick it up.
@@ -105,6 +106,8 @@ A comment that starts with **For tonight** says what to do first and what to lea
 5. The weekly review if this week's goal ends today, and on Mondays the research round (both below).
 6. "Agent alone" tasks that move **this week's goal** in the roadmap. Take the one that moves it most, and among equals the one that is easiest for Juan to check.
 7. Then other "agent alone" tasks from the current phase. Don't touch later phases while the current one has tasks you can do.
+
+Within that order, prefer a task that changes no file already changed by an open pull request or by the task Codex is on. Juan can then merge them in any order.
 
 Take a task only if everything it depends on is already merged into `main`. Never take "needs Juan".
 
@@ -203,10 +206,10 @@ One GitHub issue called **Night report**, opened by `juan-dm`. Its title never c
 ## Tomorrow
 - The next 2 or 3 tasks, and what Juan could do by day that helps most.
 
-Tasks: n of 4, Codex n of 4 · Time: h:mm · Pull requests waiting: n of 8
+Tasks: n, Codex n · Time: h:mm · Pull requests waiting: n of 12
 ```
 
-A 7:00 run adds to the 2:00 report of the same night and doesn't replace it. Update the report even when nothing got done, and after an error if you still can. If GitHub's login has expired, `git push` still works, because it uses another key: push the branches, and put the report and the pull request texts in your last message in the T3 thread. Then end the thread with the same report plus anything private Juan should know, including both usage readings.
+A 5:00 run adds to the 0:00 report of the same night and doesn't replace it. Update the report even when nothing got done, and after an error if you still can. If GitHub's login has expired, `git push` still works, because it uses another key: push the branches, and put the report and the pull request texts in your last message in the T3 thread. Then end the thread with the same report plus anything private Juan should know, including both usage readings.
 
 ## Test run
 
