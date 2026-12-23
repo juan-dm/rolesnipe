@@ -32,7 +32,7 @@ Starting a session: the `back-to-work` skill. Ending one, or handing over: `wrap
 
 ## What a new worktree gets
 
-`scripts/worktree-setup.sh` copies `.env.local`, `CLAUDE.local.md`, `.claude/settings.local.json`, `private/build-plan.md` and the Supabase link from the main checkout. All are ignored by Git. `.env.local` holds the key that can write to the production database, so treat a worktree like the main checkout. Other `private/` files stay in `~/job-radar/private/`.
+`scripts/worktree-setup.sh` copies `.env.local`, `CLAUDE.local.md`, `.claude/settings.local.json`, `private/build-plan.md`, the frozen scoring files in `evals/data/` and the Supabase link from the main checkout. All are ignored by Git. `.env.local` holds the key that can write to the production database, so treat a worktree like the main checkout. Other `private/` files stay in `~/job-radar/private/`.
 
 With two dev servers running, the second one moves to another port. If Google sign-in then fails, stop the other server and test on `localhost:3000`: Supabase only sends people back to addresses on its allow list.
 

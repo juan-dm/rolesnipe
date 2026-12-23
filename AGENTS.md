@@ -19,7 +19,7 @@ Everything else is yours to decide.
 - **Going live.** `main` is the live site. Push a branch, send him the preview link, and merge after he says yes.
 - **Spending money.** The project runs on free plans.
 - **Adding, removing or replacing a feature, data source or AI model** he didn't ask about.
-- **The production database.** Every schema change, and any change that deletes or alters existing data, goes in a file in `supabase/migrations/`. Show him the SQL, what it does and the output of `npx supabase db push --dry-run`. Apply it after he says yes. The Supabase connector is for reading only. If he declines a change, don't make it another way.
+- **The production database.** Every schema change, and any change that deletes or alters existing data, goes in a file in `supabase/migrations/`. Show him the SQL, what it does and the output of `npx supabase db push --remote --dry-run`. Without `--remote` the command looks for a local database we don't have, and fails. Apply it after he says yes. The Supabase connector is for reading only. If he declines a change, don't make it another way.
 
 ## Data and privacy
 - Job data comes only from public job-board feeds and APIs. No LinkedIn, no logging in to sites, no applying for people.
@@ -37,7 +37,7 @@ An agent works alone at 2:00 from `docs/night-shift.md` and takes "agent alone" 
 - **Goals are weekly.** "This week" in the roadmap decides what comes first. User numbers and business plans stay in `private/`.
 
 ## Checks
-- `npm run check`: tests, lint and types. `npm run build` as well when routes or config changed.
+- `npm run check`: tests, lint and types. GitHub runs it on every pull request too (`.github/workflows/checks.yml`). `npm run build` as well when routes or config changed.
 - One test file: `npx tsx --test tests/public/search.test.ts`
 - `npm run metrics` prints the weekly numbers.
 - `npm run rls-check` after changing user tables. `npm run search-eval` after changing search. `npm run local-eval` after changing the rules in `lib/extract/local.ts`, then update the README scores.
