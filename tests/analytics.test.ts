@@ -13,14 +13,14 @@ describe("anonymizeEvent", () => {
     assert.equal(anonymizeEvent({ uuid: "u", event: "$pageview" } as CaptureResult), null);
   });
 
-  test("drops everything except page views, searches and Apply clicks", () => {
+  test("drops everything except page views and the four counts", () => {
     for (const name of ["$autocapture", "$pageleave", "$identify", "$set", "$exception", "signed_in_visit"]) {
       assert.equal(anonymizeEvent({ uuid: "u", event: name, properties: {} }), null);
     }
   });
 
-  test("a search or an Apply click never carries words, a job or an address query", () => {
-    for (const name of ["search", "apply_click"]) {
+  test("a count never carries words, a job or an address query", () => {
+    for (const name of ["search", "apply_click", "signup_panel", "signup_continue"]) {
       const out = anonymizeEvent({
         uuid: "u", event: name,
         properties: {

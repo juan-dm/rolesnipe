@@ -68,6 +68,9 @@ test("analytics stays anonymous: no identify calls and anonymous init options", 
   // Only one file sends anything, and it sends a name with no details.
   const senders = files.filter((file) => /\.capture\s*\(/.test(readFileSync(file, "utf8")));
   assert.deepEqual(senders, ["instrumentation-client.ts"]);
+  // Only the sign-up panel counts its Google button; the same button on /signin isn't counted.
+  const counted = files.filter((file) => /<GoogleButton[^>]*track="signup_continue"/.test(readFileSync(file, "utf8")));
+  assert.deepEqual(counted, [join("app", "_components", "SignupPanel.tsx")]);
   // The homepage animation overwrites whatever is marked data-count with a number, so tracking
   // must not borrow that name (it once turned the search bar into "NaN").
   for (const file of files) assert.doesNotMatch(readFileSync(file, "utf8"), /data-count="/, file + ": use data-track");

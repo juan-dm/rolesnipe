@@ -193,3 +193,8 @@ Local on codex/rolesnipe-setup, no deploy. Dutch search aliases and stronger exa
   - PostHog counts searches and Apply clicks; `npm run metrics` prints the weekly totals and visits by channel.
   - On the preview, the count marker shared a name with the homepage's number animation and showed "NaN". Renamed, with a test.
   - Merged and checked live: homepage, `/saved` signed out, one search and one Apply click. Both showed in `npm run metrics` about two minutes later. The command now asks PostHog for fresh numbers each time.
+
+- 23 Dec, late: signup benefit, on branch `signup-benefit`.
+  - Save while signed out opens a panel, then Google, then back to the job, saved. Three optional questions if the profile is empty.
+  - `/signin` has the same three benefits and button. The logo's name is readable in dark mode.
+  - Checked with a fake sign-in server: cancel and retry, failed save, unreadable profile, reload, already saved, leaving by the header, phone sheet. The real Google step still needs a person.

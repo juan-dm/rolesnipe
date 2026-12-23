@@ -27,8 +27,9 @@ export default function PrivacyPage() {
       <h2 className="text-lg font-medium">Signing in and saving jobs</h2>
       <p>
         Google sign-in gives Supabase your Google identifier, email, name and profile picture.
-        Supabase assigns an account ID. Your browser keeps the session in local storage and temporarily stores
-        the return page in session storage. Sign out on shared devices.
+        Supabase assigns an account ID. Your browser keeps the session in local storage. While you sign in,
+        it also keeps the page to return to in session storage and, if you pressed Save, the job to save for you.
+        Both are removed when you are back, or when you close the tab. Sign out on shared devices.
       </p>
       <ul className="list-disc space-y-2 pl-5">
         <li>Your optional profile stores graduation year, languages, countries and role preferences to filter jobs.</li>
@@ -45,10 +46,11 @@ export default function PrivacyPage() {
       </p>
       <h2 className="text-lg font-medium">Analytics and job listings</h2>
       <p>
-        We count page views, searches and Apply clicks with PostHog, on servers in the EU. It sets no cookies and stores
+        We count page views, searches, Apply clicks and two sign-up steps with PostHog, on servers in the EU. It sets no cookies and stores
         nothing in your browser. We send no account ID, name, email or filters, and no other clicks. A search is counted without the words you
         typed. An Apply click, on any link that opens a job on the employer’s site, is counted without saying which
-        job. Each count records the path of the page you were on, without its query string or anything after a #, and
+        job. The two sign-up steps are: the panel that opens when you press Save while signed out was shown, and its
+        “Continue with Google” button was pressed. Neither says who you are or which job you were saving. Each count records the path of the page you were on, without its query string or anything after a #, and
         the same goes for the page you came from. If the link you followed has a campaign tag, such as utm_source, we record that too.
       </p>
       <p>

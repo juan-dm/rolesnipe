@@ -55,7 +55,8 @@ export function PanelFrame({ closeHref, labelledBy, jobId, children }: { closeHr
   // The sheet's own Escape is onCancel below; this one is for the desktop column.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key !== "Escape" || event.defaultPrevented || ref.current?.matches(":modal")) return;
+      // A modal dialog on screen (this one as a sheet, or the sign-up panel) takes the Escape for itself.
+      if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog:modal")) return;
       // Escape in a field belongs to the field: it closes a list or clears the search box.
       if (event.target instanceof Element && event.target.closest("input, select, textarea")) return;
       router.push(closeHref, { scroll: false });

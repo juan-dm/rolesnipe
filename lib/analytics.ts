@@ -1,6 +1,6 @@
 // Last stop before PostHog sends an event (the `before_send` hook in instrumentation-client.ts).
-// RoleSnipe counts page views, searches and Apply clicks. Everything else is dropped, every URL
-// loses its query, and a search or an Apply click never carries what was typed or which job it was.
+// RoleSnipe counts page views, searches, Apply clicks and two steps of signing up. Everything else is
+// dropped, every URL loses its query, and a count never carries what was typed or which job it was.
 import type { CaptureResult } from "posthog-js";
 
 // Properties never sent: person data, words typed into a search engine, and the ad click ids
@@ -25,8 +25,13 @@ function isAuthCallback(properties: Record<string, unknown>): boolean {
   return path === "/auth/callback" || path.startsWith("/auth/callback/");
 }
 
-/** The two things counted besides page views (sent by instrumentation-client.ts). */
-export const COUNTED = ["search", "apply_click"] as const;
+/**
+ * The things counted besides page views (sent by instrumentation-client.ts). signup_panel: the sign-up
+ * panel opened. signup_continue: "Continue with Google" was pressed in it.
+ */
+export const COUNTED = ["search", "apply_click", "signup_panel", "signup_continue"] as const;
+/** The browser event the sign-up panel sends to the page when it opens. It carries nothing. */
+export const SIGNUP_PANEL_SEEN = "rolesnipe:signup-panel-seen";
 const isCounted = (name: string) => (COUNTED as readonly string[]).includes(name);
 
 // PostHog's own properties start with "$"; these are the only others a count may carry.

@@ -1,38 +1,59 @@
 "use client";
 // The Save / Saved button on a job card. JobCard stays a server component
-// (static pages); this small client part fills in after load. Signed out it
-// links to sign-in. Saving stores a snapshot in `saved_jobs` (see AuthProvider).
-import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
-import { safeNextPath } from "../../lib/safe-redirect";
-import { safeHttpUrl, type PublicJob } from "../../lib/public/jobs";
+// (static pages); this small client part fills in after load. Saving stores a
+// snapshot in `saved_jobs` (see AuthProvider). Signed out, it opens the sign-up
+// panel; after sign-in the button of that job scrolls into view and says it was
+// saved (SignupProvider).
+import { useEffect, useRef, useState } from "react";
+import type { PendingSave } from "../../lib/account/pending-save";
+import { safeHttpUrl } from "../../lib/public/jobs";
 import { useAuth } from "./AuthProvider";
+import { SavedNotice } from "./SavedNotice";
+import { preloadPanel, useSignup } from "./SignupProvider";
 
-function SignInLink({ returnTo }: { returnTo: string }) {
-  const query = new URLSearchParams({ next: safeNextPath(returnTo) });
-  return (
-    <Link href={`/signin?${query}`} aria-label="Sign in to save this job" className="inline-flex min-h-11 min-w-14 items-center justify-center rounded-full border border-rule px-3 text-xs font-medium text-muted hover:border-foreground hover:text-foreground sm:min-h-8">
-      Save
-    </Link>
-  );
-}
+const SHAPE = "inline-flex min-h-11 min-w-14 items-center justify-center rounded-full border px-3 text-xs font-medium sm:min-h-8";
 
-function SignInFromCurrentPage() {
-  const path = usePathname();
-  const query = useSearchParams().toString();
-  return <SignInLink returnTo={query ? `${path}?${query}` : path} />;
-}
-
-export function SaveButton({ job, returnTo }: { job: Pick<PublicJob, "id" | "title" | "company_name" | "url">; returnTo?: string }) {
+export function SaveButton({ job, returnTo }: { job: PendingSave; returnTo?: string }) {
   const { user, loading, savedIds, saveJob, unsaveJob } = useAuth();
+  const { ask, landing, takeLanding } = useSignup();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ saved: boolean; target: Element } | null>(null);
+  const spot = useRef<HTMLSpanElement>(null);
+
+  // Back from sign-in, and this is the job: go to it and say how the save went.
+  const landed = landing?.jobId === job.id ? landing : null;
+  const shown = !loading && user !== null && savedIds !== null;
+  useEffect(() => {
+    if (!landed || !shown) return;
+    // One frame later, the job sheet on phones (PanelFrame) has opened.
+    const frame = requestAnimationFrame(() => {
+      const sheet = document.querySelector("dialog:modal");
+      if (!spot.current?.closest("dialog")) spot.current?.scrollIntoView({ block: "center" });
+      // Behind an open sheet the message would be hidden: the button inside the sheet shows it.
+      if (sheet && !sheet.contains(spot.current)) return;
+      if (takeLanding(job.id)) setNotice({ saved: landed.saved, target: sheet ?? document.body });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [landed, shown, job.id, takeLanding]);
 
   if (loading || !safeHttpUrl(job.url)) return null;
   if (!user) {
-    return returnTo ? <SignInLink returnTo={returnTo} /> : (
-      <Suspense fallback={null}><SignInFromCurrentPage /></Suspense>
+    return (
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label="Save this job (needs an account)"
+        onPointerEnter={preloadPanel}
+        onFocus={preloadPanel}
+        onClick={(event) => {
+          event.currentTarget.focus(); // Safari doesn't on click, and closing the panel brings the focus back here
+          ask(job, returnTo ?? window.location.pathname + window.location.search);
+        }}
+        className={`${SHAPE} border-rule text-muted hover:border-foreground hover:text-foreground`}
+      >
+        Save
+      </button>
     );
   }
   if (savedIds === null) return null;
@@ -40,22 +61,24 @@ export function SaveButton({ job, returnTo }: { job: Pick<PublicJob, "id" | "tit
 
   async function toggle() {
     setBusy(true);
+    setNotice(null);
     setError(await (saved ? unsaveJob(job.id) : saveJob(job)));
     setBusy(false);
   }
 
   return (
-    <span className="flex flex-col items-start gap-0.5">
+    <span ref={spot} className="flex flex-col items-start gap-0.5">
       <button
         type="button"
         onClick={() => void toggle()}
         disabled={busy}
         aria-pressed={saved}
-        className={`inline-flex min-h-11 min-w-14 items-center justify-center rounded-full border px-3 text-xs font-medium disabled:opacity-50 sm:min-h-8 ${saved ? "marker border-transparent" : "border-foreground/40 hover:bg-foreground/5"}`}
+        className={`${SHAPE} disabled:opacity-50 ${saved ? "marker border-transparent" : "border-foreground/40 hover:bg-foreground/5"}`}
       >
         {saved ? "Saved" : "Save"}
       </button>
       {error && <span className="text-xs text-red-700">{error}</span>}
+      {notice && <SavedNotice saved={notice.saved} target={notice.target} onClose={() => setNotice(null)} />}
     </span>
   );
 }

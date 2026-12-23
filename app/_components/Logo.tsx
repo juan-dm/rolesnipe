@@ -23,7 +23,7 @@ export function LogoMark({ className = "h-7 w-7" }: { className?: string }) {
 
 export function Logo() {
   return (
-    <span className="inline-flex items-center gap-1.5 text-forest sm:gap-2">
+    <span className="inline-flex items-center gap-1.5 text-forest sm:gap-2 dark:text-foreground">
       <LogoMark className="h-6 w-6 sm:h-7 sm:w-7" />
       <span className="text-xl font-extrabold sm:text-[1.4rem] leading-none tracking-tight">rolesnipe</span>
     </span>

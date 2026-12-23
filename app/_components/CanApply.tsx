@@ -25,7 +25,7 @@ export function CanApply({ job, variant }: { job: EligibilityFields; variant: "c
     return (
       <p className="rounded-lg border border-dashed border-foreground/30 p-3 text-sm">
         <Link href={state.status === "signed-out" ? "/signin" : "/account"} className="font-medium underline">
-          Sign in and fill your profile
+          {state.status === "signed-out" ? "Sign in and fill your profile" : "Fill in your profile"}
         </Link>{" "}
         to see if you can apply.
       </p>

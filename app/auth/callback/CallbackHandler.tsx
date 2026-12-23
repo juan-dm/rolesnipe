@@ -1,40 +1,117 @@
 "use client";
-// Finishes sign-in. The Supabase browser client sees ?code=… in the address
-// and swaps it for a session (the PKCE exchange); getSession() waits for that
-// to finish. Then we go to the page the visitor came from, but only if it is a
-// path on our own site (lib/safe-redirect.ts).
+// Finishes sign-in. The Supabase browser client sees ?code=… in the address and
+// swaps it for a session (the PKCE exchange); AuthProvider waits for that. Then:
+//   - a plain sign-in goes to the page it came from;
+//   - a sign-in from the sign-up panel first saves the job that was waiting and,
+//     if the profile is empty, asks three questions (ProfileStep).
+// We only ever go to a path on our own site (lib/safe-redirect.ts). The waiting
+// job and page stay in sessionStorage until we leave, so a reload can't lose them.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { profileIsEmpty } from "../../../lib/account/new-for-you";
+import { PENDING_SAVE_KEY, readPendingSave, type PendingSave } from "../../../lib/account/pending-save";
+import type { Profile } from "../../../lib/account/profile";
 import { NEXT_KEY, safeNextPath } from "../../../lib/safe-redirect";
 import { getBrowserClient } from "../../../lib/supabase-browser";
+import { useAuth } from "../../_components/AuthProvider";
+import { GoogleButton } from "../../_components/GoogleButton";
+import { useSignup } from "../../_components/SignupProvider";
+import { ProfileStep } from "./ProfileStep";
+
+type Waiting = { next: string; job: PendingSave | null };
+
+function readWaiting(): Waiting {
+  const fromAddress = new URLSearchParams(window.location.search).get("next");
+  return {
+    next: safeNextPath(fromAddress ?? sessionStorage.getItem(NEXT_KEY)),
+    job: readPendingSave(sessionStorage.getItem(PENDING_SAVE_KEY)),
+  };
+}
+
+function forgetWaiting() {
+  sessionStorage.removeItem(NEXT_KEY);
+  sessionStorage.removeItem(PENDING_SAVE_KEY);
+}
 
 export function CallbackHandler() {
   const router = useRouter();
-  const [failed, setFailed] = useState(false);
+  const { user, loading, savedIds, savedFailed, saveJob } = useAuth();
+  const { land } = useSignup();
+  const [failed, setFailed] = useState<Waiting | null>(null);
+  const [step, setStep] = useState<(Waiting & { job: PendingSave; hasRow: boolean }) | null>(null);
+  const started = useRef(false);
+  const userId = user?.id ?? null;
+  // Save only once the saved list has been read: a read that ends after the save would hide it again.
+  const listKnown = savedIds !== null || savedFailed;
+
+  function leave({ next, job }: Waiting, saved: boolean) {
+    forgetWaiting();
+    if (job) land({ jobId: job.id, saved });
+    router.replace(next);
+  }
 
   useEffect(() => {
-    const fromAddress = new URLSearchParams(window.location.search).get("next");
-    const next = safeNextPath(fromAddress ?? sessionStorage.getItem(NEXT_KEY));
-    sessionStorage.removeItem(NEXT_KEY);
-    getBrowserClient()
-      .auth.getSession()
-      .then(({ data }) => {
-        if (data.session) router.replace(next);
-        else setFailed(true);
-      });
-  }, [router]);
+    if (loading) return;
+    const waiting = readWaiting();
+    if (started.current) {
+      if (!userId) router.replace(waiting.next); // signed out during the questions
+      return;
+    }
+    const { job } = waiting;
+    if (!userId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFailed(waiting);
+      return;
+    }
+    if (job && !listKnown) return;
+    started.current = true;
+    if (!job) return leave(waiting, false);
 
-  if (failed) {
+    async function finish(job: PendingSave, userId: string) {
+      const [error, profile] = await Promise.all([
+        savedIds?.has(job.id) ? null : saveJob(job),
+        // Row level security limits this to the signed-in user's own row.
+        getBrowserClient().from("profiles").select("grad_year, languages, countries, role_families").eq("user_id", userId).maybeSingle(),
+      ]);
+      // Unsaved: go back and say so. Unreadable profile: we can't tell if it is empty, so don't ask.
+      const empty = !profile.error && (!profile.data || profileIsEmpty(profile.data as Profile));
+      if (error || !empty) return leave(waiting, !error);
+      setStep({ ...waiting, job, hasRow: profile.data !== null });
+    }
+    void finish(job, userId);
+    // Runs once per sign-in (`started`), when everything it reads is there.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, userId, listKnown]);
+
+  // Left through the header instead of a button: nothing waits any more.
+  useEffect(
+    () => () => {
+      if (started.current) forgetWaiting();
+    },
+    [],
+  );
+
+  if (step && userId) {
+    return <ProfileStep userId={userId} hasRow={step.hasRow} job={step.job} onDone={() => leave(step, true)} />;
+  }
+  if (failed && !userId) {
     return (
-      <p className="text-sm">
-        Sign-in didn&apos;t finish.{" "}
-        <Link href="/signin" className="underline">
-          Try again
+      <div className="mx-auto flex w-full max-w-md flex-col gap-5 sm:py-8">
+        <h1 className="display text-balance text-3xl sm:text-4xl">Sign-in didn&apos;t finish</h1>
+        <p className="text-sm text-muted">
+          {failed.job ? <>“{failed.job.title}” isn&apos;t saved yet. Try again and it will be.</> : "Nothing was changed. You can try again."}
+        </p>
+        <GoogleButton next={failed.next} job={failed.job} />
+        <Link href={failed.next} onClick={forgetWaiting} className="inline-flex min-h-11 items-center self-start text-sm font-semibold underline underline-offset-4">
+          {failed.job ? "Back to the role" : "Back to where you were"}
         </Link>
-        .
-      </p>
+      </div>
     );
   }
-  return <p className="text-sm opacity-70">Signing you in…</p>;
+  return (
+    <p role="status" className="text-sm text-muted">
+      Signing you in…
+    </p>
+  );
 }

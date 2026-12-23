@@ -19,7 +19,7 @@ The day-by-day history is in [build-log.md](build-log.md). Search it when you ne
 
 ## Next action
 Order set by Juan on 23 Dec. One at a time, top first.
-1. **Signup benefit:** give people a clear reason to sign in. Not designed yet: propose two or three options, Juan picks.
+1. **Signup benefit:** built on branch `signup-benefit`, waiting for Juan to try the preview and say yes. After the merge, sign in once on the live site from a Save and check that the job is there. `npm run metrics` shows how many see the panel and how many continue.
 2. **AI extraction on Cloudflare Workers AI (Llama 3.3 70B):** check that the free quota covers a day's new jobs, score it on dev and dev2 against v3 and the local rules, and switch only if it beats the local rules. Needs the Cloudflare token, steps below.
 3. **Fix the description search timeouts**, any time before marketing (Juan, 23 Dec). New visitors type words nobody has searched lately, which is when it times out and finds fewer jobs. Likely cause and evidence: what-broke.md, 23 Dec. The fix probably changes the database function, so it needs a migration and Juan's yes. Done when a set of fresh searches on the live site gives no timeout in the logs.
 4. **Marketing:** the launch push, see "Before announcing it". `npm run metrics` gives the weekly numbers.

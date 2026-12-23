@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AuthHeader } from "./_components/AuthHeader";
 import { Logo } from "./_components/Logo";
 import { AuthProvider } from "./_components/AuthProvider";
+import { SignupProvider } from "./_components/SignupProvider";
 import { INDEXABLE, SITE_URL } from "../lib/public/site";
 import "./globals.css";
 
@@ -49,30 +50,32 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-dvh flex-col">
         <AuthProvider>
-          <header>
-            <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4">
-              <Link href="/" aria-label="RoleSnipe home">
-                <Logo />
+          <SignupProvider>
+            <header>
+              <nav className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4">
+                <Link href="/" aria-label="RoleSnipe home">
+                  <Logo />
+                </Link>
+                <div className="flex items-center gap-3 whitespace-nowrap text-sm sm:gap-5">
+                  <Link href="/search" className="hover:underline">
+                    Search
+                  </Link>
+                  <Link href="/jobs" className="hover:underline">
+                    Roles
+                  </Link>
+                  <AuthHeader />
+                </div>
+              </nav>
+            </header>
+            <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</div>
+            <footer className="border-t border-rule px-4 py-6 text-center text-xs text-muted">
+              Listings come from companies&apos; own public job boards. We use automated rules and earlier AI results.
+              Details can be missing or wrong. Check the original posting before you apply.{" "}
+              <Link href="/privacy" className="underline">
+                Privacy
               </Link>
-              <div className="flex items-center gap-3 whitespace-nowrap text-sm sm:gap-5">
-                <Link href="/search" className="hover:underline">
-                  Search
-                </Link>
-                <Link href="/jobs" className="hover:underline">
-                  Roles
-                </Link>
-                <AuthHeader />
-              </div>
-            </nav>
-          </header>
-          <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</div>
-          <footer className="border-t border-rule px-4 py-6 text-center text-xs text-muted">
-            Listings come from companies&apos; own public job boards. We use automated rules and earlier AI results.
-            Details can be missing or wrong. Check the original posting before you apply.{" "}
-            <Link href="/privacy" className="underline">
-              Privacy
-            </Link>
-          </footer>
+            </footer>
+          </SignupProvider>
         </AuthProvider>
       </body>
     </html>

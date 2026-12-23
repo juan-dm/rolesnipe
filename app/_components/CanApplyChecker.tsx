@@ -12,6 +12,7 @@ import { runCheck, searchHref, type CheckInput, type CheckJob, type Tally } from
 import { LANGUAGE_NAMES } from "../../lib/public/jobs";
 import { getBrowserClient } from "../../lib/supabase-browser";
 import { useAuth } from "./AuthProvider";
+import { ChoiceChip } from "./ChoiceChip";
 import { ProfileProvider, useProfile } from "./ProfileProvider";
 
 const LANGUAGE_CODES = Object.keys(LANGUAGE_NAMES);
@@ -81,8 +82,6 @@ function Checker({ jobs }: { jobs: CheckJob[] }) {
   }
 
   const sentence = `You can apply to ${result.possible} of ${result.total} open roles.`;
-  const chip =
-    "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-rule bg-background px-4 text-sm peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foreground";
 
   return (
     <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
@@ -110,10 +109,9 @@ function Checker({ jobs }: { jobs: CheckJob[] }) {
           <legend className="text-sm font-semibold">Languages you speak</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {LANGUAGE_CODES.map((code) => (
-              <label key={code} className="relative">
-                <input type="checkbox" checked={languages.includes(code)} onChange={() => toggleLanguage(code)} className="peer sr-only" />
-                <span className={chip}>{LANGUAGE_NAMES[code]}</span>
-              </label>
+              <ChoiceChip key={code} type="checkbox" checked={languages.includes(code)} onChange={() => toggleLanguage(code)}>
+                {LANGUAGE_NAMES[code]}
+              </ChoiceChip>
             ))}
           </div>
           <p className="mt-2 text-xs text-muted">Pick none to see every language.</p>
@@ -126,16 +124,9 @@ function Checker({ jobs }: { jobs: CheckJob[] }) {
               { value: false, label: "No" },
               { value: true, label: "Yes" },
             ].map((option) => (
-              <label key={option.label} className="relative">
-                <input
-                  type="radio"
-                  name="check-visa"
-                  checked={needsVisa === option.value}
-                  onChange={() => change({ needsVisa: option.value })}
-                  className="peer sr-only"
-                />
-                <span className={chip}>{option.label}</span>
-              </label>
+              <ChoiceChip key={option.label} type="radio" name="check-visa" checked={needsVisa === option.value} onChange={() => change({ needsVisa: option.value })}>
+                {option.label}
+              </ChoiceChip>
             ))}
           </div>
         </fieldset>

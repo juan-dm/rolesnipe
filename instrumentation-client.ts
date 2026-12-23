@@ -1,8 +1,9 @@
 // Next.js runs this file in the browser before the page becomes interactive.
-// It starts PostHog as an anonymous counter of page views, searches and Apply clicks. /privacy describes exactly this setup,
+// It starts PostHog as an anonymous counter of page views, searches,
+// Apply clicks and two sign-up steps (panel seen, Continue pressed). /privacy describes exactly this setup,
 // and tests/account/privacy.test.ts fails if these options or the code around them change.
 import posthog from "posthog-js";
-import { anonymizeEvent, type COUNTED } from "./lib/analytics";
+import { anonymizeEvent, SIGNUP_PANEL_SEEN, type COUNTED } from "./lib/analytics";
 
 const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
@@ -16,7 +17,7 @@ if (key) {
     person_profiles: "never", // no person records, so an identify call would do nothing
     capture_pageview: "history_change", // count the first load and every client-side navigation
     capture_pageleave: false,
-    autocapture: false, // no clicks, except the Apply count below
+    autocapture: false, // no clicks, except the two counted below
     rageclick: false,
     capture_dead_clicks: false,
     capture_heatmaps: false,
@@ -33,9 +34,8 @@ if (key) {
     before_send: anonymizeEvent,
   });
 
-  // Counts one search or Apply click: the name only, never the words or the job. Sent at once
-  // as a beacon (a request the browser finishes even if the page closes), because both can
-  // take the visitor to another page.
+  // Counts one thing: the name only, never the words or the job. Sent at once as a beacon (a request
+  // the browser finishes even if the page closes), because most of these lead to another page.
   const count = (name: (typeof COUNTED)[number]) => posthog.capture(name, {}, { transport: "sendBeacon", send_instantly: true });
 
   // A search: a form marked data-track="search", sent with something typed in it.
@@ -51,5 +51,11 @@ if (key) {
   document.addEventListener("click", onClick);
   document.addEventListener("auxclick", (event) => {
     if (event.button === 1) onClick(event); // the middle button opens a new tab
+  });
+
+  // Signing up from a Save button: how often the panel opens, and how often its Google button is pressed.
+  document.addEventListener(SIGNUP_PANEL_SEEN, () => count("signup_panel"));
+  document.addEventListener("click", ({ target }) => {
+    if (target instanceof Element && target.closest('button[data-track="signup_continue"]')) count("signup_continue");
   });
 }

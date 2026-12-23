@@ -980,3 +980,12 @@ Use multilingual rules with no external model, read-only CLI by default and a pr
 - **Options considered:** Count page views of `/search` (also fires for filters, paging and every job opened); a database function for the save totals (needs a migration, and the script can add them up).
 - **Visits:** the browser sends no session id in cookieless mode; PostHog's server adds one (`cookieless-manager.ts` in their repo: a new session after 30 minutes without activity, and a new visitor each day). So visits and their channel can be counted, weekly unique people can't.
 - **Cost:** removed saves and deleted accounts leave no trace, so the save numbers are minimums. We can't see which jobs or words are popular.
+
+### 2026-12-23: A sign-up panel on Save, and three questions after sign-in
+- **Decision (Juan):** pressing Save while signed out opens a panel with the reason to sign in (a shortlist, application tracking, "New for you this week") and one Google button. After sign-in the job is saved and the person is back at it. PostHog also counts two sign-up steps: panel shown, and Google button pressed in it.
+- **Where the questions are:** graduation year, languages and countries are asked on the sign-in return page (`/auth/callback`), only after a Save, only if the profile was read and is empty. The job is saved first, so skipping or closing loses nothing.
+- **How the job survives the trip to Google:** its id, title, company and link wait in session storage (`lib/account/pending-save.ts`), next to the return page. Both are removed on return. No schema change: the save and the profile use the same tables and access rules as before.
+- **Options considered:** a second pop-up on the job page (two in a row, and it would sit on top of the job sheet on phones); asking before sign-in (more steps before the reward); saving jobs in the browser without an account (two lists to merge later).
+- **Why a native `<dialog>`:** on phones the job itself opens in a modal dialog, which makes everything outside it unclickable. Only another modal dialog can appear above it.
+- **If the save fails:** the person still returns to the job, with a message to press Save again. If the profile can't be read, no questions are asked, so existing answers are never overwritten.
+- **Cost:** the counts are visits, not people. The questions aren't counted, so we can't see how many skip them.
