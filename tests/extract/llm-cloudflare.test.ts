@@ -1,0 +1,148 @@
+// Tests for the Cloudflare client (lib/extract/llm-cloudflare.ts) and the offline
+// scoring loop (lib/eval/offline.ts), with made-up replies. No request is sent.
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { neuronsToday, readOffline, unanswered, type OfflineAnswer } from "../../lib/eval/offline";
+import { RateLimitError, TransientError } from "../../lib/extract/llm";
+import { createCloudflareLlm, LLAMA_MODEL, MAX_OUTPUT_TOKENS, neurons, readBody } from "../../lib/extract/llm-cloudflare";
+import { loadPrompt } from "../../lib/extract/prompts";
+import { Limiter } from "../../lib/extract/rate-limit";
+
+const fields = {
+  level: "intern", role_family: "swe", cities: ["Berlin"], work_mode: "hybrid", grad_year_min: null, grad_year_max: null,
+  languages_required: ["en"], duration_months: 6, start_date: null, visa_sponsorship: "not_stated", student_agreement: "not_stated",
+  deadline: null, salary_min: null, salary_max: null, salary_currency: null, salary_period: null, stack: ["Python"],
+};
+const usage = { prompt_tokens: 4000, completion_tokens: 200 };
+const good = (response: unknown = fields) => ({ status: 200, body: { result: { response, usage }, success: true, errors: [] } });
+const refused = (status: number, code: number, message: string) => ({ status, body: { result: null, success: false, errors: [{ code, message }] } });
+const dailyLimit = refused(429, 3036, "You have used up your daily free allocation of 10,000 neurons.");
+
+/** A client whose fetch gives these replies in order, and what it was sent. */
+function client(replies: ({ status: number; body: unknown } | Error)[]) {
+  const sent: { url: string; init: RequestInit }[] = [];
+  const llm = createCloudflareLlm({
+    accountId: "acc", apiToken: "secret-token",
+    fetch: (async (url: string, init: RequestInit) => {
+      sent.push({ url, init });
+      const next = replies.shift();
+      if (!next) throw new Error("no more fake replies");
+      if (next instanceof Error) throw next;
+      return new Response(typeof next.body === "string" ? next.body : JSON.stringify(next.body), { status: next.status });
+    }) as typeof fetch,
+  });
+  return { llm, sent };
+}
+const request = { system: "rules", user: "listing", jsonSchema: { type: "object" } };
+
+describe("the Cloudflare client", () => {
+  test("a good answer: the JSON as text, with its tokens, whether it comes as an object or a string", async () => {
+    const { llm, sent } = client([good(), good(JSON.stringify(fields))]);
+    for (let i = 0; i < 2; i++) {
+      const reply = await llm.generateJson(request);
+      assert.deepEqual(JSON.parse(reply.text ?? ""), fields);
+      assert.equal(reply.problem, null);
+      assert.deepEqual(reply.usage, { inputTokens: 4000, outputTokens: 200, thinkingTokens: 0 });
+    }
+    assert.ok(sent[0].url.endsWith(`/accounts/acc/ai/run/${LLAMA_MODEL}`));
+    const body = JSON.parse(String(sent[0].init.body));
+    assert.deepEqual(body.response_format, { type: "json_schema", json_schema: { type: "object" } });
+    assert.equal(body.max_tokens, MAX_OUTPUT_TOKENS);
+  });
+
+  test("an answer that reached the longest length is cut off", () => {
+    const reply = readBody(200, JSON.stringify({ result: { response: "{", usage: { prompt_tokens: 1, completion_tokens: MAX_OUTPUT_TOKENS } } }));
+    assert.match(reply.problem ?? "", /cut off/);
+  });
+
+  test("the daily limit and 'no capacity right now' are both a 429, told apart by Cloudflare's code", async () => {
+    const { llm } = client([dailyLimit, refused(429, 3040, "Capacity temporarily exceeded, please try again.")]);
+    await assert.rejects(llm.generateJson(request), (err) => err instanceof RateLimitError && err.kind === "per_day" && err.limit === 10_000);
+    await assert.rejects(llm.generateJson(request), TransientError);
+  });
+
+  test("timeouts, lost connections and server errors may pass if tried again", async () => {
+    const timeout = new Error("The operation timed out");
+    timeout.name = "TimeoutError";
+    const { llm } = client([timeout, refused(408, 3007, "Request timeout"), { status: 502, body: "<html>Bad gateway</html>" }]);
+    for (let i = 0; i < 3; i++) await assert.rejects(llm.generateJson(request), TransientError);
+  });
+
+  test("a wrong token stops the run, and the token is never in the message", async () => {
+    const { llm } = client([refused(401, 10000, "Authentication error")]);
+    await assert.rejects(llm.generateJson(request), (err: Error) =>
+      !(err instanceof TransientError) && !(err instanceof RateLimitError) && err.message === "Cloudflare 401 (10000): Authentication error");
+  });
+
+  test("a model that couldn't follow the schema is an unusable answer, not a crash", () => {
+    assert.match(readBody(400, JSON.stringify({ errors: [{ code: 5024, message: "JSON Mode couldn't be met" }] })).problem ?? "", /JSON Mode/);
+  });
+
+  test("neurons follow the published price", () => {
+    assert.equal(Math.round(neurons({ inputTokens: 1_000_000, outputTokens: 1_000_000, thinkingTokens: 0 })), 26_668 + 204_805);
+  });
+});
+
+describe("scoring without the database", () => {
+  const now = () => new Date("2026-12-23T21:00:00Z");
+  const listings = [1, 2, 3].map((job_id) => ({ job_id, split: "dev", text: `Title: job ${job_id}` }));
+  function run(replies: Parameters<typeof client>[0], extra: { neuronsUsedToday?: number; neuronCap?: number } = {}) {
+    const { llm, sent } = client(replies);
+    const saved: OfflineAnswer[] = [];
+    const limiter = new Limiter({ requestsPerMinute: 60, requestsPerDay: Infinity, usedToday: 0, sleep: async () => {} });
+    const summary = readOffline(listings, {
+      llm, limiter, prompt: loadPrompt("v3"), save: (answer) => saved.push(answer),
+      neuronsUsedToday: extra.neuronsUsedToday ?? 0, neuronCap: extra.neuronCap ?? 9_700, now,
+    });
+    return { summary, saved, sent };
+  }
+
+  test("each answer is saved with the model, its tokens and its neurons", async () => {
+    const { summary, saved } = run([good(), good(), good()]);
+    assert.equal((await summary).done, 3);
+    const { provider, model, level, input_tokens, output_tokens, neurons: used, read_at } = saved[0];
+    assert.deepEqual(
+      { provider, model, level, input_tokens, output_tokens, used, read_at },
+      { provider: "cloudflare", model: LLAMA_MODEL, level: "intern", input_tokens: 4000, output_tokens: 200, used: 147.6, read_at: "2026-12-23T21:00:00.000Z" },
+    );
+  });
+
+  test("broken JSON is asked for once more, then saved as a failed read with both tries counted", async () => {
+    const { summary, saved } = run([good("{oops"), good("{oops"), good("{oops"), good(), good()]);
+    const result = await summary;
+    assert.deepEqual([result.done, result.failed], [2, 1]);
+    assert.match(saved[0].error ?? "", /wasn't JSON/);
+    assert.equal(saved[0].input_tokens, 8000);
+    assert.equal(saved[1].tries, 2);
+  });
+
+  test("the daily limit stops the run: earlier answers stay, the current listing gets none", async () => {
+    const { summary, saved, sent } = run([good(), dailyLimit]);
+    assert.equal((await summary).stopReason, "daily_limit");
+    assert.deepEqual(saved.map((answer) => answer.job_id), [1]);
+    assert.equal(sent.length, 2);
+  });
+
+  test("it stops by itself before the free allowance runs out", async () => {
+    const { summary, saved } = run([good(), good(), good()], { neuronsUsedToday: 9_500, neuronCap: 9_700 });
+    assert.equal((await summary).stopReason, "neuron_cap");
+    assert.equal(saved.length, 1);
+  });
+
+  test("server errors leave the listing for the next run", async () => {
+    const down = { status: 503, body: "{}" };
+    const { summary, saved } = run([down, down, down, good(), good()]);
+    assert.equal((await summary).postponed, 1);
+    assert.deepEqual(saved.map((answer) => answer.job_id), [2, 3]);
+  });
+
+  test("the next run carries on from what has no answer, in the set asked for", () => {
+    const all = [...listings, { job_id: 9, split: "test", text: "" }];
+    assert.deepEqual(unanswered(all, "dev", [{ job_id: 2 }]).map((listing) => listing.job_id), [1, 3]);
+  });
+
+  test("today's neurons are counted from 00:00 UTC", () => {
+    const at = (read_at: string, used: number) => ({ read_at, neurons: used }) as OfflineAnswer;
+    assert.equal(neuronsToday([at("2026-12-22T23:59:00Z", 5), at("2026-12-23T00:01:00Z", 7)], now()), 7);
+  });
+});

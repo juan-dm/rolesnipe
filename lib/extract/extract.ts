@@ -44,11 +44,15 @@ export type Extraction =
   | { ok: true; fields: Fields; usage: Usage; tries: number }
   | { ok: false; error: string; usage: Usage; tries: number };
 
-export async function extractJob(
-  listing: Listing,
-  deps: { llm: Llm; limiter: Limiter; prompt: Prompt },
-): Promise<Extraction> {
-  const request = { system: deps.prompt.instructions, user: listingText(listing), jsonSchema: deps.prompt.jsonSchema };
+type Deps = { llm: Llm; limiter: Limiter; prompt: Prompt };
+
+export async function extractJob(listing: Listing, deps: Deps): Promise<Extraction> {
+  return extractText(listingText(listing), deps);
+}
+
+/** The same for a listing already in listingText()'s form, as evals/data/listings.jsonl holds it. */
+export async function extractText(text: string, deps: Deps): Promise<Extraction> {
+  const request = { system: deps.prompt.instructions, user: text, jsonSchema: deps.prompt.jsonSchema };
   let usage = NO_USAGE;
   let problem = "";
   for (let attempt = 1; attempt <= TRIES; attempt++) {
