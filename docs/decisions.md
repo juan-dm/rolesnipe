@@ -987,5 +987,5 @@ Use multilingual rules with no external model, read-only CLI by default and a pr
 - **How the job survives the trip to Google:** its id, title, company and link wait in session storage (`lib/account/pending-save.ts`), next to the return page. Both are removed on return. No schema change: the save and the profile use the same tables and access rules as before.
 - **Options considered:** a second pop-up on the job page (two in a row, and it would sit on top of the job sheet on phones); asking before sign-in (more steps before the reward); saving jobs in the browser without an account (two lists to merge later).
 - **Why a native `<dialog>`:** on phones the job itself opens in a modal dialog, which makes everything outside it unclickable. Only another modal dialog can appear above it.
-- **If the save fails:** the person still returns to the job, with a message to press Save again. If the profile can't be read, no questions are asked, so existing answers are never overwritten.
+- **If the save fails:** the person still returns to the job, with a message to reload the page and press Save. If the profile can't be read, no questions are asked, so existing answers are never overwritten.
 - **Cost:** the counts are visits, not people. The questions aren't counted, so we can't see how many skip them.
