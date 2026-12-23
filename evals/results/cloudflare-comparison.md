@@ -19,7 +19,18 @@ Roadmap task A3. Prompt v3 unchanged, answers read on 23 December 2026. Same lab
 
 One listing is 2 points, so one listing apart is a tie. Bold: ahead of the local rules by more than that.
 
-**No verdict yet.** The roadmap goes on to the test set (A4) only if Llama beats the local rules on level, role family and languages. On dev it's clearly ahead on level and languages, and tied on role family. Dev2 decides.
+**No verdict yet.** Dev was used to choose the request format, so it can't decide. Dev2 does, by the rule below.
+
+## The pass rule
+
+Written on 23 December 2026, before Llama read any dev2 listing, and approved by Juan. The model goes on to the test set (A4) only if all four hold on dev2, against the local rules' scores there:
+
+| On dev2 (49 listings) | Local rules | Llama needs |
+|---|---|---|
+| Level | 46 | 47 or more |
+| Languages | 24 | 25 or more |
+| Level, role family and languages all right | 19 | 20 or more |
+| Role family | 40 | 39 or more (at most one listing worse) |
 
 **Where Llama is worse than the rules:** it sometimes adds something the listing doesn't say. It added a language in 4 of 50 listings (the rules: 0) and claimed visa sponsorship once where the listing doesn't state it. The rules leave gaps instead. A language that isn't required could put someone off a job they can apply for.
 
