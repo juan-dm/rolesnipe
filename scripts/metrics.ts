@@ -1,8 +1,9 @@
 // The weekly numbers, as totals: npm run metrics
 // Saves come from our database; visits, searches, Apply clicks and the sign-up panel from PostHog. Read-only.
 import { loadEnvFile } from "node:process";
+import { regularsByWeek } from "../lib/metrics";
 import { readAll } from "../lib/crawler/store";
-import { lastWeeks, regularsByWeek, saversByWeek } from "../lib/metrics";
+import { lastWeeks, saversByWeek } from "../lib/metrics";
 import { SITE_URL } from "../lib/public/site";
 import { createAdminClient } from "../lib/supabase-admin";
 
