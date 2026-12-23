@@ -1,20 +1,50 @@
 # Roadmap
 
-Product work as small tasks, for Juan and the agents. [night-shift.md](night-shift.md) says how the 2:00 agent uses it. [status.md](status.md) says where the build is: its "Next action" order still holds, and this file splits it into tasks. One change: status.md lists the weekly email under "Before announcing it". Here it comes a month after the launch (B2, B3), because a weekly email with one or two jobs in it would put people off.
+Product work as small tasks, for Juan and the agents. [night-shift.md](night-shift.md) says how the 2:00 agent uses it. [status.md](status.md) says where the build is.
 
-**Current phase: A.**
+**Current phase: A.** User numbers, and the user goals of each phase, are private and not in this file.
+
+## This week: until Sunday 3 January 2027
+
+Approved by Juan on 23 December.
+
+| Goal | Start | Tasks |
+| --- | --- | --- |
+| **150 core tech roles live** | 104 roles from 37 companies | A9, A10, A14 |
+| **The Cloudflare model scored on dev and dev2** | not started | A2, A3 |
+| **The home page opens on tech roles** | opens on everything | A18 |
+| **The search timeout fix is ready:** written, tested and waiting for Juan's yes | cause known | A15 |
+
+**Core tech** means intern, graduate and junior roles in software engineering, data, AI, product, and forward deployed or solutions engineering. Count it with:
+
+```sql
+select count(*) from public_jobs
+where level in ('intern','graduate','junior')
+  and role_family in ('swe','ai','data','product','fde_solutions');
+```
+
+Each Sunday the night shift compares the result with the goal, says why, and proposes one ambitious goal for the next week in a `[Goal]` pull request. Merging it is Juan's approval.
+
+### Past weeks
+
+| Week to | Goal | Result | Why |
+| --- | --- | --- | --- |
+
+## How tasks work
 
 - **Agent alone:** an agent can take it from start to an open pull request. Nothing goes live until Juan merges.
 - **Needs Juan:** a decision, a dashboard, money, a change to the live database, or another AI model.
 - A task is done when the pull request with its number is merged. A pull request closed without merging is a no.
+- Someone has a task when there is an open branch or pull request with its number. `night/` branches are the night shift's, the rest are Juan's.
+- If Juan changes direction, this file changes the same day.
 - Sizes: S is a small change in one place, M touches several files and needs new tests. Split anything bigger.
 - Numbers marked (e) are estimates.
 
-## Phase A: more tech jobs, read correctly (now to the end of January 2027)
+## Phase A: more tech jobs, read correctly (now to about 10 January 2027)
 
 **Goal:** a student looking for a tech job finds enough open roles to come back, and the site knows which languages each one needs.
 
-**Finished when:** 200 open core tech roles are shown (104 on 23 December), and the required languages are right on at least 80% of the test listings (49% today). Core tech means software engineering, data, AI, product, and forward deployed or solutions engineering.
+**Finished when:** 200 open core tech roles are shown (104 on 23 December), and the required languages are right on at least 80% of the test listings (49% today).
 
 **Change direction if:** two batches of companies add under 15 core tech roles each. Then the missing jobs sit on systems we can't read, and the next step is A25 instead of more companies.
 
@@ -64,16 +94,19 @@ Product work as small tasks, for Juan and the agents. [night-shift.md](night-shi
 
 Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Recruitee, Teamtailor and Workable. Pick companies likely to hire interns, graduates or juniors in tech. A company's own website is a new site: read its robots.txt and terms first, or find the board without it. A9 to A13 change the same file, so only one of them is open at a time.
 
-**A9. Batch 4: UK** · agent alone · M
-- Goal: 25 to 40 more companies.
-- Done when: `data/companies.csv` has them, `npm run check-boards` has confirmed each board, and the pull request lists each one with its country, system and open early-career tech roles.
+**A9. Batch 4: most open tech roles first** · agent alone · M
+- Goal: the biggest step towards the week's number.
+- Done when: `data/companies.csv` has 30 or more new companies from any of the five countries, each with at least one core tech role open today and 25 or more between them. `npm run check-boards` has confirmed each board. The pull request lists each one with its country, system and number of core tech roles, and the expected new total.
 - Depends on: nothing.
 
-**A10. Batch 5: Germany and the Netherlands** · agent alone · M. Same goal and "done when" as A9. Depends on: A9 merged.
+**A10. Batch 5: the next best** · agent alone · M. Same goal and "done when" as A9. Depends on: A9 merged.
 
-**A11. Batch 6: France and Spain** · agent alone · M. Same goal and "done when" as A9. Depends on: A10 merged.
+**A11. Batch 6: UK, Germany and the Netherlands** · agent alone · M
+- Goal: employers that hire students every year, even with nothing open today.
+- Done when: as A9, but a company counts if it had an intern, graduate or junior tech role in the past year, with a link that shows it.
+- Depends on: A10 merged.
 
-**A12. Batch 7: US companies and scale-ups with offices in the five countries** · agent alone · M. Same goal and "done when" as A9. Depends on: A11 merged.
+**A12. Batch 7: France and Spain** · agent alone · M. Same goal and "done when" as A11. Depends on: A11 merged.
 
 **A13. Second look at the companies we can't read** · agent alone · S
 - Goal: some of the 27 with no known system may have moved to one we read.
@@ -81,8 +114,8 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 - Depends on: no other company pull request being open.
 
 **A14. Load a batch** · needs Juan (live database), once per batch
-- Goal: the new companies' jobs appear.
-- Done when: Juan has merged the batch and said yes to `npm run load-companies`, and the next day's health check is clean.
+- Goal: the new companies' jobs appear the same day.
+- Done when: Juan has merged the batch and said yes to `npm run load-companies`, the new boards have been read, the core tech count is written on the pull request, and the next health check is clean.
 - Depends on: the batch.
 
 ### Faster and clearer
@@ -183,15 +216,15 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 - Done when: the site runs on its own domain, `/privacy` names who runs it and has a working contact address that is read daily, the "Before promotion" list in privacy-launch.md is done, and Save → Google → saved works on the live site.
 - Depends on: A32.
 
-**Launch check.** Phase B starts when A7, A16, A31 and A33 are done and the phase's two numbers are reached. If the AI doesn't beat the local rules, Juan decides whether to start without it.
+**Launch check.** Phase B starts as soon as A7, A16, A31 and A33 are done and the phase's two numbers are reached, whatever the date. If the AI doesn't beat the local rules, Juan decides whether to start without it.
 
-## Phase B: the first 100 regular users (February to May 2027)
+## Phase B: the first regular users (from the launch check)
 
 **Goal:** people who try it have a reason to come back each week.
 
-**Finished when:** 100 regular users.
+**Finished when:** the weekly email is live, B1 to B7 are done, and Juan says the phase's user goal is reached.
 
-**Change direction if:** after eight weeks, fewer than 1 in 5 people who signed up come back in a later week. Then stop adding ways in and ask ten of them why.
+**Change direction if:** people try it and don't come back. Then stop adding features and ask ten of them why.
 
 **B1. Pages for "English is enough"** · agent alone · M
 - Goal: answer what our first visitors search for, such as tech internships in Germany in English.
@@ -248,18 +281,16 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 - Done when: Juan has said yes, it ran, and the shown jobs are unchanged.
 - Depends on: B10.
 
-## Phase C: 100 to 1,000 regular users (June to November 2027)
+## Phase C: people bring people
 
-**Goal:** people bring other people, in the autumn hiring season.
+**Goal:** it grows without a push from us, in time for the autumn 2027 hiring season.
 
-**Finished when:** 1,000 regular users.
-
-**Change direction if:** at the end of September there are under 300. Then keep the one source of visitors that works best and drop the rest.
+**Finished when:** Juan says the phase's user goal is reached.
 
 Split these into smaller tasks when the phase starts.
 
 - **C1. Match agent on the site** · needs Juan. With limits per person and logged use. Depends on: B9 beating the filters.
-- **C2. Public profiles: design** · needs Juan. Off by default, hidden from search engines, showing studies, skills and totals. Never company names or rejections. Depends on: 100 regular users.
+- **C2. Public profiles: design** · needs Juan. Off by default, hidden from search engines, showing studies, skills and totals. Never company names or rejections. Depends on: phase B finished.
 - **C3. Public profiles: build** · agent alone up to a pull request. Depends on: C2.
 - **C4. Autumn company batches** · agent alone, loading needs Juan. Repeat A9 to A12 in August and September.
 - **C5. Workday, if A25 said yes** · needs Juan.
