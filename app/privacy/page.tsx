@@ -35,7 +35,7 @@ export default function PrivacyPage() {
         <li>Saved jobs include a job ID, title, company, link, status, application date and any notes you enter.
           We record when you save or update data. A saved job can stay in your tracker after the listing closes.</li>
         <li>We count how many people save a job for the first time each week, and how many come back to save in a later
-          week. We keep only the totals.</li>
+          week. We work this out from the saved jobs above and look only at the totals.</li>
         <li>Other visitors can see a total when at least three people save a job. We do not show who saved it.</li>
       </ul>
       <p>
