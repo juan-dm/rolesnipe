@@ -2,7 +2,7 @@
  * Which job and which companies the homepage shows off. Plain functions, no
  * React or database: tested in tests/public/hero.test.ts.
  */
-import { earlyCareer, ROLES, type PublicJob } from "./jobs";
+import { earlyCareer, isTechRole, ROLES, type PublicJob } from "./jobs";
 
 /** How much of the "can I apply?" story a job tells: one point per stated fact. */
 export function eligibilityScore(job: PublicJob): number {
@@ -112,12 +112,11 @@ export function pickHeroPool(jobs: PublicJob[], limit = 12, min = 10): PublicJob
 
 export type CompanyCount = { slug: string; name: string; count: number };
 
-/** The companies with the most early-career jobs, most first (ties by name). */
+/** The companies with the most early-career tech jobs, most first (ties by name). */
 export function topCompanies(jobs: PublicJob[], limit: number): CompanyCount[] {
-  const families = new Set<string>(ROLES.map((role) => role.family));
   const bySlug = new Map<string, CompanyCount>();
   for (const job of earlyCareer(jobs)) {
-    if (!families.has(job.role_family)) continue;
+    if (!isTechRole(job)) continue;
     const found = bySlug.get(job.company_slug);
     if (found) found.count += 1;
     else bySlug.set(job.company_slug, { slug: job.company_slug, name: job.company_name, count: 1 });

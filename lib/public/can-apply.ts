@@ -8,7 +8,7 @@
  */
 import { EMPTY_PROFILE } from "../account/profile";
 import { checkEligibility, type EligibilityJob, type Mark } from "./eligibility";
-import { earlyCareer, ROLES, type PublicJob, type RoleFamily } from "./jobs";
+import { earlyCareer, isTechRole, ROLES, type PublicJob, type RoleFamily } from "./jobs";
 
 /** What the widget ships to the browser for each job: only what the check reads. */
 export type CheckJob = EligibilityJob & { role_family: RoleFamily };
@@ -24,9 +24,9 @@ export function toCheckJob(job: PublicJob): CheckJob {
   };
 }
 
-/** The early-career jobs, slimmed for the widget. */
+/** The early-career tech jobs, slimmed for the widget. */
 export function checkJobs(jobs: PublicJob[]): CheckJob[] {
-  return earlyCareer(jobs).map(toCheckJob);
+  return earlyCareer(jobs).filter(isTechRole).map(toCheckJob);
 }
 
 export type CheckInput = { gradYear: number | null; languages: string[]; needsVisa: boolean };
@@ -62,7 +62,7 @@ export type CheckResult = {
 const COUNTRY_LABELS: Record<string, string> = { GB: "United Kingdom", ES: "Spain", DE: "Germany", FR: "France", NL: "Netherlands" };
 
 // The role names are long for a narrow bar row.
-const SHORT_ROLE_LABELS: Partial<Record<RoleFamily, string>> = { ai: "AI and machine learning", fde_solutions: "Solutions engineering", growth_gtm: "Growth and sales" };
+const SHORT_ROLE_LABELS: Partial<Record<RoleFamily, string>> = { ai: "AI and machine learning", fde_solutions: "Solutions engineering" };
 
 export function runCheck(input: CheckInput, jobs: CheckJob[]): CheckResult {
   const kept = jobs.filter((job) => markFor(input, job) !== "no");
@@ -72,7 +72,7 @@ export function runCheck(input: CheckInput, jobs: CheckJob[]): CheckResult {
   const byCountry = Object.keys(COUNTRY_LABELS)
     .map((code) => ({ key: code, label: COUNTRY_LABELS[code], count: kept.filter((job) => job.countries.includes(code)).length }))
     .sort((a, b) => b.count - a.count);
-  const byFamily = ROLES.map((role) => ({ key: role.family, label: SHORT_ROLE_LABELS[role.family] ?? role.label, count: kept.filter((job) => job.role_family === role.family).length })).sort(
+  const byFamily = ROLES.filter((role) => isTechRole({ role_family: role.family })).map((role) => ({ key: role.family, label: SHORT_ROLE_LABELS[role.family] ?? role.label, count: kept.filter((job) => job.role_family === role.family).length })).sort(
     (a, b) => b.count - a.count,
   );
 
@@ -87,12 +87,11 @@ export function runCheck(input: CheckInput, jobs: CheckJob[]): CheckResult {
   };
 }
 
-/** The /search address with the same filters (the search page's URL contract: year, lang, visa). */
+/** The /search address with the same filters (the search page's URL contract: group, year, lang, visa). */
 export function searchHref(input: CheckInput): string {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams({ group: "tech" });
   if (input.gradYear !== null) params.set("year", String(input.gradYear));
   for (const code of input.languages) params.append("lang", code);
   if (input.needsVisa) params.set("visa", "1");
-  const query = params.toString();
-  return query ? `/search?${query}` : "/search";
+  return `/search?${params.toString()}`;
 }

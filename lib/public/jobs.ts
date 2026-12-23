@@ -85,6 +85,21 @@ export const ROLES = [
 
 export type Role = (typeof ROLES)[number];
 
+/**
+ * The site opens on tech roles; growth and sales are one tap away. An address
+ * says which with ?group=. An address without it (every link shared before
+ * 24 Dec 2026) keeps showing every role, "other" included.
+ */
+export type RoleGroup = "tech" | "growth";
+export const GROUP_FAMILIES: Record<RoleGroup, readonly RoleFamily[]> = {
+  tech: ["swe", "ai", "data", "product", "fde_solutions"],
+  growth: ["growth_gtm"],
+};
+
+export function isTechRole(job: Pick<PublicJob, "role_family">): boolean {
+  return GROUP_FAMILIES.tech.includes(job.role_family);
+}
+
 export function roleBySlug(slug: string): Role | undefined {
   return ROLES.find((role) => role.slug === slug);
 }
@@ -169,8 +184,10 @@ export type Filters = {
   needsVisa: boolean;
   /** Only these ways of working; empty means any. */
   modes: WorkMode[];
-  /** Only these role families; empty means any. */
+  /** Only these role families; empty means any in `group`. */
   roles: RoleFamily[];
+  /** Tech roles, or growth and sales; null: every role. Ticked `roles` win over it. */
+  group: RoleGroup | null;
   /** Only jobs in these countries (ISO codes GB, ES, DE, FR, NL); empty means any. */
   countries: string[];
   /** Only jobs in these cities (city slugs, see citySlug); empty means any. */
@@ -190,6 +207,7 @@ export const NO_FILTERS: Filters = {
   needsVisa: false,
   modes: [],
   roles: [],
+  group: null,
   countries: [],
   cities: [],
   closesInDays: null,
@@ -206,6 +224,7 @@ function many(value: string | string[] | undefined): string[] {
 export function parseFilters(raw: RawParams): Filters {
   const year = Number(many(raw.year)[0]);
   const closes = Number(many(raw.closes)[0]);
+  const group = many(raw.group)[0];
   return {
     levels: many(raw.level).filter((level): level is Level => EARLY_LEVELS.includes(level as Level)),
     gradYear: Number.isInteger(year) && year >= 2000 && year <= 2100 ? year : null,
@@ -213,6 +232,7 @@ export function parseFilters(raw: RawParams): Filters {
     needsVisa: many(raw.visa)[0] === "1",
     modes: many(raw.mode).filter((mode): mode is WorkMode => WORK_MODES.includes(mode as WorkMode)),
     roles: many(raw.role).filter((role): role is RoleFamily => ROLES.some((r) => r.family === role)),
+    group: group === "tech" || group === "growth" ? group : null,
     countries: many(raw.country).map((code) => code.toUpperCase()).filter((code) => (COUNTRIES as readonly string[]).includes(code)),
     // Same city spelled two ways in the address counts once.
     cities: [...new Set(many(raw.city).map(citySlug).filter(Boolean))],
@@ -221,7 +241,23 @@ export function parseFilters(raw: RawParams): Filters {
   };
 }
 
-/** True when any filter changes the list (for the "reset" link). */
+/** The role families the filters keep, or null for all of them. */
+function familiesOf(filters: Filters): readonly RoleFamily[] | null {
+  if (filters.roles.length > 0) return filters.roles;
+  return filters.group === null ? null : GROUP_FAMILIES[filters.group];
+}
+
+/** The group the list really shows: ticked roles can leave the address's own group. Null: roles from both, or every role. */
+export function shownGroup(filters: Filters): RoleGroup | null {
+  const families = familiesOf(filters);
+  if (families === null) return null;
+  for (const group of ["tech", "growth"] as const) {
+    if (families.every((family) => GROUP_FAMILIES[group].includes(family))) return group;
+  }
+  return null;
+}
+
+/** True when any filter changes the list (for the "reset" link). The group isn't one: it says which list you're in. */
 export function isFiltered(filters: Filters): boolean {
   return (
     filters.levels.length > 0 ||
@@ -266,6 +302,7 @@ function addDays(date: string, days: number): string {
 /** `today` as "YYYY-MM-DD". A job whose deadline has passed is left out, whatever the filters. */
 export function applyFilters(jobs: PublicJob[], filters: Filters, today: string): PublicJob[] {
   const levels = filters.levels.length > 0 ? filters.levels : EARLY_LEVELS;
+  const families = familiesOf(filters);
   const closesBy = filters.closesInDays === null ? null : addDays(today, filters.closesInDays);
   const kept = jobs.filter((job) => {
     if (!levels.includes(job.level)) return false;
@@ -279,7 +316,7 @@ export function applyFilters(jobs: PublicJob[], filters: Filters, today: string)
     if (filters.languages.length > 0 && !job.languages_required.every((code) => filters.languages.includes(code))) return false;
     if (filters.needsVisa && job.visa_sponsorship !== "yes") return false;
     if (filters.modes.length > 0 && !filters.modes.includes(job.work_mode)) return false;
-    if (filters.roles.length > 0 && !filters.roles.includes(job.role_family)) return false;
+    if (families !== null && !families.includes(job.role_family)) return false;
     if (filters.countries.length > 0 && !job.countries.some((code) => filters.countries.includes(code))) return false;
     if (filters.cities.length > 0 && !job.cities.some((city) => filters.cities.includes(citySlug(city)))) return false;
     // A deadline window only matches jobs that state a deadline (like visa and work mode).
