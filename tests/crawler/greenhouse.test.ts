@@ -96,11 +96,13 @@ describe("where a Greenhouse job is", () => {
     assert.deepEqual(place("Dublin or Remote (EEA)", [{ name: "Berlin" }])[0], ["DE"]);
     assert.deepEqual(place("Heidelberg or Warsaw, Poland", [{ name: "Berlin" }])[0], ["DE"]);
     for (const [location, office, country] of [
-      ["Granada", "Madrid", "ES"], ["Remote - Granada", "Madrid", "ES"], ["Erlangen, BY", "Berlin", "DE"], ["Hilversum, NH", "Amsterdam", "NL"], ["Sabadell, CT", "Madrid", "ES"],
+      ["Granada", "Madrid", "ES"], ["Remote - Granada", "Madrid", "ES"], ["Erlangen, BY", "Berlin", "DE"], ["Hilversum, NH", "Amsterdam", "NL"], ["Sabadell, CT", "Madrid", "ES"], ["Pamplona, NA", "Madrid", "ES"], ["Santa Cruz de Tenerife, CN", "Madrid", "ES"], ["Ireland, U.K. & EU", "London", "GB"],
       ["Niederlande, Polen", "Amsterdam", "NL"], ["Großbritannien, Italien", "London", "GB"], ["Pays-Bas, Belgique", "Amsterdam", "NL"], ["Heidelberg, Warsaw, Poland", "Berlin", "DE"], ["Guildford, Berlin, Germany", "London", "GB"],
     ]) assert.ok((place(location, [{ name: office }])[0] as string[]).includes(country), location);
     assert.deepEqual(place("Granada, Spain", [{ name: "London" }])[0], ["ES"]);
-    assert.deepEqual(place("Southfield, MI", [{ name: "London" }]), [[], true]);
+    // So a US town we don't know also needs its country, or a job in it stays as before.
+    assert.deepEqual(place("Southfield, MI", [{ name: "London" }]), [["GB"], true]);
+    assert.deepEqual(place("Southfield, MI, United States", [{ name: "London" }]), [[], true]);
     assert.deepEqual(place("Atlanta, GA, United States", [{ name: "London" }]), [[], true]);
     assert.deepEqual(place("Somewhere new, Atlantis", [{ name: "Berlin" }])[0], ["DE"]);
     assert.deepEqual(place("Amsterdam, North Holland, Netherlands", [{ name: "London" }]), [["NL"], false]);

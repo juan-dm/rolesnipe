@@ -248,11 +248,9 @@ const OUR_NAMES = new Map<string, Country>([
 const SHARED_NAMES = new Map<string, Country>([
   ["cambridge", "GB"], ["birmingham", "GB"], ["newcastle", "GB"], ["reading", "GB"], ["nice", "FR"],
 ]);
-// Codes of German, Dutch and Spanish regions that are also a US state or another
-// country: "Erlangen, BY" isn't Belarus and "Hilversum, NH" isn't New Hampshire.
-const REGION_CODES = new Set(["BW", "BY", "BE", "BB", "HE", "MV", "NI", "NW", "SL", "SN", "ST", "SH", "TH", "NH", "UT", "NB", "GE", "FL", "GR", "LI", "ZE", "CT", "MD", "GA", "AN", "AR", "AS", "CL", "CM", "MC", "PV", "VC"]);
 const OUR_COUNTRY = /^(united kingdom|uk|u\.k\.|gb|england|scotland|wales|northern ireland|spain|espana|germany|deutschland|france|(the )?netherlands|nederland)$/;
 const REGION = /\b(europe|european union|emea|eu|eea|dach|benelux)\b/;
+const ONLY_REGION = new RegExp(`^${REGION.source}$`);
 // More than one place in a part, or one of ours inside a longer name.
 const JOINED = /[&+·]|(^|\s)(or|and|oder|und|ou|et|o|y|of|en)(\s|$)/;
 const OURS_INSIDE = /\b(GB|UK|ES|DE|FR|NL|U\.K|England|(?<!New South )Wales|Mannheim|Tarragona|Lincolnshire)\b/;
@@ -283,7 +281,8 @@ export function isClearPlace(text: string): boolean {
         if (unknown && !country) return false; // "Guildford, Berlin": two places
       } else if (ABROAD_COUNTRIES.has(name) || (code && (OTHER_CODES.has(part) || NORTH_AMERICA_CODE.test(`,${part}`)))) {
         abroad = true;
-        country = !(code && REGION_CODES.has(part));
+        // After a town we don't know, a code can be a region of ours: "Erlangen, BY", "Pamplona, NA".
+        country = ABROAD_COUNTRIES.has(name) || shared !== null;
         america ||= NORTH_AMERICA_REGION.test(name) || NORTH_AMERICA_WORD.test(name) || name === "u.s." || NORTH_AMERICA_CODE.test(`,${part}`);
       } else if (ABROAD_CITIES.has(name)) {
         if (unknown) return false; // "Heidelberg, Warsaw": two places
@@ -291,7 +290,7 @@ export function isClearPlace(text: string): boolean {
         country = false;
       } else if (REGION.test(name)) {
         // "Warsaw, Poland (EMEA)" is one place. "US, EMEA" is two.
-        if (!abroad || !country || america) return false;
+        if (!ONLY_REGION.test(name) || !abroad || !country || america) return false;
       } else {
         if (JOINED.test(name) || OURS_INSIDE.test(part)) return false;
         shared = SHARED_NAMES.get(name) ?? shared;
