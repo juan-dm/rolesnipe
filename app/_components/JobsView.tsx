@@ -4,11 +4,11 @@
 // static. `jobs` is the page's whole early-career set; the filters narrow it.
 import { connection } from "next/server";
 import { applyFilters, citiesOf, parseFilters, type PublicJob } from "../../lib/public/jobs";
-import { toListJob } from "../../lib/public/my-list";
 import type { HideableGroup } from "./FilterForm";
 import { FilterRail } from "./FilterRail";
 import { JobCard } from "./JobCard";
 import { MyList, MyListItem } from "./MyList";
+import { toListJob } from "../../lib/public/my-list";
 import { ProfileProvider } from "./ProfileProvider";
 import { SavedCountsProvider } from "./SavedCounts";
 
