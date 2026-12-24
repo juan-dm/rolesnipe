@@ -73,3 +73,7 @@ npm run dev                  # then open http://localhost:3000
 ```
 
 `npm run check` runs the tests, the linter and the type check. They need no keys. The database's structure is in `supabase/migrations/`.
+
+## Credits
+
+Some of the job board addresses in [`data/companies.csv`](data/companies.csv) come from [europe-tech-internships-2027](https://github.com/wiks-sq/europe-tech-internships-2027) by wiks-sq, shared under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We took only the board addresses and checked each one. Their rows name the list in the `source` column. Every job comes from the company's own feed.
