@@ -4,7 +4,8 @@
  * `saved_jobs` (supabase/migrations/20261219200000_create_user_tables.sql) or
  * `privacy_requests` (20261222223000_privacy_requests.sql), which holds
  * reply addresses and is for the server only. Also after changing `active_weeks`
- * (20261224010000_active_weeks.sql), which nobody may read from the website.
+ * (20261224010000_active_weeks.sql), which nobody may read from the website,
+ * or `followed_companies` (20261225010000_followed_companies.sql).
  *
  * Run: npm run rls-check
  *
@@ -167,6 +168,31 @@ async function main() {
       }
     }
 
+    // Followed companies: each person reads, adds and removes only their own.
+    const noFollows = (await admin.from("followed_companies").select("company_id").limit(1)).error;
+    if (noFollows?.code === "PGRST205") console.log("SKIP  followed companies: the table isn't there yet (roadmap, B17)");
+    else {
+      const some = await admin.from("companies").select("id").order("id").limit(2);
+      const [one, two] = (some.data ?? []).map((row) => row.id as number);
+      check("B can follow a company", (await asB.from("followed_companies").insert({ user_id: b.id, company_id: one })).error === null);
+      check("A can follow a company", (await asA.from("followed_companies").insert({ user_id: a.id, company_id: one })).error === null);
+      const mine = await asA.from("followed_companies").select("user_id");
+      check("A sees only their own follows", mine.data?.length === 1 && mine.data[0].user_id === a.id);
+      const asOther = await asA.from("followed_companies").insert({ user_id: b.id, company_id: two });
+      check("A can't follow as B (row level security, 42501)", asOther.error?.code === "42501");
+      const change = await asA.from("followed_companies").update({ user_id: b.id }).eq("user_id", a.id);
+      check("A can't hand a follow to B (permission denied, 42501)", change.error?.code === "42501");
+      await asA.from("followed_companies").delete().eq("user_id", b.id);
+      const left = await admin.from("followed_companies").select("company_id").eq("user_id", b.id);
+      check("A can't remove B's follow", left.data?.length === 1);
+      const own = await asA.from("followed_companies").delete().eq("company_id", one).select("company_id");
+      check("A can unfollow", own.error === null && own.data?.length === 1);
+      const anonRead = await signedOut.from("followed_companies").select("company_id");
+      check("signed out can't read follows (permission denied, 42501)", anonRead.error?.code === "42501");
+      const anonWrite = await signedOut.from("followed_companies").insert({ user_id: a.id, company_id: one });
+      check("signed out can't follow (permission denied, 42501)", anonWrite.error?.code === "42501");
+    }
+
     // B's rows survived all of the above, checked with the admin client.
     const bProfileLeft = await admin.from("profiles").select("grad_year").eq("user_id", b.id).single();
     check("B's profile is unchanged", bProfileLeft.data?.grad_year === 2027);
@@ -195,6 +221,8 @@ async function main() {
       check("cleanup: no test saved jobs left", leftJobs.error === null && leftJobs.data?.length === 0);
       const leftWeeks = await admin.from("active_weeks").select("week").in("user_id", createdIds);
       if (!leftWeeks.error) check("cleanup: no active weeks left", leftWeeks.data.length === 0);
+      const leftFollows = await admin.from("followed_companies").select("company_id").in("user_id", createdIds);
+      if (!leftFollows.error) check("cleanup: no follows left", leftFollows.data.length === 0);
     }
   }
 

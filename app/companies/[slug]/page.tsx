@@ -4,8 +4,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { JobsView } from "../../_components/JobsView";
+import { FollowButton } from "../../_components/FollowButton";
 import { CompanyLogo } from "../../_components/CompanyLogo";
 import { CompanyStats } from "../../_components/CompanyStats";
+import { FOLLOWS_ON } from "../../../lib/account/follows";
 import { earlyCareer, safeHttpUrl, statsOf } from "../../../lib/public/jobs";
 import { companyPageText } from "../../../lib/public/page-text";
 import { getCompany, getPublicJobs } from "../../../lib/public/queries";
@@ -56,6 +58,11 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
               </>
             )}
           </p>
+          {FOLLOWS_ON && (
+            <div className="mt-3 min-h-11 sm:min-h-9">
+              <FollowButton company={{ id: company.id, name: company.name, slug: company.slug }} />
+            </div>
+          )}
         </div>
       </header>
       {jobs.length === 0 ? (

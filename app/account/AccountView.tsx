@@ -3,11 +3,13 @@
 // straight through the public key (row level security makes sure it can only
 // be your row), and the delete button. Your profile is used to build filter
 // links (lib/account/profile.ts); it is never sent to any AI.
+import { FollowedCompanies } from "./FollowedCompanies";
 import { PrivacyRequests } from "./PrivacyRequests";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "../_components/AuthProvider";
+import { FOLLOWS_ON } from "../../lib/account/follows";
 import {
   EMPTY_PROFILE,
   GRAD_YEARS,
@@ -17,6 +19,9 @@ import {
 } from "../../lib/account/profile";
 import { LANGUAGE_NAMES, ROLES } from "../../lib/public/jobs";
 import { getBrowserClient } from "../../lib/supabase-browser";
+
+/** What goes with the account, as said next to the delete button. */
+const KEPT = FOLLOWS_ON ? "profile, saved jobs and followed companies" : "profile and saved jobs";
 
 /** Adds the value to the list, or removes it if it is already there. */
 function toggle(list: string[], value: string): string[] {
@@ -81,7 +86,7 @@ export function AccountView() {
   }
 
   async function deleteAccount() {
-    if (!window.confirm("Delete your account, profile and saved jobs? This can't be undone.")) return;
+    if (!window.confirm(`Delete your account, ${KEPT}? This can't be undone.`)) return;
     setMessage(null);
     const db = getBrowserClient();
     const { data } = await db.auth.getSession();
@@ -141,10 +146,11 @@ export function AccountView() {
           {message && <span className="text-sm">{message}</span>}
         </div>
       </form>
+      {FOLLOWS_ON && <FollowedCompanies key={`follows ${user.id}`} userId={user.id} />}
       <PrivacyRequests key={user.id} />
       <section className="border-t border-foreground/15 pt-6">
         <h2 className="text-lg font-medium">Delete my account and data</h2>
-        <p className="mt-1 text-sm opacity-80">Removes your account, profile and saved jobs. For older analytics records, see the <Link className="underline" href="/privacy">privacy notice</Link> before deleting.</p>
+        <p className="mt-1 text-sm opacity-80">Removes your account, {KEPT}. For older analytics records, see the <Link className="underline" href="/privacy">privacy notice</Link> before deleting.</p>
         <button
           type="button"
           onClick={() => void deleteAccount()}
