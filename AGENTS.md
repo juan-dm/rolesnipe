@@ -26,7 +26,7 @@ Everything else is yours to decide.
 - Before the first request to a new site, read its robots.txt and terms, and nothing else. If either forbids the access, make no request.
 - Secrets stay in `.env.local`. Never print or commit them, or anything in `private/` and `CLAUDE.local.md`.
 - Full job descriptions stay off public pages and out of logs. Never print rows from `privacy_requests`.
-- PostHog counts page views, searches, Apply clicks, and the sign-up panel (seen, and "Continue with Google" pressed) anonymously: no user ids, no search text, no job, no other clicks. Gemini stays off (`docs/privacy-launch.md`).
+- PostHog counts page views, searches, Apply clicks, sign-up steps (panel seen, "Continue with Google" pressed, new account made) and the answer to one question after a first save, "Where did you hear about us?", anonymously: no user ids, no search text, no job, no other clicks. Gemini stays off (`docs/privacy-launch.md`).
 - A new AI feature needs terms that allow it, logged token use, and limits per user if visitors can trigger it.
 
 ## Sharing work with the night shift

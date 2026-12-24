@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PendingSave } from "../../lib/account/pending-save";
 import { safeHttpUrl } from "../../lib/public/jobs";
 import { useAuth } from "./AuthProvider";
+import { canAskHeardFrom, FirstSaveNotice } from "./FirstSaveNotice";
 import { SavedNotice } from "./SavedNotice";
 import { preloadPanel, useSignup } from "./SignupProvider";
 
@@ -18,7 +19,7 @@ export function SaveButton({ job, returnTo }: { job: PendingSave; returnTo?: str
   const { ask, landing, takeLanding } = useSignup();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ saved: boolean; target: Element } | null>(null);
+  const [notice, setNotice] = useState<{ saved: boolean; first: boolean; target: Element } | null>(null);
   const spot = useRef<HTMLSpanElement>(null);
 
   // Back from sign-in, and this is the job: go to it and say how the save went.
@@ -32,7 +33,7 @@ export function SaveButton({ job, returnTo }: { job: PendingSave; returnTo?: str
       if (!spot.current?.closest("dialog")) spot.current?.scrollIntoView({ block: "center" });
       // Behind an open sheet the message would be hidden: the button inside the sheet shows it.
       if (sheet && !sheet.contains(spot.current)) return;
-      if (takeLanding(job.id)) setNotice({ saved: landed.saved, target: sheet ?? document.body });
+      if (takeLanding(job.id)) setNotice({ saved: landed.saved, first: landed.first && canAskHeardFrom(), target: sheet ?? document.body });
     });
     return () => cancelAnimationFrame(frame);
   }, [landed, shown, job.id, takeLanding]);
@@ -56,16 +57,25 @@ export function SaveButton({ job, returnTo }: { job: PendingSave; returnTo?: str
       </button>
     );
   }
-  const message = notice && <SavedNotice saved={notice.saved} target={notice.target} onClose={() => setNotice(null)} />;
+  const closeNotice = () => {
+    // The message had the keyboard: give it back to this button instead of the top of the page.
+    if (document.activeElement?.closest('section[aria-label="Saved"]')) spot.current?.querySelector("button")?.focus({ preventScroll: true });
+    setNotice(null);
+  };
+  const message =
+    notice && (notice.first ? <FirstSaveNotice target={notice.target} onClose={closeNotice} /> : <SavedNotice saved={notice.saved} target={notice.target} onClose={closeNotice} />);
   // Without the saved list we can't tell Save from Saved, so there is no button. The message still shows.
   if (savedIds === null) return savedFailed ? <span ref={spot}>{message}</span> : null;
   const saved = savedIds.has(job.id);
 
   async function toggle() {
+    const first = !saved && savedIds?.size === 0;
     setBusy(true);
     setNotice(null);
-    setError(await (saved ? unsaveJob(job.id) : saveJob(job)));
+    const problem = await (saved ? unsaveJob(job.id) : saveJob(job));
+    setError(problem);
     setBusy(false);
+    if (first && !problem && canAskHeardFrom()) setNotice({ saved: true, first, target: spot.current?.closest("dialog:modal") ?? document.body });
   }
 
   return (

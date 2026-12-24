@@ -10,8 +10,8 @@ import { safeNextPath } from "../../lib/safe-redirect";
 import { useAuth } from "./AuthProvider";
 
 type PanelProps = { job: PendingSave; returnTo: string; onClose: () => void };
-/** The job someone was brought back to, and whether it was saved. */
-export type Landing = { jobId: number; saved: boolean };
+/** The job someone was brought back to, whether it was saved, and whether it's the first one they saved. */
+export type Landing = { jobId: number; saved: boolean; first: boolean };
 
 type Signup = {
   ask: (job: PendingSave, returnTo: string) => void;
