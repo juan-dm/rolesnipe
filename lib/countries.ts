@@ -225,47 +225,73 @@ export function elsewhereInText(text: string): boolean {
   });
 }
 
-// Ways to name our countries that countriesInText doesn't count. The first list
-// can only mean ours. The names in the second exist elsewhere too, so they don't
-// mean ours next to another country or a US state ("Cambridge, MA").
-const UNCOUNTED: [Country, RegExp][] = [
-  ["GB", /\bu\.k\b|(?<!\bnew )\bengland\b|(?<!\bnew south )\bwales\b|\blincolnshire\b|\btyne and wear\b/],
-  ["ES", /\btarragona\b/],
-  ["DE", /\bmannheim\b/],
-];
-const SHARED: [Country, RegExp][] = [
-  ["GB", /\b(cambridge|birmingham|newcastle|reading)\b/],
-  ["FR", /\bnice\b/],
-];
-// Codes in a list, "Remote - UK, DE, FR". Only UK and GB are counted, because "DE" is also Delaware.
-const OUR_CODE = /\b(GB|UK|ES|DE|FR|NL)\b/g;
-const REGION = /\b(europe|european union|emea|eu|dach)\b/;
-const LIST_SEPARATOR = /[;|•/&+·]|\b(?:or|and)\b/i;
+// ---------- Locations that are clear on their own ----------
+
+const ABROAD_COUNTRIES = new Set([
+  ...OTHER_NAMES, ...NORTH_AMERICA_REGIONS, "us", "u.s.", "usa", "united states of america",
+  "new england", "new south wales", // not England, not Wales
+]);
+const ABROAD_CITIES = new Set(OTHER_CITIES);
+const OUR_NAMES = new Map<string, Country>([
+  ...COUNTRIES.flatMap((country) => KEYWORDS[country].map((name): [string, Country] => [name, country])),
+  // Not in KEYWORDS, so countriesInText doesn't count them.
+  ["u.k.", "GB"], ["england", "GB"], ["wales", "GB"], ["south wales", "GB"], ["lincolnshire", "GB"],
+  ["tarragona", "ES"], ["mannheim", "DE"], ["the netherlands", "NL"],
+]);
+// These exist abroad too, so the country after them decides: "Cambridge, MA".
+const SHARED_NAMES = new Map<string, Country>([
+  ["cambridge", "GB"], ["birmingham", "GB"], ["newcastle", "GB"], ["reading", "GB"], ["nice", "FR"],
+]);
+const OUR_COUNTRY = /^(united kingdom|uk|u\.k\.|gb|england|scotland|wales|northern ireland|spain|espana|germany|deutschland|france|(the )?netherlands|nederland)$/;
+const REGION = /\b(europe|european union|emea|eu|eea|dach|benelux)\b/;
+// More than one place in a part, or one of ours inside a longer name.
+const JOINED = /[&+·]|(^|\s)(or|and|oder|und|ou|et|o|y|of|en)(\s|$)/;
+const OURS_INSIDE = /\b(GB|UK|ES|DE|FR|NL|U\.K|England|(?<!New South )Wales|Mannheim|Tarragona|Lincolnshire)\b/;
+const WORK_MODE = /\b(remote|hybrid|on-?site)\b/gi;
 
 /**
- * True if a location could include one of our countries that countriesInText
- * doesn't find: "Remote (UK & US)", "Remote - UK, DE, FR", "Cambridge; New
- * York", "US or Europe". Then something else (the job's office) has to decide.
+ * True if a location is one known place, or a list of them, with nothing left to
+ * guess: "Belgrade, Serbia", "Remote - US", "Berlin, Germany", "London; New York".
+ * Then a job's office adds nothing. False for anything else ("UK & US", "Benelux",
+ * "Headquarter", "London, Paris"), so a text we don't understand never hides a job.
  */
-export function mayIncludeOurs(text: string): boolean {
-  const found = countriesInText(text);
-  const clean = normalise(text);
-  const named = [
-    ...(text.match(OUR_CODE) ?? []).map(countryFromCode),
-    ...PATTERNS.filter(({ pattern }) => pattern.test(clean)).map(({ country }) => country),
-    ...UNCOUNTED.filter(([, pattern]) => pattern.test(clean)).map(([country]) => country),
-    ...text.split(LIST_SEPARATOR).flatMap((place) =>
-      elsewhereInText(place) ? [] : SHARED.filter(([, pattern]) => pattern.test(normalise(place))).map(([country]) => country),
-    ),
-  ];
-  if (named.some((country) => country !== null && !found.includes(country))) return true;
-
-  // "UK & EU" can mean more of our countries than the one it names.
-  return text.split(LIST_SEPARATOR).some((part) => {
-    const words = normalise(part);
-    if (!REGION.test(words)) return false;
-    // America isn't in Europe, so "US & Europe" is two places. "Warsaw, Poland (EMEA)" is one.
-    const america = NORTH_AMERICA_WORD.test(words) || NORTH_AMERICA_CODE.test(part) || NORTH_AMERICA_REGION.test(words);
-    return america || !elsewhereInText(part);
+export function isClearPlace(text: string): boolean {
+  return text.split(/[;|•/]/).every((item) => {
+    const parts = item.replace(WORK_MODE, " ").split(/[,()]|\s[-–]\s|^\s*[-–]|[-–]\s*$/).map((part) => part.trim()).filter(Boolean);
+    const ours = new Set<Country>();
+    let shared: Country | null = null;
+    let abroad = false;
+    let america = false;
+    let unknown = false; // a place we don't know, like "Belgrade"
+    let country = false; // the last part is a country or a US state
+    for (const part of parts) {
+      const name = normalise(part);
+      const code = /^[A-Z]{2}$/.test(part);
+      const our = (code && countryFromCode(part)) || OUR_NAMES.get(name);
+      if (our) {
+        ours.add(our);
+        country = code || OUR_COUNTRY.test(name);
+      } else if (ABROAD_COUNTRIES.has(name) || (code && (OTHER_CODES.has(part) || NORTH_AMERICA_CODE.test(`,${part}`)))) {
+        abroad = true;
+        country = true;
+        america ||= NORTH_AMERICA_REGION.test(name) || NORTH_AMERICA_WORD.test(name) || name === "u.s." || NORTH_AMERICA_CODE.test(`,${part}`);
+      } else if (ABROAD_CITIES.has(name)) {
+        abroad = true;
+        country = false;
+      } else if (REGION.test(name)) {
+        // "Warsaw, Poland (EMEA)" is one place. "US, EMEA" is two.
+        if (!abroad || !country || america) return false;
+      } else {
+        if (JOINED.test(name) || OURS_INSIDE.test(part)) return false;
+        shared = SHARED_NAMES.get(name) ?? shared;
+        // "North Holland" is ours too.
+        for (const found of countriesInText(part)) ours.add(found);
+        unknown = true;
+        country = false;
+      }
+    }
+    if (ours.size > 1 || (ours.size === 1 && (abroad || (shared && !ours.has(shared))))) return false;
+    // We must know which country a place is in, and countriesInText must have counted it.
+    return (!unknown || country) && [...ours].every((found) => countriesInText(item).includes(found));
   });
 }

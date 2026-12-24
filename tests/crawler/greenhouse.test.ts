@@ -89,6 +89,14 @@ describe("where a Greenhouse job is", () => {
       assert.deepEqual(place(wide, four.slice(0, 2))[0], ["GB", "DE"], wide);
     }
     assert.deepEqual(place("Dublin OR Remote (EU)", [{ name: "Berlin" }])[0], ["DE"]);
+    // Words we don't know never hide a job.
+    assert.deepEqual(place("Zürich oder Remote (DACH)", [{ name: "Berlin" }])[0], ["DE"]);
+    assert.deepEqual(place("Bruxelles ou Nice", [{ name: "Paris" }])[0], ["FR"]);
+    assert.deepEqual(place("Remote (UK & Benelux)", [{ name: "London" }, { name: "Amsterdam" }])[0], ["GB", "NL"]);
+    assert.deepEqual(place("Dublin or Remote (EEA)", [{ name: "Berlin" }])[0], ["DE"]);
+    assert.deepEqual(place("Heidelberg or Warsaw, Poland", [{ name: "Berlin" }])[0], ["DE"]);
+    assert.deepEqual(place("Somewhere new, Atlantis", [{ name: "Berlin" }])[0], ["DE"]);
+    assert.deepEqual(place("Amsterdam, North Holland, Netherlands", [{ name: "London" }]), [["NL"], false]);
     assert.deepEqual(place("South Wales or Dublin", [{ name: "London" }])[0], ["GB"]);
     assert.deepEqual(place("Cambridge, UK", four.slice(0, 2)), [["GB"], false]);
     assert.deepEqual(place("Remote (US, DE)", [{ name: "Berlin" }])[0], ["DE"]);
