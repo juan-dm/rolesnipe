@@ -85,14 +85,14 @@ function Checker({ jobs }: { jobs: CheckJob[] }) {
   const answered = hasAnswers(input);
   const ruledOut = result.total - result.possible;
   const sentence = answered
-    ? `Of ${result.total} open tech roles, ${result.saysYes} say yes and ${result.unclear} are unclear.`
+    ? `Of ${result.total} open tech roles, ${result.saysYes} ${result.saysYes === 1 ? "says" : "say"} yes and ${result.unclear} ${result.unclear === 1 ? "is" : "are"} unclear.`
     : `${result.total} open tech roles.`;
   // One answer isn't enough for a posting that asks about the other.
   const missing =
     languages.length === 0 && result.askLanguage > 0
-      ? `${result.askLanguage} of these ask for a language. Add yours to see which ones fit.`
+      ? `${result.askLanguage} of these ${result.askLanguage === 1 ? "asks" : "ask"} for a language. Add yours to see which ones fit.`
       : gradYear === null && result.askYear > 0
-        ? `${result.askYear} of these name a graduation year. Add yours to see which ones fit.`
+        ? `${result.askYear} of these ${result.askYear === 1 ? "names" : "name"} a graduation year. Add yours to see which ones fit.`
         : null;
 
   return (
@@ -178,7 +178,7 @@ function Checker({ jobs }: { jobs: CheckJob[] }) {
             <div aria-hidden="true" className="flex flex-wrap items-end gap-x-10 gap-y-4">
               <div>
                 <span className="numeral block text-7xl tabular-nums sm:text-8xl">{result.saysYes}</span>
-                <span className="mt-1 block text-lg">say yes</span>
+                <span className="mt-1 block text-lg">{result.saysYes === 1 ? "says yes" : "say yes"}</span>
               </div>
               <div className="opacity-85">
                 <span className="numeral block text-5xl tabular-nums sm:text-6xl">{result.unclear}</span>
@@ -190,7 +190,7 @@ function Checker({ jobs }: { jobs: CheckJob[] }) {
               {needsVisa
                 ? "Yes: the posting offers a visa, and nothing we read in it rules you out."
                 : "Yes: the posting asks for your languages or your year, and nothing we read in it rules you out."}{" "}
-              Unclear: we found no answer in the posting{missing && ", or you haven’t told us yet"}.{" "}
+              Unclear: we found no answer in the posting{missing && !needsVisa && ", or you haven’t told us yet"}.{" "}
               {ruledOut > 0 && `${ruledOut} more ${ruledOut === 1 ? "rules" : "rule"} you out. `}
               Few postings give every detail, so read them before you apply.
             </p>
@@ -210,7 +210,7 @@ function Checker({ jobs }: { jobs: CheckJob[] }) {
         </div>
 
         <Link href={href} className="mt-8 inline-flex min-h-12 items-center rounded-full bg-on-forest px-7 font-semibold text-forest hover:opacity-90">
-          {needsVisa ? `See the ${result.sponsoring} that sponsor` : answered ? `See all ${result.possible}` : `See all ${result.total} tech roles`}
+          {needsVisa ? `See the ${result.sponsoring} that ${result.sponsoring === 1 ? "sponsors" : "sponsor"}` : answered ? `See all ${result.possible}` : `See all ${result.total} tech roles`}
         </Link>
       </div>
     </div>

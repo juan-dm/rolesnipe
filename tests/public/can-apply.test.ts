@@ -47,6 +47,13 @@ describe("markFor", () => {
     // The right year doesn't make silence on the visa a yes.
     assert.equal(markFor({ ...need, gradYear: 2027 }, toCheckJob(jobs[0])), "unknown");
   });
+  test("a posting that asks for something the visitor hasn't told us is unclear, not a yes", () => {
+    const both = toCheckJob(job({ id: 9, grad_year_min: 2027, grad_year_max: 2027, languages_required: ["de"] }));
+    assert.equal(markFor({ ...NO_INPUT, gradYear: 2027 }, both), "unknown");
+    assert.equal(markFor({ ...NO_INPUT, languages: ["de"] }, both), "unknown");
+    assert.equal(markFor({ ...NO_INPUT, gradYear: 2027, languages: ["de"] }, both), "yes");
+    assert.equal(markFor({ ...NO_INPUT, gradYear: 2027, languages: ["en"] }, both), "no");
+  });
   test("not needing a visa ignores the visa line", () => {
     assert.notEqual(markFor(NO_INPUT, toCheckJob(jobs[4])), "no");
   });

@@ -42,12 +42,17 @@ export function hasAnswers(input: CheckInput): boolean {
 /**
  * "yes": the posting asks for the visitor's year or languages, and for nothing they
  * don't have. "unknown": we found no answer in it, or it asks for something the visitor
- * hasn't told us. "no": it rules them out. Someone who needs a visa needs a posting that offers one, so silence on that is never a yes.
+ * hasn't told us. "no": it rules them out. Someone who needs a visa needs a posting that
+ * offers one, so then only the posting's word on that counts, and silence is never a yes.
  */
 export function markFor(input: CheckInput, job: CheckJob): Mark {
   const { overall, criteria } = checkEligibility({ ...EMPTY_PROFILE, grad_year: input.gradYear, languages: input.languages }, job);
   if (overall === "no") return "no";
   if (input.needsVisa) return job.visa_sponsorship === "not_stated" ? "unknown" : job.visa_sponsorship;
+  const asksUntold =
+    (input.languages.length === 0 && job.languages_required.length > 0) ||
+    (input.gradYear === null && (job.grad_year_min !== null || job.grad_year_max !== null));
+  if (asksUntold) return "unknown";
   return criteria.some((item) => item.key !== "visa" && item.mark === "yes") ? "yes" : "unknown";
 }
 
