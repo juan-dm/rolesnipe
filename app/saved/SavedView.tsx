@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { moveFields, type MoveFields } from "../../lib/account/board";
+import { localDate } from "../../lib/account/progress";
 import { getBrowserClient } from "../../lib/supabase-browser";
 import { useAuth } from "../_components/AuthProvider";
 import { Board, type BoardRow } from "./Board";
@@ -74,7 +75,7 @@ export function SavedView() {
     async (id: number, to: BoardRow["status"]) => {
       const row = rows?.find((item) => item.id === id);
       if (!row) return false;
-      const fields: MoveFields | null = moveFields(row, to, new Date().toISOString().slice(0, 10));
+      const fields: MoveFields | null = moveFields(row, to, localDate(new Date()));
       return fields ? update(id, fields, "Couldn't move that card. It is back where it was.") : true;
     },
     [rows, update],

@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { BOARD_COLUMNS, columnPosition, groupByStatus, neighbourStatus, STATUS_LABELS, STATUSES, type Status } from "../../lib/account/board";
 import { formatDate, safeHttpUrl, slugify } from "../../lib/public/jobs";
 import { CompanyLogo } from "../_components/CompanyLogo";
+import { ApplicationProgress } from "./ApplicationProgress";
 
 export type BoardRow = {
   id: number;
@@ -232,6 +233,7 @@ export function Board({ rows, message, onMove, onEdit, onRemove }: Props) {
   const rejected = groups.rejected;
   return (
     <div className="flex min-w-0 flex-col gap-4">
+      <ApplicationProgress rows={rows} />
       <p id="board-help" className="text-sm text-muted">
         Drag a card to another column, or use its Move to menu. With a keyboard: focus a card, press Space to pick it up, Left or Right to choose a column, Space to drop, Escape to cancel.
       </p>

@@ -12,8 +12,7 @@ export const metadata: Metadata = { title: "Saved jobs", robots: { index: false,
 
 async function Demo() {
   await connection(); // the dates count back from today
-  const now = new Date();
-  return <DemoBoard cards={demoCards(now)} today={now.toISOString().slice(0, 10)} />;
+  return <DemoBoard cards={demoCards(new Date())} />;
 }
 
 export default function DemoTrackerPage() {
