@@ -6,6 +6,7 @@
  * place, the employment type or the seniority in custom fields
  * ("metadata"), so those are read too.
  */
+import { mayIncludeOurs } from "../countries";
 import { expectList, getOk, required, webUrl } from "./fetch";
 import { placeJob } from "./places";
 import { decodeEntities, htmlToText, isoDate, joinTexts, textOrNull } from "./text";
@@ -46,10 +47,11 @@ export function parseGreenhouse(body: unknown): FeedJob[] {
     const locations = [job.location?.name, ...fieldValues(job, /location/i)];
     const offices = (job.offices ?? []).map((office) => office.location || office.name);
     // An office says which team a job is filed under, not where it is: Databricks
-    // files jobs in Belgrade under Amsterdam. So offices only decide when the
-    // location places nothing at all ("Headquarter", "Hybrid").
+    // files jobs in Belgrade under Amsterdam. So offices only count when the
+    // location places nothing ("Headquarter") or leaves it open ("US or Europe").
     const placed = placeJob(locations.map((text) => ({ text })));
-    const placement = placed.countries.length > 0 || placed.elsewhere ? placed : placeJob(offices.map((text) => ({ text })));
+    const settled = (placed.countries.length > 0 || placed.elsewhere) && !locations.some((text) => text && mayIncludeOurs(text));
+    const placement = settled ? placed : placeJob([...locations, ...offices].map((text) => ({ text })));
     return {
       externalId: required(job.id, "id"),
       title: required(job.title, "title"),

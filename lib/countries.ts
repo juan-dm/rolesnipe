@@ -75,9 +75,8 @@ function normalise(text: string): string {
 }
 
 // A text can list several places: "Barcelona; Cardiff, London or Remote (UK)".
-// We split it into parts and check each part on its own. "&" and "and" only split
-// before a country ("UK & US"), as they are also part of names (Bosnia & Herzegovina).
-const PART_SEPARATOR = /[;|•/]|\bor\b|(?:&|\band\b)(?=\s*(?:[Tt]he )?(?:UK|US|USA|United Kingdom|United States|Canada|Germany|France|Spain|Netherlands)\b)/;
+// We split it into parts and check each part on its own.
+const PART_SEPARATOR = /[;|•/]|\bor\b/;
 
 // Parts in the US or Canada are ignored, so "Paris, TX" or
 // "London, Ontario" don't count as France or the UK.
@@ -223,5 +222,20 @@ export function elsewhereInText(text: string): boolean {
       OTHER_NAME_PATTERN.test(clean) ||
       (code !== undefined && OTHER_CODES.has(code))
     );
+  });
+}
+
+/**
+ * True if a location could still include one of our countries although it also
+ * names a place outside them: "Remote (UK & US)", "New York & London", "US or
+ * Europe". countriesInText finds nothing in these, so something else (the
+ * job's office) has to decide.
+ */
+export function mayIncludeOurs(text: string): boolean {
+  return text.split(PART_SEPARATOR).some((part) => {
+    const clean = normalise(part);
+    return PATTERNS.some(({ pattern }) => pattern.test(clean))
+      ? countriesInText(part).length === 0
+      : /\b(europe|emea|eu)\b/.test(clean) && !elsewhereInText(part);
   });
 }
