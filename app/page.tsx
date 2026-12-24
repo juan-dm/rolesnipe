@@ -16,12 +16,14 @@ import { WhatWeRead } from "./_components/WhatWeRead";
 import { checkJobs } from "../lib/public/can-apply";
 import { pickHeroPool, topCompanies } from "../lib/public/hero";
 import { getPublicJobs } from "../lib/public/queries";
+import { homePreview, shareMetadata } from "../lib/public/share-image";
 
 // `absolute`: the "%s | RoleSnipe" template in layout.tsx doesn't reach a page in the same folder.
 export const metadata: Metadata = {
   title: { absolute: "Tech internships and graduate jobs in Europe | RoleSnipe" },
   description:
     "Find tech internships, graduate and junior jobs in the UK, Spain, Germany, France and the Netherlands, and check which ones you can apply to.",
+  ...shareMetadata(homePreview),
   alternates: { canonical: "/" },
 };
 
