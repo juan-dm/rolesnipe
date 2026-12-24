@@ -7,6 +7,7 @@ import { JobsView } from "../../_components/JobsView";
 import { CompanyLogo } from "../../_components/CompanyLogo";
 import { CompanyStats } from "../../_components/CompanyStats";
 import { earlyCareer, safeHttpUrl, statsOf } from "../../../lib/public/jobs";
+import { companyPageText } from "../../../lib/public/page-text";
 import { getCompany, getPublicJobs } from "../../../lib/public/queries";
 import { companyParams } from "../../../lib/public/static-params";
 
@@ -17,7 +18,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/companies/[slug]">): Promise<Metadata> {
   const company = await getCompany((await params).slug);
   if (!company) return { title: "Not found" };
-  return { title: `${company.name}: internships, graduate and junior roles`, alternates: { canonical: `/companies/${company.slug}` } };
+  const jobs = earlyCareer(await getPublicJobs()).filter((job) => job.company_id === company.id);
+  return { ...companyPageText(company.name, jobs), alternates: { canonical: `/companies/${company.slug}` } };
 }
 
 export default async function CompanyPage({ params, searchParams }: PageProps<"/companies/[slug]">) {

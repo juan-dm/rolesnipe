@@ -2,7 +2,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { citiesOf, earlyCareer, ROLES, roleBySlug } from "../../../lib/public/jobs";
+import { citiesOf, earlyCareer, ROLES, roleBySlug, type Role } from "../../../lib/public/jobs";
+import { rolePageText } from "../../../lib/public/page-text";
 import { getPublicJobs } from "../../../lib/public/queries";
 
 // The six roles are fixed, so every role page is known at build time.
@@ -10,16 +11,20 @@ export function generateStaticParams() {
   return ROLES.map((role) => ({ role: role.slug }));
 }
 
+async function roleJobs(role: Role) {
+  return earlyCareer(await getPublicJobs()).filter((job) => job.role_family === role.family);
+}
+
 export async function generateMetadata({ params }: PageProps<"/jobs/[role]">): Promise<Metadata> {
   const role = roleBySlug((await params).role);
   if (!role) return { title: "Not found" };
-  return { title: `${role.label} internships and graduate roles`, alternates: { canonical: `/jobs/${role.slug}` } };
+  return { ...rolePageText(role, await roleJobs(role)), alternates: { canonical: `/jobs/${role.slug}` } };
 }
 
 export default async function RolePage({ params }: PageProps<"/jobs/[role]">) {
   const role = roleBySlug((await params).role);
   if (!role) notFound();
-  const jobs = earlyCareer(await getPublicJobs()).filter((job) => job.role_family === role.family);
+  const jobs = await roleJobs(role);
   const cities = citiesOf(jobs);
   return (
     <main className="flex flex-col gap-6">
