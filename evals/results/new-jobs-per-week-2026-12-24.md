@@ -25,7 +25,9 @@ New early-career jobs that match each profile, by the week the company posted th
 
 "Any tech" is the five core tech groups: software, data, AI, product, and solutions or forward deployed engineering.
 
-**With what's waiting** counts the same weeks as if three things were already live: the 43 companies of #15, the rule that reads years of experience (#21) and the fix for jobs abroad (#22). It would leave 12 empty weeks of 48, and 18 weeks with three jobs or more. Better, but one person in one country and one field still gets one or two jobs a week.
+**With what's waiting** counts the same weeks as if three things were already live: the 43 companies of #15, the rule that reads years of experience (#21) and the fix for jobs abroad (#22). It would leave 12 empty weeks of 48, and 18 weeks with three jobs or more. Better, but one person in one country and one field still gets between one job in the four weeks and two or three a week.
+
+Batch 5 (#28, 89 more companies) was found after this count and isn't in it. It should raise these numbers, so count again once it is live.
 
 Across the whole site, 28 core tech jobs were posted in the four weeks, from 15 companies: 7, 5, 7 and 9 a week.
 
