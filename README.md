@@ -42,7 +42,7 @@ Scored on 124 listings kept apart for testing. A field counts only when the whol
 
 | Field | Rules, used today | AI, turned off |
 | --- | --- | --- |
-| Level | 85% | 95% |
+| Level | 90% | 95% |
 | Role | 81% | 87% |
 | Cities | 77% | 98% |
 | Languages required | 49% | 95% |
