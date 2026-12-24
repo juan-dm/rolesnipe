@@ -229,7 +229,7 @@ export function elsewhereInText(text: string): boolean {
 // can only mean ours. The names in the second exist elsewhere too, so they don't
 // mean ours next to another country or a US state ("Cambridge, MA").
 const UNCOUNTED: [Country, RegExp][] = [
-  ["GB", /\bu\.k\b|(?<!\bnew )\bengland\b|(?<!\bsouth )\bwales\b|\blincolnshire\b|\btyne and wear\b/],
+  ["GB", /\bu\.k\b|(?<!\bnew )\bengland\b|(?<!\bnew south )\bwales\b|\blincolnshire\b|\btyne and wear\b/],
   ["ES", /\btarragona\b/],
   ["DE", /\bmannheim\b/],
 ];
@@ -260,9 +260,10 @@ export function mayIncludeOurs(text: string): boolean {
   ];
   if (named.some((country) => country !== null && !found.includes(country))) return true;
 
-  return text.split(PART_SEPARATOR).some((part) => {
+  // "UK & EU" can mean more of our countries than the one it names.
+  return text.split(LIST_SEPARATOR).some((part) => {
     const words = normalise(part);
-    if (!REGION.test(words) || countriesInText(part).length > 0) return false;
+    if (!REGION.test(words)) return false;
     // America isn't in Europe, so "US & Europe" is two places. "Warsaw, Poland (EMEA)" is one.
     const america = NORTH_AMERICA_WORD.test(words) || NORTH_AMERICA_CODE.test(part) || NORTH_AMERICA_REGION.test(words);
     return america || !elsewhereInText(part);

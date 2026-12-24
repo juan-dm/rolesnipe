@@ -85,6 +85,11 @@ describe("where a Greenhouse job is", () => {
     assert.deepEqual(place("England & Germany", four.slice(0, 2))[0], ["GB", "DE"]);
     assert.deepEqual(place("Cambridge & New York", [{ name: "London" }])[0], ["GB"]);
     assert.deepEqual(place("London, Mannheim", four.slice(0, 2))[0], ["GB", "DE"]);
+    for (const wide of ["Remote (UK & EU)", "Remote (UK & DACH)", "UK, EMEA"]) {
+      assert.deepEqual(place(wide, four.slice(0, 2))[0], ["GB", "DE"], wide);
+    }
+    assert.deepEqual(place("Dublin OR Remote (EU)", [{ name: "Berlin" }])[0], ["DE"]);
+    assert.deepEqual(place("South Wales or Dublin", [{ name: "London" }])[0], ["GB"]);
     assert.deepEqual(place("Cambridge, UK", four.slice(0, 2)), [["GB"], false]);
     assert.deepEqual(place("Remote (US, DE)", [{ name: "Berlin" }])[0], ["DE"]);
     assert.deepEqual(place("Berlin, DE", [{ name: "Berlin" }, { name: "Amsterdam" }]), [["DE"], false]);
