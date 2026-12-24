@@ -5,7 +5,7 @@
 // someone opened stays in their browser (lib/public/my-list.ts). Signed out: the
 // plain list, no switches.
 import Link from "next/link";
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { emptyMemory, hiddenJobs, hiddenText, MY_LIST_KEY, readMemory, withSeen, type HiddenReason, type ListJob, type MyListMemory } from "../../lib/public/my-list";
 import { useAuth } from "./AuthProvider";
 import { ChoiceChip } from "./ChoiceChip";
@@ -51,6 +51,7 @@ export function MyList({ jobs, openId = null, children }: { jobs: ListJob[]; /**
   const text = useSyncExternalStore(subscribe, stored, () => null);
   const memory = useMemo(() => (userId ? readMemory(text, userId) : emptyMemory("")), [text, userId]);
   const [since, setSince] = useState(() => Date.now());
+  const switches = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (userId && openId !== null) change(userId, (before) => withSeen(before, openId, Date.now()));
@@ -80,7 +81,7 @@ export function MyList({ jobs, openId = null, children }: { jobs: ListJob[]; /**
     <MyListContext value={value}>
       {userId && jobs.length > 0 && (
         <div className="mb-4">
-          <div role="group" aria-label="Your list" className="flex flex-wrap items-center gap-2">
+          <div ref={switches} tabIndex={-1} role="group" aria-label="Your list" className="flex flex-wrap items-center gap-2 outline-none">
             {profileState.status === "no-profile" ? (
               <Link href="/account" className="inline-flex min-h-11 items-center text-sm underline">
                 Fill in your profile to see only roles you can apply to
@@ -104,7 +105,15 @@ export function MyList({ jobs, openId = null, children }: { jobs: ListJob[]; /**
               <>
                 {hiddenText(hidden)}{" "}
                 {hidden.size === jobs.length && "That is every role on this page. "}
-                <button type="button" onClick={() => set({ canApply: false, hideSeen: false })} className="min-h-11 font-semibold text-foreground underline sm:min-h-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    set({ canApply: false, hideSeen: false });
+                    // This button goes away, so keyboard focus moves to the switches.
+                    switches.current?.focus();
+                  }}
+                  className="min-h-11 font-semibold text-foreground underline sm:min-h-0"
+                >
                   Show all
                 </button>
               </>
