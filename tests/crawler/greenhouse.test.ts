@@ -66,6 +66,8 @@ describe("where a Greenhouse job is", () => {
 
   test("a job in several places keeps ours", () => {
     assert.deepEqual(place("London; New York", [{ name: "New York" }]), [["GB"], true]);
+    assert.deepEqual(place("Remote (UK & US)", [{ name: "London" }]), [["GB"], true]);
+    assert.deepEqual(place("Bosnia & Herzegovina", [{ name: "London" }]), [[], true]);
   });
 
   test("the office decides when the location names no place", () => {

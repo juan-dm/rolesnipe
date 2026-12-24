@@ -75,8 +75,9 @@ function normalise(text: string): string {
 }
 
 // A text can list several places: "Barcelona; Cardiff, London or Remote (UK)".
-// We split it into parts and check each part on its own.
-const PART_SEPARATOR = /[;|•/]|\bor\b/;
+// We split it into parts and check each part on its own. "&" and "and" only split
+// before a country ("UK & US"), as they are also part of names (Bosnia & Herzegovina).
+const PART_SEPARATOR = /[;|•/]|\bor\b|(?:&|\band\b)(?=\s*(?:the )?(?:UK|US|USA|United Kingdom|United States|Canada|Germany|France|Spain|Netherlands)\b)/;
 
 // Parts in the US or Canada are ignored, so "Paris, TX" or
 // "London, Ontario" don't count as France or the UK.
