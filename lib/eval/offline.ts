@@ -48,6 +48,24 @@ export function neuronsToday(answers: OfflineAnswer[], now: Date): number {
   return answers.filter((answer) => answer.read_at.slice(0, 10) === today).reduce((sum, answer) => sum + answer.neurons, 0);
 }
 
+/** Half of the 124 test listings: about 8,200 neurons, so one half fits in a day's free allowance. */
+export const TEST_PER_DAY = 62;
+
+/**
+ * The test listings that may be read now (roadmap, A4): one half a day, and only on
+ * a day whose allowance nothing else has used. Throws with the reason when none may.
+ * `answers` is every answer in the model's files, so the day's other use shows.
+ */
+export function testListingsForNow(listings: FrozenListing[], answers: OfflineAnswer[], now: Date): FrozenListing[] {
+  const test = new Set(listings.filter((listing) => listing.split === "test").map((listing) => listing.job_id));
+  const today = answers.filter((answer) => answer.read_at.slice(0, 10) === now.toISOString().slice(0, 10));
+  const readToday = today.filter((answer) => test.has(answer.job_id)).length;
+  if (readToday < today.length) throw new Error("Today's allowance was used for something else. Read the test set after the reset: 00:00 UTC, 01:00 in Spain");
+  const todo = unanswered(listings, "test", answers);
+  if (todo.length > 0 && readToday >= TEST_PER_DAY) throw new Error("Today's half of the test set is read. The rest goes after the reset: 00:00 UTC, 01:00 in Spain");
+  return todo.slice(0, TEST_PER_DAY - readToday);
+}
+
 export function offlineAnswer(llm: Llm, promptVersion: string, jobId: number, result: Extraction, readAt: Date): OfflineAnswer {
   const fields = result.ok ? result.fields : NO_FIELDS;
   return {
@@ -90,6 +108,8 @@ export async function readOffline(
     neuronCap: number;
     /** Listings read at the same time. */
     atOnce?: number;
+    /** Leaves the answers out of the log: nobody looks at the test set's before all are read. */
+    hideAnswers?: boolean;
     now?: () => Date;
     log?: (line: string) => void;
   },
@@ -120,7 +140,7 @@ export async function readOffline(
       if (result.ok) summary.done++;
       else summary.failed++;
       log(
-        `  ${listing.job_id} → ${result.ok ? `${answer.level}, ${answer.role_family}` : `failed: ${result.error}`} ` +
+        `  ${listing.job_id} → ${result.ok ? (options.hideAnswers ? "read" : `${answer.level}, ${answer.role_family}`) : `failed: ${result.error}`} ` +
           `(${answer.input_tokens} in, ${answer.output_tokens} out, ${answer.neurons} neurons)`,
       );
     } catch (err) {

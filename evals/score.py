@@ -203,6 +203,10 @@ def main() -> int:
         print(f"No labels for the {args.split} set yet.")
         return 1
     answers = {answer["job_id"]: answer for answer in load_jsonl(answers_file)}
+    unread = [label for label in labels if label["job_id"] not in answers]
+    if args.split == "test" and unread:
+        print(f"{len(unread)} of the {len(labels)} test listings have no answer yet. The test set is scored once, when all are read.")
+        return 1
     if args.sample:
         labels = [label for label in labels if label["job_id"] in answers]
     if len(labels) < args.min_answered:
