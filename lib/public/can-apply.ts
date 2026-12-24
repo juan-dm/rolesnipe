@@ -3,8 +3,9 @@
  * same ✓/✗/? logic as the job cards) and adds one thing the profile can't
  * hold: "I need a visa". No React, no database: tested in tests/public/can-apply.test.ts.
  *
- * A job counts as "possible" when it is a ✓ or a ? (the posting doesn't say
- * enough to rule you out) and only drops out on a ✗.
+ * Three groups, counted apart: postings that say yes, unclear ones, and postings
+ * that rule you out. The job cards are stricter (✓ needs the year and
+ * the languages both stated); almost no posting states both, so here one is enough.
  */
 import { EMPTY_PROFILE } from "../account/profile";
 import { checkEligibility, type EligibilityJob, type Mark } from "./eligibility";
@@ -33,26 +34,39 @@ export type CheckInput = { gradYear: number | null; languages: string[]; needsVi
 
 export const NO_INPUT: CheckInput = { gradYear: null, languages: [], needsVisa: false };
 
-/** ✓ confirmed, ? possible (the posting doesn't say), ✗ ruled out. */
+/** Has the visitor told us anything yet? Until then there is nothing to compare. */
+export function hasAnswers(input: CheckInput): boolean {
+  return input.gradYear !== null || input.languages.length > 0 || input.needsVisa;
+}
+
+/**
+ * "yes": the posting asks for the visitor's year or languages, and for nothing they
+ * don't have. "unknown": we found no answer in it, or it asks for something the visitor
+ * hasn't told us. "no": it rules them out. Someone who needs a visa needs a posting that
+ * offers one, so then only the posting's word on that counts, and silence is never a yes.
+ */
 export function markFor(input: CheckInput, job: CheckJob): Mark {
-  const verdict = checkEligibility({ ...EMPTY_PROFILE, grad_year: input.gradYear, languages: input.languages }, job);
-  if (verdict.overall === "no") return "no";
-  if (input.needsVisa) {
-    if (job.visa_sponsorship === "no") return "no";
-    if (job.visa_sponsorship === "not_stated") return "unknown";
-  }
-  return verdict.overall;
+  const { overall, criteria } = checkEligibility({ ...EMPTY_PROFILE, grad_year: input.gradYear, languages: input.languages }, job);
+  if (overall === "no") return "no";
+  if (input.needsVisa) return job.visa_sponsorship === "not_stated" ? "unknown" : job.visa_sponsorship;
+  const asksUntold =
+    (input.languages.length === 0 && job.languages_required.length > 0) ||
+    (input.gradYear === null && (job.grad_year_min !== null || job.grad_year_max !== null));
+  if (asksUntold) return "unknown";
+  return criteria.some((item) => item.key !== "visa" && item.mark === "yes") ? "yes" : "unknown";
 }
 
 export type Tally = { key: string; label: string; count: number };
 
 export type CheckResult = {
   total: number;
-  /** Confirmed + possible: the headline number. */
+  /** Everything that isn't ruled out: saysYes + unclear. It's what the search link shows. */
   possible: number;
-  confirmed: number;
-  /** Possible only because the posting doesn't say. */
+  saysYes: number;
   unclear: number;
+  /** Of the possible ones, how many ask for a language, and how many name a graduation year. */
+  askLanguage: number;
+  askYear: number;
   /** Of the possible ones, how many say they sponsor visas (what /search?visa=1 shows). */
   sponsoring: number;
   byCountry: Tally[];
@@ -66,7 +80,7 @@ const SHORT_ROLE_LABELS: Partial<Record<RoleFamily, string>> = { ai: "AI and mac
 
 export function runCheck(input: CheckInput, jobs: CheckJob[]): CheckResult {
   const kept = jobs.filter((job) => markFor(input, job) !== "no");
-  const confirmed = kept.filter((job) => markFor(input, job) === "yes").length;
+  const saysYes = kept.filter((job) => markFor(input, job) === "yes").length;
 
   // A job in two countries counts in both rows, so the rows can add up to more than the headline.
   const byCountry = Object.keys(COUNTRY_LABELS)
@@ -79,8 +93,10 @@ export function runCheck(input: CheckInput, jobs: CheckJob[]): CheckResult {
   return {
     total: jobs.length,
     possible: kept.length,
-    confirmed,
-    unclear: kept.length - confirmed,
+    saysYes,
+    unclear: kept.length - saysYes,
+    askLanguage: kept.filter((job) => job.languages_required.length > 0).length,
+    askYear: kept.filter((job) => job.grad_year_min !== null || job.grad_year_max !== null).length,
     sponsoring: kept.filter((job) => job.visa_sponsorship === "yes").length,
     byCountry,
     byFamily,
