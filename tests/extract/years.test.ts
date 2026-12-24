@@ -16,7 +16,7 @@ test("a line that opens with the years, or says at least, is a requirement too",
 ]));
 
 test("the highest requirement decides, a range counts from its lower end", () => check([
-  ["5 or more years of engineering experience, including 1 year with Go", 5], ["zwei oder mehr Jahre Erfahrung", 2], ["1+ years of Python\n5+ years in software engineering", 5], ["Between 1 and 3 years of experience", 1], ["1.5 years of experience", null],
+  ["5 or more years of engineering experience, including 1 year with Go", 5], ["1 or more years with React and 5 or more years building web applications", 5], ["zwei oder mehr Jahre Erfahrung", 2], ["1+ years of Python\n5+ years in software engineering", 5], ["Between 1 and 3 years of experience", 1], ["1.5 years of experience", null],
 ]));
 
 test("other years aren't a requirement", () => check([

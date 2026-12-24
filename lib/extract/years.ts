@@ -14,11 +14,14 @@ const NUMBER = `(\\d{1,2}|${Object.keys(WORDS).join("|")})`;
 const YEARS = "(?:years?|yrs?|jahre?n?|ans?|anos?|jaar|jaren)";
 // "3 years", "3+ years", "3 or more years", "1-3 years", "1 to 3+ years", "2 bis 4 Jahre", "1 à 3 ans", "between 1 and 3 years".
 // Not after a digit, a dot or a comma ("1.5 years", "2,000 years").
+const OR_MORE = "or more|or over|plus|oder mehr|ou plus|o mas|of meer";
 const AMOUNT = new RegExp(
-  `(?<![\\w.,])${NUMBER} ?\\+? ?(?:(?:-|/|to|or|and|bis|oder|und|a|ou|et|o|y|tot|of|en) ?${NUMBER} ?\\+? ?)?(?:(?:or more|or over|plus|oder mehr|ou plus|o mas|of meer) )?(?:full |volle )?${YEARS}\\b`, "g");
+  `(?<![\\w.,])${NUMBER} ?\\+? ?(?:(?:-|/|to|or|and|bis|oder|und|a|ou|et|o|y|tot|of|en) ?${NUMBER} ?\\+? ?)?(?:(?:${OR_MORE}) )?(?:full |volle )?${YEARS}\\b`, "g");
+
+const AND_UP = new RegExp(`\\+|${OR_MORE}`);
 
 // What makes a line a requirement: it speaks of experience, or it opens with the
-// years ("1 to 2 years in a client-facing role"), or says "3+ years" or "at least 3 years".
+// years ("1 to 2 years in a client-facing role"), or says "3+ years", "3 or more years" or "at least 3 years".
 const EXPERIENCE = /experience|experiencia|erfahrung|ervaring|\bprior\b|track record/;
 const OPENS_LINE = /^[^\p{L}\d]*(?:you have |(?:approx|circa|ca)\.? |between )?$/u;
 const AT_LEAST = /\b(?:at least|min|minimum|minimum of|mind|mindestens|au moins|minimum de|al menos|minimo|minstens)[.:]? ?$/;
@@ -44,7 +47,7 @@ export function yearsAsked(description: string | null | undefined): number | nul
     const aboutExperience = EXPERIENCE.test(line), aboutSomethingElse = SOMETHING_ELSE.test(line);
     for (const match of line.matchAll(AMOUNT)) {
       const before = line.slice(0, match.index);
-      if (!aboutExperience && !match[0].includes("+") && !OPENS_LINE.test(before) && !AT_LEAST.test(before)) continue;
+      if (!aboutExperience && !AND_UP.test(match[0]) && !OPENS_LINE.test(before) && !AT_LEAST.test(before)) continue;
       const years = value(match[1]);
       // Only low years can show a job, so only those have to be beyond doubt.
       if (years < 2 && aboutSomethingElse) continue;
