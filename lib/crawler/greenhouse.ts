@@ -6,6 +6,7 @@
  * place, the employment type or the seniority in custom fields
  * ("metadata"), so those are read too.
  */
+import { isClearPlace } from "../countries";
 import { expectList, getOk, required, webUrl } from "./fetch";
 import { placeJob } from "./places";
 import { decodeEntities, htmlToText, isoDate, joinTexts, textOrNull } from "./text";
@@ -45,6 +46,12 @@ export function parseGreenhouse(body: unknown): FeedJob[] {
   return jobs.map((job) => {
     const locations = [job.location?.name, ...fieldValues(job, /location/i)];
     const offices = (job.offices ?? []).map((office) => office.location || office.name);
+    // An office says which team a job is filed under, not where it is: Databricks
+    // files jobs in Belgrade under Amsterdam. So offices don't count when the
+    // location is clear on its own. When in doubt they do.
+    const placed = placeJob(locations.map((text) => ({ text })));
+    const settled = (placed.countries.length > 0 || placed.elsewhere) && locations.every((text) => !text || isClearPlace(text));
+    const placement = settled ? placed : placeJob([...locations, ...offices].map((text) => ({ text })));
     return {
       externalId: required(job.id, "id"),
       title: required(job.title, "title"),
@@ -53,7 +60,7 @@ export function parseGreenhouse(body: unknown): FeedJob[] {
       department: joinTexts((job.departments ?? []).map((department) => department.name)),
       employmentType: fieldValues(job, /employment|commitment|contract type/i)[0] ?? null,
       seniority: fieldValues(job, /seniority|experience level/i)[0] ?? null,
-      ...placeJob([...locations, ...offices].map((text) => ({ text }))),
+      ...placement,
       postedAt: isoDate(job.first_published),
       // Unescape once to get the HTML, then turn the HTML into text.
       description: textOrNull(htmlToText(decodeEntities(job.content ?? ""))),

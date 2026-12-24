@@ -87,8 +87,8 @@ const NORTH_AMERICA_WORD = /\b(us|usa|united states|canada|ontario)\b/;
 // Maine is left out: it's also part of French place names (Maine-et-Loire).
 // Known cost: a UK town with a US name and no "UK" in the text
 // ("Washington, Tyne and Wear", "Boston, Lincolnshire") counts as
-// elsewhere and loses its description. It never loses a country: this
-// list only marks jobs as elsewhere.
+// elsewhere and loses its description. countriesInText never uses this list,
+// but isClearPlace does: "Washington" alone is a clear place in the US.
 const NORTH_AMERICA_REGIONS = [
   "alabama", "alaska", "arizona", "arkansas", "california", "colorado", "connecticut",
   "delaware", "florida", "georgia", "hawaii", "idaho", "illinois", "indiana", "iowa",
@@ -222,5 +222,107 @@ export function elsewhereInText(text: string): boolean {
       OTHER_NAME_PATTERN.test(clean) ||
       (code !== undefined && OTHER_CODES.has(code))
     );
+  });
+}
+
+// ---------- Locations that are clear on their own ----------
+
+const ABROAD_COUNTRIES = new Set([
+  ...OTHER_NAMES, ...NORTH_AMERICA_REGIONS, "us", "u.s.", "usa", "united states of america",
+  "new england", "new south wales", // not England, not Wales
+]);
+ABROAD_COUNTRIES.delete("granada"); // Grenada in Spanish, but also a city in Spain
+const ABROAD_CITIES = new Set(OTHER_CITIES);
+const OUR_NAMES = new Map<string, Country>([
+  ...COUNTRIES.flatMap((country) => KEYWORDS[country].map((name): [string, Country] => [name, country])),
+  // Not in KEYWORDS, so countriesInText doesn't count them.
+  ...LANGUAGES.flatMap((language) => {
+    const names = new Intl.DisplayNames([language], { type: "region" });
+    return COUNTRIES.map((country): [string, Country] => [normalise(names.of(country) ?? country), country]);
+  }),
+  ["großbritannien", "GB"], ["grande-bretagne", "GB"], ["gran bretana", "GB"], ["groot-brittannie", "GB"], ["holanda", "NL"],
+  ["u.k.", "GB"], ["england", "GB"], ["wales", "GB"], ["south wales", "GB"], ["lincolnshire", "GB"],
+  ["tarragona", "ES"], ["mannheim", "DE"], ["the netherlands", "NL"],
+]);
+// These exist abroad too, so the country after them decides: "Cambridge, MA".
+const SHARED_NAMES = new Map<string, Country>([
+  ["cambridge", "GB"], ["birmingham", "GB"], ["newcastle", "GB"], ["reading", "GB"], ["nice", "FR"],
+]);
+// Regions of ours, not in KEYWORDS either. "Bayern, Österreich" is two places, not a
+// town in Austria. Limburg is left out: Belgium has one too.
+const OUR_REGIONS = new Map<string, Country>([
+  ...["bayern", "bavaria", "baden-wurttemberg", "hessen", "hesse", "nordrhein-westfalen", "north rhine-westphalia", "nrw",
+    "niedersachsen", "lower saxony", "sachsen", "saxony", "sachsen-anhalt", "saxony-anhalt", "thuringen", "thuringia",
+    "rheinland-pfalz", "rhineland-palatinate", "saarland", "brandenburg", "bremen", "schleswig-holstein",
+    "mecklenburg-vorpommern", "suddeutschland", "norddeutschland"].map((name): [string, Country] => [name, "DE"]),
+  ...["ile-de-france", "auvergne-rhone-alpes", "provence-alpes-cote d'azur", "occitanie", "nouvelle-aquitaine", "bretagne",
+    "brittany", "normandie", "normandy", "hauts-de-france", "grand est", "alsace", "lorraine", "pays de la loire",
+    "bourgogne-franche-comte", "centre-val de loire"].map((name): [string, Country] => [name, "FR"]),
+  ...["cataluna", "catalunya", "catalonia", "andalucia", "andalusia", "galicia", "pais vasco", "euskadi", "basque country",
+    "aragon", "asturias", "cantabria", "navarra", "murcia", "extremadura", "castilla y leon", "castilla-la mancha",
+    "islas canarias", "canary islands", "islas baleares", "balearic islands"].map((name): [string, Country] => [name, "ES"]),
+  ...["noord-brabant", "north brabant", "gelderland", "overijssel", "flevoland", "friesland", "drenthe", "zeeland"].map((name): [string, Country] => [name, "NL"]),
+]);
+const OUR_COUNTRY = /^(united kingdom|uk|u\.k\.|gb|england|scotland|wales|northern ireland|spain|espana|germany|deutschland|france|(the )?netherlands|nederland)$/;
+const REGION = /\b(europe|european union|emea|eu|eea|dach|benelux)\b/;
+const ONLY_REGION = new RegExp(`^${REGION.source}$`);
+// More than one place in a part, or one of ours inside a longer name.
+const JOINED = /[&+·]|(^|\s)(or|and|oder|und|ou|et|o|y|of|en)(\s|$)/;
+const OURS_INSIDE = /\b(GB|UK|ES|DE|FR|NL|U\.K|England|(?<!New South )Wales|Mannheim|Tarragona|Lincolnshire)\b/;
+const REMOTE = /\bremote\b/i;
+const WORK_MODE = /\b(remote|hybrid|on-?site)\b/gi;
+
+/**
+ * True if a location is one known place, or a list of them, with nothing left to
+ * guess: "Belgrade, Serbia", "Remote - US", "Berlin, Germany", "London; New York".
+ * Then a job's office adds nothing. False for anything else ("UK & US", "Benelux",
+ * "Headquarter", "London, Paris"), so a text we don't understand never hides a job.
+ */
+export function isClearPlace(text: string): boolean {
+  return text.split(/[;|•/]/).every((item) => {
+    const parts = item.replace(WORK_MODE, " ").split(/[,()]|\s[-–]\s|^\s*[-–]|[-–]\s*$/).map((part) => part.trim()).filter(Boolean);
+    // "New York; Remote": we don't know where the remote option is.
+    // "Dublin, Ireland (Remote EU)": it's open to the whole region.
+    if (REMOTE.test(item) && (parts.length === 0 || REGION.test(normalise(item)))) return false;
+    const ours = new Set<Country>();
+    let shared: Country | null = null;
+    let abroad = false;
+    let america = false;
+    let unknown = false; // a place we don't know, like "Belgrade"
+    let country = false; // the last part is a country or a US state
+    for (const part of parts) {
+      const name = normalise(part);
+      const code = /^[A-Z]{2}$/.test(part);
+      const our = (code && countryFromCode(part)) || OUR_NAMES.get(name);
+      if (our) {
+        ours.add(our);
+        country = code || OUR_COUNTRY.test(name);
+        if (unknown && !country) return false; // "Guildford, Berlin": two places
+      } else if (ABROAD_COUNTRIES.has(name) || (code && (OTHER_CODES.has(part) || NORTH_AMERICA_CODE.test(`,${part}`)))) {
+        abroad = true;
+        // After a town we don't know, a code can be a region of ours: "Erlangen, BY", "Pamplona, NA".
+        country = ABROAD_COUNTRIES.has(name) || shared !== null;
+        america ||= NORTH_AMERICA_REGION.test(name) || NORTH_AMERICA_WORD.test(name) || name === "u.s." || NORTH_AMERICA_CODE.test(`,${part}`);
+      } else if (ABROAD_CITIES.has(name)) {
+        if (unknown) return false; // "Heidelberg, Warsaw": two places
+        abroad = true;
+        country = false;
+      } else if (REGION.test(name)) {
+        // "Warsaw, Poland (EMEA)" is one place. "US, EMEA" is two.
+        if (!ONLY_REGION.test(name) || !abroad || !country || america) return false;
+      } else {
+        if (JOINED.test(name) || OURS_INSIDE.test(part)) return false;
+        shared = SHARED_NAMES.get(name) ?? shared;
+        const region = OUR_REGIONS.get(name);
+        if (region) ours.add(region);
+        // "North Holland" is ours too.
+        for (const found of countriesInText(part)) ours.add(found);
+        unknown = true;
+        country = false;
+      }
+    }
+    if (ours.size > 1 || (ours.size === 1 && (abroad || (shared && !ours.has(shared))))) return false;
+    // We must know which country a place is in, and countriesInText must have counted it.
+    return (!unknown || country) && [...ours].every((found) => countriesInText(item).includes(found));
   });
 }
