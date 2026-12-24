@@ -42,7 +42,7 @@ export function listingLevel(job: Source): Level {
   const years = yearsAsked(job.description);
   if (/\b(associate|development representative|sdr|bdr)\b/.test(title)) {
     const body = fold(job.description ?? "");
-    if (years !== null && years >= 3) return "other";
+    if ((yearsAsked(job.description, true) ?? 0) >= 3) return "other";
     if (/\b(?:recent graduates?|new grads?|graduate program(?:me)?)\b/.test(body)) return "graduate";
     if (/\b(?:entry level|no (?:prior )?experience (?:is )?(?:necessary|required))\b/.test(body)) return "junior";
   }

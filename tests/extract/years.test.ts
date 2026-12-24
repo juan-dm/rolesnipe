@@ -24,3 +24,19 @@ test("other years aren't a requirement", () => check([
   ["Sabbatical after 1 year, a great experience", null], ["Auf 1 Jahr befristet, erste Erfahrung willkommen", null], ["Over 2,000 years of combined experience", null],
   ["Qualified accountant with 1–2 years of post-qualification experience", null], ["", null], ["No numbers here", null],
 ]));
+
+test("a high number is read however it's written, so a senior job doesn't pass for a junior one", () => check([
+  ["Vous avez au moins cinq années d'expérience, dont un an en management.", 5], ["Mindestens sechs Jahre Erfahrung, davon ein Jahr in der Teamleitung", 6],
+  ["Al menos seis años de experiencia, uno o más años con React", 6], ["Minstens zes jaar ervaring, waarvan een jaar met React", 6],
+  ["You bring 5 years or more building dashboards.\n1+ years with Python", 5], ["5 ans ou plus dans un poste similaire\n1+ an de React", 5],
+]));
+
+test("ages and commitments aren't experience", () => check([
+  ["You must be at least 18 years old", null], ["Du bist mindestens 18 Jahre alt", null], ["Tener al menos 18 años de edad", null], ["Minimum 18 years of age", null],
+  ["You can commit to one or more years in the role", null], ["We ask for a commitment of 1 or more years", null], ["You can stay with us for one or more years", null],
+]));
+
+test("only lines about experience, when asked for", () => {
+  assert.equal(yearsAsked("For 10 or more years, Acme has led the market.", true), null);
+  assert.equal(yearsAsked("3+ years of sales experience", true), 3);
+});
