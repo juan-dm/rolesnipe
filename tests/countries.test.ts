@@ -22,6 +22,7 @@ const TEXT_CASES: [string, Country[]][] = [
   ["Remote (UK)", ["GB"]],
   ["Remote (UK & US)", ["GB"]], // the US half doesn't hide the UK half
   ["Remote (US and the UK)", ["GB"]],
+  ["Remote (US & The Netherlands)", ["NL"]],
   ["UK", ["GB"]],
   ["London; Remote (UK)", ["GB"]],
   ["Paris, France", ["FR"]],
