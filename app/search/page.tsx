@@ -231,7 +231,7 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
       <h1 className="display text-4xl sm:text-6xl">
         Find a <span className="serif">role</span> you can apply to
       </h1>
-      <Suspense fallback={<div className="list-pending min-h-[40rem] text-sm text-muted">Loading…</div>}>
+      <Suspense fallback={<div className="min-h-[40rem] text-sm text-muted">Loading…</div>}>
         <Results searchParams={searchParams} />
       </Suspense>
     </main>
