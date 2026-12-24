@@ -95,7 +95,7 @@ async function main() {
   const nones = rows.filter((row) => row.none);
   const noneEmpty = nones.filter((row) => row.returned === 0).length;
 
-  console.log(`${multilingual ? (compact ? "MULTILINGUAL DEV (compact)" : "MULTILINGUAL DEV (conversational)") : typos ? "TYPOS" : heldout3 ? "HELD-OUT 3" : heldout2 ? "HELD-OUT 2" : heldout ? "HELD-OUT" : useTest ? "TEST" : "DEV"} set${noDesc ? " (no descriptions)" : " (with descriptions)"}: ${scored.length} queries with answers, ${nones.length} with none`);
+  console.log(`${multilingual ? (compact ? "MULTILINGUAL DEV (compact)" : "MULTILINGUAL DEV (conversational)") : practice ? "PRACTICE" : typos ? "TYPOS" : heldout3 ? "HELD-OUT 3" : heldout2 ? "HELD-OUT 2" : heldout ? "HELD-OUT" : useTest ? "TEST" : "DEV"} set${noDesc ? " (no descriptions)" : " (with descriptions)"}: ${scored.length} queries with answers, ${nones.length} with none`);
   if (multilingual) {
     const found = scored.filter((row) => row.recall !== null && row.recall > 0).length;
     console.log(`expected job in top 10  ${found}/${scored.length}`);

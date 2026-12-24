@@ -73,6 +73,9 @@ Search is ranked text search (synonyms, typo tolerance, title above other fields
 | Typos | new, plus description scores | 86.9% | 85.3% | 94.4% | 0.963 |
 | Held-out 2 (17 with answers + 3 without) | title and fields | 58.8% | 50.0% | 47.1% | 0.500 |
 | Held-out 3 (17 with answers + 3 without) | title and fields | **63.7%** | 58.8% | 58.8% | 0.597 |
+| Practice (28 with answers + 2 without) | title and fields, first run | 76.3% | 76.8% | 75.0% | 0.759 |
+
+**The practice set** (24 Dec) is the one to improve search with: 15 searches in English and 15 in Spanish ([searches](search/queries-practice.jsonl), [answers](search/plabels.jsonl)). Run `npm run search-eval -- --practice --no-desc --verbose`. An agent (Claude) wrote and marked them from the frozen job list, before running any and without opening the search code. Nobody has checked its answers. In the [first run](search/practice-first-run.txt), 6 of the 28 found nothing: "internship where I can write Rust", "I speak English and want to work with data in Berlin", "consultor de soluciones que hable español", "control de vuelo", "quiero trabajar en Barcelona y hablo francés" and "ciberseguridad". Keep the held-out sets for the final check, so their numbers stay honest.
 
 Run `npm run search-eval -- --heldout3 --no-desc --verbose` for the 22 Dec [third set](search/queries-heldout3.jsonl). An independent agent wrote and [labelled](search/h3labels.jsonl) these queries using the frozen catalog without seeing search code or output. The [first run](search/heldout3-first-run.txt) found a relevant job in the top ten for 11 of 17 answerable queries. All three empty controls returned results, including possible partial matches. The frozen snapshot includes three retired Hive listings in h310. Different queries prevent direct comparison across sets.
 
