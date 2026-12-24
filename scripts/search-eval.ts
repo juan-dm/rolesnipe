@@ -24,6 +24,9 @@ const typos = process.argv.includes("--typos");
 // --heldout2: the fresh held-out set (queries-heldout2.jsonl), written after the typo/description changes were frozen.
 const heldout3 = process.argv.includes("--heldout3");
 const heldout2 = process.argv.includes("--heldout2");
+// --practice: 30 searches in English and Spanish to tune on (queries-practice.jsonl).
+// Improve search with this set, and leave the held-out ones for the final check.
+const practice = process.argv.includes("--practice");
 // --multilingual-dev: targeted checks for known jobs on conversational queries.
 // Add --compact for the keyword versions of the same queries and the same controls.
 const multilingual = process.argv.includes("--multilingual-dev");
@@ -31,8 +34,8 @@ const compact = multilingual && process.argv.includes("--compact");
 // --no-desc: title and fields only. Without it, description scores come from the
 // public database function (the same call the site makes; needs the public Supabase values in .env.local).
 const noDesc = multilingual || process.argv.includes("--no-desc");
-const whole = heldout || typos || heldout3 || heldout2 || multilingual;
-const names = heldout3 ? ["queries-heldout3", "h3labels"] : typos ? ["queries-typos", "tlabels"] : heldout2 ? ["queries-heldout2", "h2labels"] : heldout ? ["queries-heldout", "hlabels"] : ["queries", "labels"];
+const whole = practice || heldout || typos || heldout3 || heldout2 || multilingual;
+const names = practice ? ["queries-practice", "plabels"] : heldout3 ? ["queries-heldout3", "h3labels"] : typos ? ["queries-typos", "tlabels"] : heldout2 ? ["queries-heldout2", "h2labels"] : heldout ? ["queries-heldout", "hlabels"] : ["queries", "labels"];
 const development = multilingual
   ? lines("evals/search/multilingual-dev.jsonl") as (Query & { mustFind: number[]; compact?: string })[]
   : null;
