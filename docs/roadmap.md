@@ -239,11 +239,11 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 
 **Goal:** people who try it have a reason to come back each week.
 
-**Done when:** the weekly email is live, B1 to B7 and B12 to B20 are done, and Juan says the phase's user goal is reached.
+**Done when:** the weekly email is live, B1 to B5 and B12 to B20 are done, and Juan says the phase's user goal is reached.
 
 **Change direction if:** people try it and don't come back. Then stop adding features and ask ten of them why.
 
-**Order, set by Juan on 24 December:** B12 → B13 and B14 → B15 → B16 → B17, B2, B18 and B3 → B19 and B1 → B20. B12 to B16 can be built side by side. A task that is waiting for something doesn't hold up the next one. B4 and B5 can be done now, together with phase A. B6 and B7 wait until Juan has seen the results of A36 and says go.
+**Order, set by Juan on 24 December:** B12 → B13 and B14 → B15 → B16 → B17, B2, B18 and B3 → B19 and B1 → B20. B12 to B16 can be built side by side. A task that is waiting for something doesn't hold up the next one. B4 and B5 can be done now, together with phase A.
 
 Juan has approved building the tasks in that order. Merging, sending any email and changing the live database still need his yes each time.
 
@@ -310,7 +310,7 @@ Juan has approved building the tasks in that order. Merging, sending any email a
 - Done when: one page shows, for each country, how many open tech internships ask for the local language, how many say English is enough and how many don't say. It has the date, how we counted, and how often our reader gets languages wrong on the test listings.
 - Depends on: A7.
 
-### More for people who come back, and for builders
+### More for people who come back
 
 **B4. New since your last visit** · agent alone · S
 - Goal: honest curiosity. "9 new roles since Tuesday", or nothing.
@@ -321,21 +321,6 @@ Juan has approved building the tasks in that order. Merging, sending any email a
 - Goal: see your own work: applied this week, last four weeks, replies waiting.
 - Done when: it uses only what the person already entered, counts weeks and not days, and a quiet week loses nothing.
 - Depends on: nothing.
-
-**B6. Public read-only API** · agent alone · M
-- Goal: other people can build on the job list.
-- Done when: one address returns shown jobs with filters and pages, no descriptions, cached so it can't overload the database, with a documentation page and tests.
-- Depends on: A17, and Juan's go after A36.
-
-**B7. MCP server** · agent alone · M
-- Goal: ask Claude or another assistant "which internships in Berlin can I apply to?" and get our jobs. MCP is the standard way an AI assistant uses an outside tool.
-- Done when: a read-only server offers search, job details and "can I apply", works in one real assistant, and has a short guide. Nothing about the person asking is stored.
-- Depends on: B6, and Juan's go after A36.
-
-**B8. List the MCP server** · needs Juan (public listing under his account)
-- Goal: people who use AI assistants can find it.
-- Done when: it's in the official registry.
-- Depends on: B7, A33.
 
 **B9. Match agent: score it offline** · agent alone · M
 - Goal: know if AI can rank jobs for a person well enough to ship.
@@ -367,6 +352,25 @@ Split these into smaller tasks when the phase starts.
 - **C5. Workday, if A25 said yes** · needs Juan.
 - **C6. Free plan warnings** · agent alone. `npm run health` says when the database, email or hosting passes 70% of its free limit.
 - **C7. Fresh test set of 250 listings** · needs Juan (labels). The current one has been used for every version.
+
+### Later, only after Juan's go and clear job-system terms
+
+These three pass our job list on to others. None starts until Juan says go and the terms of the job systems we read (A36) clearly allow it. The numbers stay the same as before.
+
+**B6. Public read-only API** · needs Juan (his go, and clear job-system terms), then an agent can build it · M
+- Goal: other people can build on the job list.
+- Done when: one address returns shown jobs with filters and pages, no descriptions, cached so it can't overload the database, with a documentation page and tests.
+- Depends on: A17.
+
+**B7. MCP server** · needs Juan (his go, and clear job-system terms), then an agent can build it · M
+- Goal: ask Claude or another assistant "which internships in Berlin can I apply to?" and get our jobs. MCP is the standard way an AI assistant uses an outside tool.
+- Done when: a read-only server offers search, job details and "can I apply", works in one real assistant, and has a short guide. Nothing about the person asking is stored.
+- Depends on: B6.
+
+**B8. List the MCP server** · needs Juan (public listing under his account)
+- Goal: people who use AI assistants can find it.
+- Done when: it's in the official registry.
+- Depends on: B7, A33.
 
 ## Not doing
 
