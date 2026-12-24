@@ -14,7 +14,7 @@ const EXAMPLES = [
   "graduate data roles in London",
   "junior product jobs in Paris",
   "AI internship in Amsterdam",
-  "Madrid growth internship, English only",
+  "Madrid data internship, English only",
 ];
 
 export function SearchBox() {
@@ -67,6 +67,7 @@ export function SearchBox() {
       data-track="search"
       className="home-search mx-auto flex w-full max-w-2xl items-center gap-2 rounded-full border border-rule bg-surface p-1.5 pl-5"
     >
+      <input type="hidden" name="group" value="tech" />
       <label htmlFor="home-q" className="sr-only">
         Search early-career tech jobs by role, city or company
       </label>

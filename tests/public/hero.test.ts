@@ -78,6 +78,13 @@ describe("topCompanies", () => {
   });
 });
 
+describe("topCompanies counts tech roles only", () => {
+  test("a company with only growth roles is left out", () => {
+    const jobs = [job({ id: 1, company_slug: "a", company_name: "A" }), job({ id: 2, company_slug: "a", company_name: "A", role_family: "growth_gtm" }), job({ id: 3, company_slug: "b", company_name: "B", role_family: "growth_gtm" })];
+    assert.deepEqual(topCompanies(jobs, 5), [{ slug: "a", name: "A", count: 1 }]);
+  });
+});
+
 describe("pickHeroPool", () => {
   const wk = (id: number, slug: string, over: Partial<PublicJob> = {}) => job({ id, company_slug: slug, company_name: slug, ...over });
 

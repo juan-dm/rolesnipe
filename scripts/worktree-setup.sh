@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Gets a new T3 Code worktree (a separate copy of the repo for one task) ready to use.
 # Git leaves ignored files behind, so this copies the ones the agents need from the
-# main checkout, then installs the packages. T3 Code runs it through t3.json.
+# main checkout, then installs the packages. T3 Code runs it by itself after its
+# Setup action has been imported from t3.json (docs/agent-workflow.md).
 # It never prints what is inside a file. Safe to run again.
 set -euo pipefail
 
@@ -10,7 +11,7 @@ main="${T3CODE_PROJECT_ROOT:-$(dirname "$(git rev-parse --path-format=absolute -
 cd "$here"
 
 if [ "$(cd "$main" && pwd -P)" != "$(pwd -P)" ]; then
-  for item in .env.local CLAUDE.local.md .claude/settings.local.json private/build-plan.md supabase/.temp; do
+  for item in .env.local CLAUDE.local.md .claude/settings.local.json private/build-plan.md supabase/.temp evals/data/listings.jsonl $(cd "$main" && ls evals/data/answers-*.jsonl 2>/dev/null || true); do
     if [ ! -e "$main/$item" ]; then
       echo "Not in the main checkout, skipped: $item"
     elif [ -e "$item" ]; then

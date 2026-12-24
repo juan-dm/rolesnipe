@@ -2,7 +2,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { checkJobs, markFor, runCheck, searchHref, toCheckJob, NO_INPUT } from "../../lib/public/can-apply";
-import { applyFilters, NO_FILTERS, type PublicJob } from "../../lib/public/jobs";
+import { applyFilters, NO_FILTERS, parseFilters, type PublicJob } from "../../lib/public/jobs";
 
 function job(changes: Partial<PublicJob> = {}): PublicJob {
   return {
@@ -80,9 +80,24 @@ describe("runCheck", () => {
   });
 });
 
+describe("tech roles only", () => {
+  test("growth, sales and unnamed roles are not counted, and have no row", () => {
+    const mixed = [job({ id: 1 }), job({ id: 2, role_family: "growth_gtm" }), job({ id: 3, role_family: "other" })];
+    const result = runCheck(NO_INPUT, checkJobs(mixed));
+    assert.equal(result.total, 1);
+    assert.deepEqual(result.byFamily.map((row) => row.key).sort(), ["ai", "data", "fde_solutions", "product", "swe"]);
+  });
+  test("the count is the one the link shows", () => {
+    const mixed = [...jobs, job({ id: 7, role_family: "growth_gtm" }), job({ id: 8, role_family: "other" })];
+    const raw = Object.fromEntries(new URLSearchParams(searchHref({ ...NO_INPUT, gradYear: 2027 }).split("?")[1]));
+    const listed = applyFilters(mixed, parseFilters(raw), "2026-12-21").length;
+    assert.equal(runCheck({ ...NO_INPUT, gradYear: 2027 }, checkJobs(mixed)).possible, listed);
+  });
+});
+
 describe("searchHref", () => {
   test("builds the search page's address", () => {
-    assert.equal(searchHref(NO_INPUT), "/search");
-    assert.equal(searchHref({ gradYear: 2027, languages: ["en", "de"], needsVisa: true }), "/search?year=2027&lang=en&lang=de&visa=1");
+    assert.equal(searchHref(NO_INPUT), "/search?group=tech");
+    assert.equal(searchHref({ gradYear: 2027, languages: ["en", "de"], needsVisa: true }), "/search?group=tech&year=2027&lang=en&lang=de&visa=1");
   });
 });

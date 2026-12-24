@@ -5,7 +5,8 @@
 // into dev (used while tuning) and test (every third query, only scored with
 // --test, so tuning can't overfit it). Labels were made by Claude subagents that
 // never saw the search code.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { loadEnvFile } from "node:process";
 import type { PublicJob } from "../lib/public/jobs";
 import { fetchDescriptionScores } from "../lib/public/description-scores";
 import { parseSearchQuery, runSearch } from "../lib/public/search";
@@ -28,7 +29,7 @@ const heldout2 = process.argv.includes("--heldout2");
 const multilingual = process.argv.includes("--multilingual-dev");
 const compact = multilingual && process.argv.includes("--compact");
 // --no-desc: title and fields only. Without it, description scores come from the
-// public database function (the same call the site makes; needs .env.local loaded).
+// public database function (the same call the site makes; needs the public Supabase values in .env.local).
 const noDesc = multilingual || process.argv.includes("--no-desc");
 const whole = heldout || typos || heldout3 || heldout2 || multilingual;
 const names = heldout3 ? ["queries-heldout3", "h3labels"] : typos ? ["queries-typos", "tlabels"] : heldout2 ? ["queries-heldout2", "h2labels"] : heldout ? ["queries-heldout", "hlabels"] : ["queries", "labels"];
@@ -49,6 +50,7 @@ const TODAY = "2026-12-21";
 const useTest = process.argv.includes("--test");
 const verbose = process.argv.includes("--verbose");
 const subset = queries.filter((query, index) => !SKIP.has(query.id) && (whole || (index % 3 === 2) === useTest));
+if (!noDesc && existsSync(".env.local")) loadEnvFile(".env.local");
 const db = noDesc ? null : createPublicClient();
 
 type Row = { id: string; q: string; kind: string; recall: number | null; first: number | null; precision: number | null; none: boolean; returned: number };

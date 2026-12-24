@@ -15,10 +15,10 @@ import { JobPanel } from "../_components/JobPanel";
 import { ProfileProvider } from "../_components/ProfileProvider";
 import { SavedCountsProvider } from "../_components/SavedCounts";
 import { SearchBar } from "../_components/SearchBar";
-import { citiesOf, earlyCareer, type Filters } from "../../lib/public/jobs";
+import { citiesOf, earlyCareer, shownGroup, type Filters } from "../../lib/public/jobs";
 import { getPublicJobs } from "../../lib/public/queries";
 import { fetchDescriptionScores } from "../../lib/public/description-scores";
-import { parseSearchQuery, resultWindow, runSearch, searchHref, selectedJobId, sortChoice } from "../../lib/public/search";
+import { groupTabs, openingAddress, parseSearchQuery, resultWindow, runSearch, searchHref, selectedJobId, sortChoice, type GroupTab } from "../../lib/public/search";
 import { createPublicClient } from "../../lib/supabase-public";
 import { queryWithout } from "../../lib/public/search-rank";
 
@@ -29,7 +29,7 @@ type Raw = Record<string, string | string[] | undefined>;
 /** The filters in the address as hidden fields, so a new text search keeps them. */
 function filterFields(raw: Raw): [string, string][] {
   const fields: [string, string][] = [];
-  for (const name of ["level", "year", "lang", "visa", "mode", "role", "country", "city", "closes", "sort"]) {
+  for (const name of ["group", "level", "year", "lang", "visa", "mode", "role", "country", "city", "closes", "sort"]) {
     for (const value of [raw[name]].flat()) if (value) fields.push([name, value]);
   }
   return fields;
@@ -51,8 +51,28 @@ function Tag({ label, href, note, dim }: { label: string; href: string; note?: s
   );
 }
 
+/** Tech, or growth and sales: which list this is, one tap from the other. */
+function GroupTabs({ tabs }: { tabs: GroupTab[] }) {
+  return (
+    <nav aria-label="Kind of role" className="mb-4 flex flex-wrap gap-2">
+      {tabs.map((tab) => (
+        <Link
+          key={tab.group}
+          href={tab.href}
+          aria-current={tab.current ? "page" : undefined}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold ${
+            tab.current ? "border-foreground bg-foreground text-background" : "border-foreground/40 bg-surface hover:border-foreground"
+          }`}
+        >
+          {tab.label} <span className="font-normal tabular-nums">{tab.count}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
-  const raw = await searchParams;
+  const raw = openingAddress(await searchParams);
   await connection();
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
@@ -67,7 +87,15 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
   const selectedId = selectedJobId(raw);
   const selected = selectedId === null ? null : (earlyCareer(allJobs).find((job) => job.id === selectedId) ?? null);
   const filterForForm: Filters = result.addressFilters;
-  const hidden = result.q ? { q: result.q } : undefined;
+  const tabs = groupTabs(allJobs, raw, today, descriptions);
+  const group = shownGroup(filterForForm);
+  const kind = group === "tech" ? "tech " : group === "growth" ? "growth and sales " : "";
+  // Shown when this list is empty and the other one isn't.
+  const elsewhere = result.jobs.length === 0 ? tabs.find((tab) => !tab.current && tab.count > 0) : undefined;
+  // What the filter form and its Reset link keep.
+  const hidden: Record<string, string> = {};
+  if (result.q) hidden.q = result.q;
+  if (filterForForm.group) hidden.group = filterForForm.group;
   const hasTags = query.concepts.length > 0;
 
   return (
@@ -98,8 +126,10 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
           <FilterRail filters={filterForForm} path="/search" thisYear={now.getUTCFullYear()} hidden={hidden} cities={citiesOf(earlyCareer(allJobs)).slice(0, 12)} sort={sortChoice(raw)} />
 
           <section aria-label="Results" className="min-w-0">
+            <GroupTabs tabs={tabs} />
             <h2 id="search-results-heading" tabIndex={-1} className="mb-3 text-sm text-muted" aria-live="polite">
-              <span className="numeral text-xl text-foreground">{result.jobs.length}</span> {result.jobs.length === 1 ? "role" : "roles"}
+              <span className="numeral text-xl text-foreground">{result.jobs.length}</span> {kind}
+              {result.jobs.length === 1 ? "role" : "roles"}
               {result.q ? <> for “{result.q}”</> : null}
             </h2>
             {shown.length === 0 ? (
@@ -114,7 +144,15 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
                       ?
                     </span>
                   )}
-                  No role matches{result.q ? <> “{result.q}”</> : null}. Remove a tag or a filter, or try fewer words, or another spelling. Visa sponsorship, way of working and deadline only match jobs that say so; the other filters keep jobs that state nothing on that point.
+                  {elsewhere && (
+                    <span className="mb-2 block text-base">
+                      <Link href={elsewhere.href} className="font-semibold underline underline-offset-4">
+                        See {elsewhere.count} {elsewhere.label.toLowerCase()} {elsewhere.count === 1 ? "role" : "roles"}
+                      </Link>{" "}
+                      for this search.
+                    </span>
+                  )}
+                  No {kind}role matches{result.q ? <> “{result.q}”</> : null}. Remove a tag or a filter, or try fewer words, or another spelling. Visa sponsorship, way of working and deadline only match jobs that say so; the other filters keep jobs that state nothing on that point.
                 </p>
                 {result.closest.length > 0 && (
                   <SavedCountsProvider jobIds={result.closest.map((job) => job.id)}>

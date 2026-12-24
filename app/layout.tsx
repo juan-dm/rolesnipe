@@ -71,6 +71,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <footer className="border-t border-rule px-4 py-6 text-center text-xs text-muted">
               Listings come from companies&apos; own public job boards. We use automated rules and earlier AI results.
               Details can be missing or wrong. Check the original posting before you apply.{" "}
+              <Link href="/companies" className="underline">
+                All companies
+              </Link>{" "}
+              ·{" "}
               <Link href="/privacy" className="underline">
                 Privacy
               </Link>

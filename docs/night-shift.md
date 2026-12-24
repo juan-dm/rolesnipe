@@ -1,6 +1,6 @@
 # Night shift
 
-Instructions for the agent that works alone at 2:00 while Juan sleeps. Tasks come from [roadmap.md](roadmap.md). `AGENTS.md` still applies in full. Where the two differ, the stricter rule wins.
+Instructions for the agent that works alone at 0:00 while Juan sleeps. Tasks come from [roadmap.md](roadmap.md). `AGENTS.md` still applies in full. Where the two differ, the stricter rule wins.
 
 Nobody is awake to answer. Never ask a question or wait for one: take the safest choice, write it down, and carry on.
 
@@ -8,8 +8,8 @@ Nobody is awake to answer. Never ask a question or wait for one: take the safest
 
 These come before everything else, including Juan's notes for the night.
 
-- **Push to `main`, merge a pull request, or force-push.** Merging puts the site live, and that is Juan's yes.
-- **Write to the live database.** At night these commands are banned because they do: `npm run crawl`, `npm run load-companies`, `npm run extract -- --apply`, `npm run rls-check`, `npm run saved-counts-check`, `npm run eval -- sample`, `npm run eval -- run`, `npx supabase db push` without `--dry-run`, and any script of your own that inserts, updates or deletes. Calling the live `/api/crawl`, `/api/classify` or `/api/account/*` routes counts too.
+- **Push to `main`, merge a pull request, or force-push.** Merging puts the site live, and that is Juan's yes. In a night folder Claude Code blocks both `gh pr merge` and T3 Code's `pull_request_merge` tool. Nothing blocks Codex from merging: for Codex, this rule is the only limit.
+- **Write to the live database.** At night these commands are banned because they do: `npm run crawl`, `npm run load-companies`, `npm run extract -- --apply`, `npm run rls-check`, `npm run saved-counts-check`, `npm run eval -- sample`, `npm run eval -- run`, `npx supabase db push` without `--dry-run`, and any script of your own that inserts, updates or deletes. Calling the live `/api/crawl`, `/api/classify` or `/api/account/*` routes counts too. Most of these refuse to run in a night folder (`lib/night-guard.mjs`). A refusal there is the rule working: write it down and move on.
 - **Change anything on Vercel, Supabase or PostHog.** Reading is fine. The preview Vercel builds by itself for a pushed branch is fine.
 - **Add a feature, data source or AI model** that isn't in the roadmap. You may reorder and split tasks.
 - **Spend money** or make an account. Cloudflare's free allowance is the ceiling: when it answers 429, stop using it for the night.
@@ -33,17 +33,18 @@ Skip any task that has an open pull request or a branch on GitHub with its numbe
 
 | | Normal night | Until 25 Dec 2026, 9:00 CET |
 | --- | --- | --- |
-| Runs | 2:00 | 2:00 and 7:00 |
-| Time per run | 3 hours | 3 hours. On 25 Dec the 7:00 run is over by **8:40** |
-| Your tasks | 4 | 8, both runs together |
-| Codex's tasks | 4 | 4, both runs together |
+| Runs | 0:00 | 0:00 and 5:00 |
+| Run is over by, report included | **4:30** | 0:00 run: **4:30**. 5:00 run: **8:00**, on both days |
+| Start no new task after | 3:45 | 3:45 and 7:15 |
+| Your tasks | no limit | no limit |
+| Codex's tasks | no limit | no limit |
 | Claude allowance | 14% of the week per day, day and night together | stop when the weekly reading reaches 70% |
-| Codex allowance | 14% of its week per day, day and night together | the same 14% |
-| Pull requests waiting for Juan | 8 | 8 |
+| Codex allowance | 14% of its week per day, day and night together | the same 14%. Runs of 24 December only: stop when its weekly reading reaches 50% |
+| Pull requests waiting for Juan | 12 | 12 |
 
-- **Time.** Save the start with `date`. Start no new task after 2 h 15 min. Keep the last 20 minutes for the report. Look at `date` after each working step. At 2 h 40 min stop whatever is running, cancel Codex, push what works and write the report. On 25 December start nothing after 8:00, stop everything at 8:20, and have the report done by 8:40.
-- **Tasks.** The weekly research round counts as one. Fixing an old pull request and the Sunday review don't.
-- **Eight waiting.** Count every open pull request except Juan's drafts and the Sunday `[Goal]` one. At 8, open no more: only improve yours.
+- **Time.** Save the start with `date`, and look at it again after each working step. The end is a clock time, so a run that starts late still ends then. Start no new task in the last 45 minutes. Keep the last 20 minutes for the report: at 4:10, or 7:40 in the 5:00 run, stop whatever is running, cancel Codex, push what works and write the report.
+- **Tasks.** There is no number to reach and none to stop at. Stop for time, allowance or waiting pull requests. Never rush, and never skip a test or a check to fit in more. No filler: when the order in section 3 leaves nothing worth Juan's time, write the report and end early.
+- **Twelve waiting.** Count every open pull request except Juan's drafts and the Sunday `[Goal]` one. At 12, open no more: only improve yours.
 
 ```bash
 gh pr list --author juan-dm --state open --limit 50 --json number,title,isDraft,headRefName,isCrossRepository --jq '[.[] | select(.isCrossRepository | not) | select((.isDraft and (.headRefName | startswith("night/") | not)) | not) | select(.title | startswith("[Goal]") | not)] | length'
@@ -57,15 +58,14 @@ Claude (this costs nothing):
 claude -p "/usage" --output-format json < /dev/null | jq -r .result
 ```
 
-Codex, from its last run, so it can be out of date. It prints the percent used, the day of its week, and that day's line:
+Codex, from the newest reading in any of its sessions of the last 8 days. It can still be out of date if Codex was used somewhere else since. It prints the percent used, the day of its week, that day's line, and when the reading was taken:
 
 ```bash
-f=$(ls -t ~/.codex/sessions/*/*/*/*.jsonl | head -20 | xargs grep -l used_percent | head -1)
-grep used_percent "$f" | tail -1 | jq -r '[.. | .rate_limits? // empty][0].secondary | (((now - (.resets_at - 604800)) / 86400) | ceil) as $d | if now > .resets_at then "Week has reset: 0% used" else "\(.used_percent)% used, day \($d), line \($d * 14)%" end'
+find ~/.codex/sessions -name '*.jsonl' -mtime -8 -exec grep -h used_percent {} + | jq -Rrn '[inputs | fromjson? | {at: .timestamp, limit: ([.. | .rate_limits? // empty][0])} | select((.limit.limit_id // "codex") == "codex" and .limit.secondary.used_percent != null)] | max_by(.at) | if . == null then "No reading found" else .at as $at | .limit.secondary | (((now - (.resets_at - 604800)) / 86400) | ceil) as $d | if now > .resets_at then "Week has reset: 0% used" else "\(.used_percent)% used, day \($d), line \($d * 14)%, read at \($at)" end end'
 ```
 
-- **The week.** Claude's answer says "day n of 7". The line is 14% × n. Start a task only if usage is at least 4 points under the line. Codex works the same way. **Until 25 December at 9:00 CET Claude's line doesn't apply:** its only weekly limit is 70%.
-- **The 5-hour window.** Start no task above 80%. If it resets within the hour, wait for it: `sleep 540`, then look again.
+- **The week.** Claude's answer says "day n of 7". The line is 14% × n. Start a task only if usage is at least 4 points under the line. Codex works the same way. **Until 25 December at 9:00 CET Claude's line doesn't apply:** its only weekly limit is 70%. **In the runs of 24 December 2026 Codex's line and the 4 points don't apply either:** its only weekly limit is 50%. From 25 December they apply to Codex again.
+- **The 5-hour window.** Start no task above 80%. If it resets at least an hour before the run has to be over, wait for it: `sleep 540`, then look again. If not, start nothing more and write the report.
 - **Can't read it?** Try once more. If it still fails, do one small task at most, and put "I couldn't read the usage" at the top of the report.
 
 A limit can stop you mid-task. Commit and push after each working step, so the next run can pick it up.
@@ -77,7 +77,7 @@ A limit can stop you mid-task. Commit and push after each working step, so the n
 1. Check you are in a new worktree, not in `~/job-radar` itself. If you're in the main checkout, change nothing in it: write the report and stop.
 2. Save the start time. Run `git fetch origin --prune && git switch --detach origin/main`, because a new worktree can start from an old copy. Then read this file again. Use Node 24. If `.env.local` or `node_modules` is missing, run `bash scripts/worktree-setup.sh`.
 3. Run `npm run health` and, on Sundays, `npm run metrics`. Metrics are private, and so is anything health says about waiting privacy requests: both go only in your last message in the T3 thread.
-4. Copy the frozen scoring files, which Git leaves out: `cp ~/job-radar/evals/data/{listings,answers-*}.jsonl evals/data/`. If you may need `npm run local-eval` tonight, run it now: it only reads, but it needs the key.
+4. The setup script has copied the frozen scoring files into `evals/data/`. If they're missing, copy them: `cp ~/job-radar/evals/data/{listings,answers-*}.jsonl evals/data/`. If you may need `npm run local-eval` tonight, run it now: it only reads, but it needs the key.
 5. Then delete the `SUPABASE_SECRET_KEY` line from **this worktree's** `.env.local`. It is the key that can write to the live database. From here, read data through the Supabase connector, which only allows reading. Never touch `~/job-radar/.env.local`.
 6. Check usage.
 
@@ -105,11 +105,22 @@ A comment that starts with **For tonight** says what to do first and what to lea
 4. A failed check on `main`.
 5. The weekly review if this week's goal ends today, and on Mondays the research round (both below).
 6. "Agent alone" tasks that move **this week's goal** in the roadmap. Take the one that moves it most, and among equals the one that is easiest for Juan to check.
-7. Then other "agent alone" tasks from the current phase. Don't touch later phases while the current one has tasks you can do.
+7. Then other "agent alone" tasks from the current phase, and any the roadmap says can be done now.
+
+When none of those is ready, continue in this order:
+
+1. "Agent alone" tasks from the next phase whose dependencies are merged.
+2. A fresh agent reviews the waiting `night/` pull requests, and you fix what it finds. Skip one that was already reviewed and hasn't changed since.
+3. Look for real problems on the live site: bugs, phone layout, accessibility, speed. Fix only what you can prove, one pull request each, with the proof in it. Title `[Fix] …`, branch `night/fix-<short-name>`.
+4. Propose up to 10 new roadmap tasks in one pull request titled `[Plan] …`, from `night/plan-<date>`, that changes only `roadmap.md`. Merging it is Juan's yes: until then, don't start any of them. Open no second one while one is waiting.
+
+Then stop and write the report. The limits and "Never" apply to all of this too.
+
+Within that order, prefer a task that changes no file already changed by an open pull request or by the task Codex is on. Juan can then merge them in any order.
 
 Take a task only if everything it depends on is already merged into `main`. Never take "needs Juan".
 
-Choose Codex's first task at the same time, and start it before your own.
+Choose Codex's first task at the same time, and start it before your own. **In the runs of 24 December 2026** its first job is to review #10 and #19, read only, as section 5 says.
 
 ### 4. Give Codex its own tasks
 
@@ -132,7 +143,7 @@ Codex works beside you on a different task, one at a time.
 
 Don't edit `roadmap.md`, `status.md` or the logs in a task's pull request: several would then clash. Put those notes in the report.
 
-**A change to the database** is only a file in `supabase/migrations/`, with `npx supabase db push --dry-run` output in the pull request. Applying it is Juan's. The live site must keep working if the pull request is merged before the migration is applied, so new code has to cope with the change not being there yet.
+**A change to the database** is only a file in `supabase/migrations/`, with `npx supabase db push --remote --dry-run` output in the pull request. Applying it is Juan's. The live site must keep working if the pull request is merged before the migration is applied, so new code has to cope with the change not being there yet.
 
 **A change to `data/companies.csv`:** only one such pull request open at a time, or they clash.
 
@@ -204,10 +215,10 @@ One GitHub issue called **Night report**, opened by `juan-dm`. Its title never c
 ## Tomorrow
 - The next 2 or 3 tasks, and what Juan could do by day that helps most.
 
-Tasks: n of 4, Codex n of 4 · Time: h:mm · Pull requests waiting: n of 8
+Tasks: n, Codex n · Time: h:mm · Pull requests waiting: n of 12
 ```
 
-A 7:00 run adds to the 2:00 report of the same night and doesn't replace it. Update the report even when nothing got done, and after an error if you still can. If GitHub's login has expired, `git push` still works, because it uses another key: push the branches, and put the report and the pull request texts in your last message in the T3 thread. Then end the thread with the same report plus anything private Juan should know, including both usage readings.
+A 5:00 run adds to the 0:00 report of the same night and doesn't replace it. Update the report even when nothing got done, and after an error if you still can. If GitHub's login has expired, `git push` still works, because it uses another key: push the branches, and put the report and the pull request texts in your last message in the T3 thread. Then end the thread with the same report plus anything private Juan should know, including both usage readings.
 
 ## Test run
 

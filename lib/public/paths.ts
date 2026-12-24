@@ -32,6 +32,7 @@ export function sitemapPaths(jobs: PublicJob[]): string[] {
   return [
     "/",
     "/jobs",
+    "/companies",
     ...ROLES.map((role) => `/jobs/${role.slug}`),
     ...roleCityParamsOf(jobs).map(({ role, city }) => `/jobs/${role}/${city}`),
     ...companySlugsOf(jobs).map((slug) => `/companies/${slug}`),

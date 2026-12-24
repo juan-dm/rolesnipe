@@ -21,6 +21,7 @@ import { loadEnvFile } from "node:process";
 import { createClient } from "@supabase/supabase-js";
 import { COMPANIES_CSV, readCompanies, type CompanyRow } from "../lib/company-csv";
 import { requireEnv } from "../lib/env";
+import { refuseAtNight } from "../lib/night-guard.mjs";
 import { createAdminClient } from "../lib/supabase-admin";
 
 /** A CSV row (all text) as a companies table row: real types, empty cells as null. */
@@ -52,6 +53,7 @@ function toTableRow(row: CompanyRow) {
 }
 
 async function main() {
+  refuseAtNight("load-companies");
   loadEnvFile(".env.local");
   const url = requireEnv("NEXT_PUBLIC_SUPABASE_URL");
   const publishableKey = requireEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");

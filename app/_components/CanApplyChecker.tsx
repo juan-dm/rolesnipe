@@ -81,7 +81,7 @@ function Checker({ jobs }: { jobs: CheckJob[] }) {
     setMessage(error ? "Couldn't save. Try again." : "Saved to your profile.");
   }
 
-  const sentence = `You can apply to ${result.possible} of ${result.total} open roles.`;
+  const sentence = `You can apply to ${result.possible} of ${result.total} open tech roles.`;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
@@ -165,7 +165,7 @@ function Checker({ jobs }: { jobs: CheckJob[] }) {
           <div className="text-sm opacity-85">You can apply to</div>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-3">
             <span className="numeral text-7xl tabular-nums sm:text-8xl">{result.possible}</span>
-            <span className="text-lg opacity-85">of {result.total} open roles</span>
+            <span className="text-lg opacity-85">of {result.total} open tech roles</span>
           </div>
         </div>
         <p className="mt-4 max-w-md text-xs leading-relaxed opacity-85">

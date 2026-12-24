@@ -1,6 +1,6 @@
 # Roadmap
 
-Product work as small tasks, for Juan and the agents. [night-shift.md](night-shift.md) says how the 2:00 agent uses it. [status.md](status.md) says where the build is.
+Product work as small tasks, for Juan and the agents. [night-shift.md](night-shift.md) says how the 0:00 agent uses it. [status.md](status.md) says where the build is.
 
 **Current phase: A.** User numbers, and the user goals of each phase, are private and not in this file.
 
@@ -67,7 +67,7 @@ Each Sunday the night shift compares the result with the goal, says why, and pro
 
 **A4. Score it once on test** · agent alone · S
 - Goal: an honest final number.
-- Done when: the 124 test listings are scored once with the version chosen in A3, over two nights, and the README table has the result, good or bad. Skip it if A3 doesn't beat the local rules on level, role family and languages.
+- Done when: the 124 test listings are scored once with the version chosen in A3, over two nights, and the README table has the result, good or bad. Skip it unless A3 passes on dev2: more listings right than the local rules on level, on languages, and on level, role family and languages all right together, and at most one listing fewer on role family (rule set by Juan on 23 December, before dev2 was read).
 - Depends on: A3.
 
 **A5. Try a second, cheaper model** · needs Juan (another AI model)
@@ -88,6 +88,16 @@ Each Sunday the night shift compares the result with the goal, says why, and pro
 **A8. Count the jobs we miss** · agent alone · S
 - Goal: know how many early-career jobs are read but never shown.
 - Done when: a results file covers 100 open tech-looking jobs in the five countries that we don't show, with title, company, and whether each should have been shown and why it wasn't. No descriptions.
+- Depends on: nothing.
+
+**A34. Read years of experience in descriptions** · agent alone · M
+- Goal: show the junior jobs we hide today. The rules mostly read the title, so "Product Manager" with "1–2 years of experience" in the text is left out. A8 found 15 such jobs in 100.
+- Done when: the rules in `lib/extract/local.ts` use the years asked for in the description, the local scores don't drop on dev, dev2 or test, and the pull request lists the jobs that would appear, with title, company and the years asked for. No descriptions. Tune on dev only. Without the database key, score before and after from the local copy in `evals/data/listings.jsonl`.
+- Depends on: A8.
+
+**A35. Jobs abroad that show as local** · agent alone · S
+- Goal: a job in New York filed under a company's London office doesn't show as a UK job. #15 lists the known cases: 2 on the site and 9 in its new companies.
+- Done when: those cases no longer show as local, jobs that really are in our five countries still do, tests cover both, and the pull request lists every job that would leave the site.
 - Depends on: nothing.
 
 ### More companies
@@ -117,6 +127,12 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 - Goal: the new companies' jobs appear the same day.
 - Done when: Juan has merged the batch and said yes to `npm run load-companies`, the new boards have been read, the core tech count is written on the pull request, and the next health check is clean.
 - Depends on: the batch.
+
+**A36. Terms of our 7 job systems** · agent alone · S
+- Goal: know what Greenhouse, Ashby, Lever, Personio, Recruitee, Teamtailor and Workable say about commercial use and about republishing listings.
+- Done when: `~/job-radar/private/research/job-system-terms.md` answers both questions for each of the seven, with the exact wording, the link and the date read, or says the terms don't cover it. Read each site's robots.txt first.
+- The results go only in that file: no pull request, and only "Research note ready" in the public report. The task is done when the file covers all seven.
+- Depends on: nothing.
 
 ### Faster and clearer
 
@@ -226,6 +242,8 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 
 **Change direction if:** people try it and don't come back. Then stop adding features and ask ten of them why.
 
+**Order, set by Juan on 24 December:** B4 and B5 can be done now, together with phase A. B6 and B7 wait until Juan has seen the results of A36 and says go.
+
 **B1. Pages for "English is enough"** · agent alone · M
 - Goal: answer what our first visitors search for, such as tech internships in Germany in English.
 - Done when: one page per country with at least 5 open roles where the listing confirms English is enough, with text that says how we know. No page with fewer.
@@ -254,12 +272,12 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 **B6. Public read-only API** · agent alone · M
 - Goal: other people can build on the job list.
 - Done when: one address returns shown jobs with filters and pages, no descriptions, cached so it can't overload the database, with a documentation page and tests.
-- Depends on: A17.
+- Depends on: A17, and Juan's go after A36.
 
 **B7. MCP server** · agent alone · M
 - Goal: ask Claude or another assistant "which internships in Berlin can I apply to?" and get our jobs. MCP is the standard way an AI assistant uses an outside tool.
 - Done when: a read-only server offers search, job details and "can I apply", works in one real assistant, and has a short guide. Nothing about the person asking is stored.
-- Depends on: B6.
+- Depends on: B6, and Juan's go after A36.
 
 **B8. List the MCP server** · needs Juan (public listing under his account)
 - Goal: people who use AI assistants can find it.

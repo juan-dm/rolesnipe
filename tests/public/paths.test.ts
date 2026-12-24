@@ -42,9 +42,9 @@ describe("page lists", () => {
   });
   test("sitemap lists the fixed pages, all six roles, role × city and companies, once each", () => {
     const paths = sitemapPaths(jobs);
-    assert.equal(paths.length, 2 + 6 + 3 + 2);
+    assert.equal(paths.length, 3 + 6 + 3 + 2);
     assert.equal(new Set(paths).size, paths.length);
-    assert.ok(paths.includes("/jobs/data/berlin") && paths.includes("/companies/beta") && paths.includes("/jobs/product"));
+    assert.ok(paths.includes("/jobs/data/berlin") && paths.includes("/companies/beta") && paths.includes("/jobs/product") && paths.includes("/companies"));
     assert.ok(paths.every((p) => !p.includes("?")));
   });
   test("shownJobs drops other levels and passed deadlines", () => {
