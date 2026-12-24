@@ -83,7 +83,7 @@ async function main() {
   // 3. Count with the public key, which goes through Row Level Security:
   //    this is what the site will see.
   const site = createClient(url, publishableKey, options);
-  const { count, error: countError } = await site.from("companies").select("*", { count: "exact", head: true });
+  const { count, error: countError } = await site.from("companies").select("id", { count: "exact", head: true });
   if (countError) throw new Error(`Couldn't count with the public key: ${countError.message}`);
   console.log(`The public key sees ${count} companies.`);
 }
