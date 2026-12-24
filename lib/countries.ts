@@ -227,20 +227,27 @@ export function elsewhereInText(text: string): boolean {
 
 // Places KEYWORDS leaves out because they exist elsewhere too. On their own
 // they place nothing, but they do mean the job's office can be right.
-const MAYBE_OURS = /\b(england|wales|cambridge|birmingham|newcastle|reading|nice|mannheim|tarragona|lincolnshire|tyne and wear|dach)\b|\bu\.k\b/;
+const MAYBE_OURS = /\b(england|wales|cambridge|birmingham|newcastle|reading|nice|mannheim|tarragona|lincolnshire|tyne and wear|dach)\b/;
+const UK_WITH_DOTS = /\bu\.k\b/;
+// Our codes standing alone: "Remote - UK, DE, FR". countriesInText only knows
+// "UK" and "GB", because "DE" is also Delaware.
+const OUR_CODE = /\b(GB|UK|ES|DE|FR|NL)\b/g;
 const EUROPE = /\b(europe|european union|emea|eu)\b/;
 
 /**
- * True if a location could still include one of our countries although it also
- * names a place outside them: "Remote (UK & US)", "New York & London", "US or
- * Europe", "Cambridge; New York". countriesInText finds nothing in these, so
- * something else (the job's office) has to decide.
+ * True if a location could still include one of our countries that
+ * countriesInText doesn't find: "Remote (UK & US)", "New York & London", "US or
+ * Europe", "Cambridge; New York", "Remote - UK, DE, FR". Then something else
+ * (the job's office) has to decide.
  */
 export function mayIncludeOurs(text: string): boolean {
+  const found = countriesInText(text);
+  const codes = (text.match(OUR_CODE) ?? []).map(countryFromCode);
+  if (codes.some((code) => code !== null && !found.includes(code))) return true;
   return text.split(PART_SEPARATOR).some((part) => {
     const clean = normalise(part);
     const america = NORTH_AMERICA_WORD.test(clean) || NORTH_AMERICA_CODE.test(part) || NORTH_AMERICA_REGION.test(clean);
-    if (PATTERNS.some(({ pattern }) => pattern.test(clean))) return countriesInText(part).length === 0;
+    if (UK_WITH_DOTS.test(clean) || PATTERNS.some(({ pattern }) => pattern.test(clean))) return countriesInText(part).length === 0;
     // America isn't in Europe, so "US & Europe" is two places. "Warsaw, Poland (EMEA)" is one.
     if (EUROPE.test(clean)) return america || !elsewhereInText(part);
     // "Cambridge, MA" and "New England" stay in America; "Boston, Lincolnshire" doesn't.

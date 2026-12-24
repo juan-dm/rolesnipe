@@ -71,11 +71,16 @@ describe("where a Greenhouse job is", () => {
 
   test("the office decides when the location names ours next to somewhere else", () => {
     for (const location of ["Remote (UK & US)", "Remote - US, UK", "UK, US", "New York, NY & London", "New York, NY, London, UK", "US or Europe", "Remote (US/EMEA)", "US & Europe", "Remote - US, Europe", "New York, Europe", "US OR Europe",
-      "Cambridge; New York", "Birmingham or Dublin", "Dublin, Ireland; England", "New York; U.K.", "United States or European Union", "Boston, Lincolnshire"]) {
+      "Cambridge; New York", "Birmingham or Dublin", "Dublin, Ireland; England", "New York; U.K.", "Remote (U.K. & US)", "U.S. and U.K.", "United States or European Union", "Boston, Lincolnshire"]) {
       assert.deepEqual(place(location, [{ name: "London" }])[0], ["GB"], location);
     }
     assert.deepEqual(place("US & THE NETHERLANDS", [{ name: "Amsterdam" }])[0], ["NL"]);
     assert.deepEqual(place("US, UK & Germany", [{ name: "London" }, { name: "Berlin" }])[0], ["GB", "DE"]);
+    // Codes in a list: only "UK" is read as a country, so the offices fill in the rest.
+    const four = [{ name: "London" }, { name: "Berlin" }, { name: "Paris" }, { name: "Amsterdam" }];
+    assert.deepEqual(place("Remote - UK, DE, FR, NL", four)[0], ["GB", "DE", "FR", "NL"]);
+    assert.deepEqual(place("Remote (US, DE)", [{ name: "Berlin" }])[0], ["DE"]);
+    assert.deepEqual(place("Berlin, DE", [{ name: "Berlin" }, { name: "Amsterdam" }]), [["DE"], false]);
     for (const abroad of ["Warsaw, Poland (EMEA)", "Cambridge, MA", "Cambridge, Massachusetts", "Boston", "Birmingham, AL"]) {
       assert.deepEqual(place(abroad, [{ name: "London" }]), [[], true], abroad);
     }
