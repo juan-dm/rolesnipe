@@ -2,7 +2,7 @@
 // The companies you follow, on your account page. Hidden with the Follow button
 // until the weekly email sends (FOLLOWS_ON in lib/account/follows.ts).
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { readFollows, setFollowing, type FollowedCompany } from "../../lib/account/follows";
 import { getBrowserClient } from "../../lib/supabase-browser";
 
@@ -10,6 +10,7 @@ export function FollowedCompanies({ userId }: { userId: string }) {
   const [companies, setCompanies] = useState<FollowedCompany[] | null>(null);
   const [message, setMessage] = useState("Loading…");
   const [busy, setBusy] = useState<number | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     let gone = false;
@@ -26,14 +27,17 @@ export function FollowedCompanies({ userId }: { userId: string }) {
   async function unfollow(company: FollowedCompany) {
     setBusy(company.id);
     const done = await setFollowing(getBrowserClient(), userId, company.id, false);
-    if (done) setCompanies((list) => (list ?? []).filter((item) => item.id !== company.id));
+    if (done) {
+      setCompanies((list) => (list ?? []).filter((item) => item.id !== company.id));
+      heading.current?.focus(); // the pressed button goes away with its company
+    }
     setMessage(done ? `You no longer follow ${company.name}.` : `Couldn't unfollow ${company.name}. Try again.`);
     setBusy(null);
   }
 
   return (
     <section className="border-t border-foreground/15 pt-6">
-      <h2 className="text-lg font-medium">Companies you follow</h2>
+      <h2 ref={heading} tabIndex={-1} className="text-lg font-medium outline-none">Companies you follow</h2>
       {companies?.length === 0 && (
         <p className="mt-1 text-sm opacity-80">
           None yet. Press Follow on a <Link href="/companies" className="underline">company&apos;s page</Link>.
