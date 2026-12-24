@@ -989,3 +989,17 @@ Use multilingual rules with no external model, read-only CLI by default and a pr
 - **Why a native `<dialog>`:** on phones the job itself opens in a modal dialog, which makes everything outside it unclickable. Only another modal dialog can appear above it.
 - **If the save fails:** the person still returns to the job, with a message to reload the page and press Save. If the profile can't be read, no questions are asked, so existing answers are never overwritten.
 - **Cost:** the counts are visits, not people. The questions aren't counted, so we can't see how many skip them.
+
+### 2026-12-23: Cloudflare Workers AI: plain text, not its JSON mode
+- **Decision:** `lib/extract/llm-cloudflare.ts` asks Llama 3.3 70B for plain text, with the answer's schema added after the prompt, and takes the JSON out of the text. `extract.ts` checks every answer against the schema, as before. Prompt v3 is unchanged. Only `npm run cloudflare-eval` uses the client.
+- **Options considered:** JSON mode with our schema (`response_format: json_schema`); the same with the schema also in the prompt; `json_object`; plain text.
+- **Why:** in JSON mode the reply names another build of the model, `llama-3.3-70b-json`, and fixed-choice fields came back wrong: all 6 dev listings tried came back "graduate", 4 of them wrongly (two internships, a working student and a mid-level engineer). Two of those listings sent all three other ways: with the schema in both places the level was still wrong, `json_object` put values in lists, plain text got both right. Cause on Cloudflare's side not known.
+- **Limits:** the script stops at 9,700 neurons a day by its own count, because an account on a paid plan would be billed instead of refused. It counts only answers it saved: trial requests sent another way aren't in it.
+- **Result on dev:** `evals/results/cloudflare-comparison.md`. Nothing is switched on.
+
+### 2026-12-23: A check on made-up facts, and a pass rule set before dev2
+- **Decision:** `lib/extract/evidence.ts` drops a required language the listing never names (or names only in "send your CV in English"), and a visa answer when the listing says nothing about visas or the right to work. It runs on Llama's saved answers in `npm run cloudflare-eval`. The checked answers are the ones scored on dev2.
+- **Pass rule (Juan):** on dev2, more listings right than the local rules on level, on languages, and on level, role family and languages all right together, and at most one fewer on role family. `evals/verdict.py` applies it. It replaces A4's "beats the local rules on role family too": one listing is within chance.
+- **Options considered:** tell the model in the prompt not to invent (a new version, more allowance, and it can still ignore it); ask it to quote its evidence (more output, which is the dear part); a check in code.
+- **Why:** the check costs nothing and always gives the same result. On dev it removed all 5 made-up facts and none of the 53 correct ones. It was written while looking at those 5, so that is the best case.
+- **Frozen** before Llama read dev2: prompt v3, the request and the check, each by a fingerprint in a test. A change needs a new version chosen on dev.

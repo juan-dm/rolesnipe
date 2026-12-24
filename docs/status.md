@@ -2,7 +2,7 @@
 
 Source of truth for where the build is. Updated by `wrap-up`.
 
-**Last updated:** 23 Dec 2026
+**Last updated:** 24 Dec 2026
 **Name and address (19 Dec):** the product is RoleSnipe, live at https://rolesnipe.vercel.app (old address redirects). Repo renamed to `juan-dm/rolesnipe`. Search Console: verified and `/sitemap.xml` submitted (Juan, 19 Dec).
 **Current step:** phase A of [roadmap.md](roadmap.md): more tech jobs, read correctly, before the launch push. The release check, measuring use and the signup benefit are done and live (23 Dec). Steps 1–6 are done and live. Step 7 (accounts) is live; its last items are in "Before announcing it". Step 8 (match agent) is parked until after launch (Juan, 21 Dec).
 **Gemini is off for good** (terms, docs/privacy-launch.md). New jobs get their details from local rules, through the hourly `classify` schedule.
@@ -21,6 +21,10 @@ The day-by-day history is in [build-log.md](build-log.md). Search it when you ne
 [roadmap.md](roadmap.md) has the order now: "This week" first, then the current phase. Juan set it on 23 December, and it replaces the list that was here. More tech jobs and AI extraction come before the launch push.
 
 The Cloudflare account ID and token are in `.env.local` on the Mac (23 Dec). They go into Vercel's production settings only when the AI is turned on (roadmap, A7).
+
+**A2 and A3 are done (24 Dec, #3):** the Cloudflare connection works, and Llama 3.3 70B passed on dev2. Languages right 49 of 49 (local rules 24), level 47 (46), role family 40 (40), all three 39 (19). The full comparison is in `evals/results/cloudflare-comparison.md`. Nothing is switched on: the site still uses the local rules.
+- **Next, A4:** the 124 test listings, read once over two nights with the frozen prompt, request and check. It has its own draft pull request, `[A4]`, with the script, the steps and the comparison written before the test is read. Work from that branch, not from `main`: here `npm run cloudflare-eval` refuses the test set on purpose.
+- **Watch on test:** role family. Llama is no better than the rules there, and says "ai" too often.
 
 Later:
 - Step 7: the domain before the launch push, the weekly email after it (roadmap, A33 and B3).
