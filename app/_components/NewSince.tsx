@@ -11,6 +11,7 @@ export function NewSince({
   firstSeen,
   upTo,
   href,
+  current = false,
   noun = "",
   className = "",
 }: {
@@ -18,8 +19,10 @@ export function NewSince({
   firstSeen: number[];
   /** The same for the newest job on the whole site. 0: no jobs, so there is nothing to remember. */
   upTo: number;
-  /** The same list, newest first. Left out when it already is. */
-  href?: string;
+  /** The same list, newest first. */
+  href: string;
+  /** The page already shows that list. Still a link, so keyboard focus stays on it after pressing it. */
+  current?: boolean;
   /** "tech role" makes "9 new tech roles since Tuesday". */
   noun?: string;
   className?: string;
@@ -42,12 +45,9 @@ export function NewSince({
 
   const count = since ? countNew(firstSeen, since) : 0;
   if (!since || count === 0) return null;
-  const text = `${count} new${noun && ` ${noun}${count === 1 ? "" : "s"}`} since ${since.text}`;
-  return href ? (
-    <Link href={href} className={`${className} underline underline-offset-4 hover:no-underline`}>
-      {text}
+  return (
+    <Link href={href} aria-current={current ? "page" : undefined} className={`${className} underline-offset-4 ${current ? "" : "underline hover:no-underline"}`}>
+      {count} new{noun && ` ${noun}${count === 1 ? "" : "s"}`} since {since.text}
     </Link>
-  ) : (
-    <span className={className}>{text}</span>
   );
 }

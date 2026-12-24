@@ -31,6 +31,14 @@ describe("visits", () => {
     assert.deepEqual(nextVisits(visits, monday + VISIT_GAP_MS, 900), { before: { at: monday, upTo: 700 }, now: { at: monday + VISIT_GAP_MS, upTo: 900 } });
   });
 
+  test("an old page from a tab left open doesn't move the date without the jobs", () => {
+    const visits: Visits = { before: { at: 1, upTo: 1 }, now: { at: monday, upTo: 700 } };
+    const old = nextVisits(visits, monday + 72 * HOUR, 700);
+    assert.deepEqual(old, { before: { at: monday, upTo: 700 }, now: { at: monday, upTo: 700 } });
+    // Jobs 701 to 900 appeared since Monday, so the next fresh page must say Monday.
+    assert.deepEqual(nextVisits(old, monday + 96 * HOUR, 900).before, { at: monday, upTo: 700 });
+  });
+
   test("a device clock that went back starts again", () => {
     const visits: Visits = { before: { at: 1, upTo: 1 }, now: { at: monday, upTo: 700 } };
     assert.equal(nextVisits(visits, monday - HOUR, 900).before, null);
@@ -65,9 +73,9 @@ test("says when in words, by the visitor's own calendar", () => {
   assert.equal(sinceText(at(2026, 11, 23, 23, 59), now), "yesterday");
   assert.equal(sinceText(at(2026, 11, 22, 23), now), "Tuesday");
   assert.equal(sinceText(at(2026, 11, 18), now), "Friday");
-  assert.equal(sinceText(at(2026, 11, 17), now), "17 December");
+  assert.equal(sinceText(at(2026, 11, 17), now), "17 Dec");
   assert.equal(sinceText(at(2026, 11, 30), at(2027, 0, 2)), "Wednesday");
-  assert.equal(sinceText(at(2026, 11, 3), at(2027, 0, 2)), "3 December 2026");
+  assert.equal(sinceText(at(2026, 11, 3), at(2027, 0, 2)), "3 Dec 2026");
   // The night the clocks change is one day, not two.
   assert.equal(sinceText(at(2027, 2, 27, 12), at(2027, 2, 28, 12)), "yesterday");
 });

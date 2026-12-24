@@ -129,17 +129,21 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
 
           <section aria-label="Results" className="min-w-0">
             <GroupTabs tabs={tabs} />
-            <div className="mb-3 flex flex-wrap items-baseline gap-x-3 text-sm text-muted">
+            <div className="mb-3 flex flex-wrap items-baseline gap-x-2.5 text-sm text-muted">
               <h2 id="search-results-heading" tabIndex={-1} aria-live="polite">
                 <span className="numeral text-xl text-foreground">{result.jobs.length}</span> {kind}
                 {result.jobs.length === 1 ? "role" : "roles"}
                 {result.q ? <> for “{result.q}”</> : null}
               </h2>
-              <NewSince
-                {...firstSeenTimes(result.jobs, allJobs)}
-                href={sortChoice(raw).chosen === "newest" ? undefined : searchHref({ ...raw, sort: "newest" })}
-                className="py-1 text-foreground"
-              />
+              {/* Not on a typed search: its list puts best matches first, so the new ones wouldn't be on top. */}
+              {!result.q && (
+                <NewSince
+                  {...firstSeenTimes(result.jobs, allJobs)}
+                  href={searchHref({ ...raw, sort: "newest" })}
+                  current={sortChoice(raw).chosen === "newest"}
+                  className="text-foreground"
+                />
+              )}
             </div>
             {shown.length === 0 ? (
               <div className="flex flex-col gap-4">

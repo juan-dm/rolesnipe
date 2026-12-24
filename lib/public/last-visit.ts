@@ -12,10 +12,10 @@ export const LAST_VISIT_KEY = "rolesnipe-last-visit";
 export const VISIT_GAP_MS = 4 * 60 * 60 * 1000;
 
 /**
- * One visit. `at`: when a list was last open. `upTo`: when we first saw the
- * newest job on that list. New jobs are counted from `upTo`, not from `at`:
- * a job can take an hour to appear, and one that appeared just after the
- * visitor left would never be counted. Both in ms since 1970.
+ * One visit. `at`: when the home page or search was last opened. `upTo`: when we
+ * first saw the newest job on the site at that point. New jobs are counted from
+ * `upTo`, not from `at`: a job can take an hour to appear, and one that appeared
+ * just after the visitor left would never be counted. Both in ms since 1970.
  */
 type Visit = { at: number; upTo: number };
 /** `before`: the visit before this one, null on a first visit. */
@@ -38,11 +38,15 @@ export function readVisits(text: string | null): Visits | null {
   }
 }
 
-/** What to remember once a list is open at `now`. `upTo`: the newest job on it. */
+/** What to remember once the page is open at `now`. `upTo`: the newest job on the site, as that page knows it. */
 export function nextVisits(stored: Visits | null, now: number, upTo: number): Visits {
   // Nothing stored, or a time in the future because the device's clock changed: start again.
   if (!stored || stored.now.at > now) return { before: null, now: { at: now, upTo } };
-  if (now - stored.now.at >= VISIT_GAP_MS) return { before: stored.now, now: { at: now, upTo } };
+  if (now - stored.now.at >= VISIT_GAP_MS) {
+    // No newer job than last time: nothing appeared, or this is an old page from a tab left open for days.
+    // Keep the older time, or the next visit would count from then and say "since yesterday".
+    return { before: stored.now, now: upTo > stored.now.upTo ? { at: now, upTo } : stored.now };
+  }
   // Pages are kept for a few minutes, so the next one opened can be slightly older than the last.
   return { before: stored.before, now: { at: now, upTo: Math.max(upTo, stored.now.upTo) } };
 }
@@ -60,7 +64,7 @@ export function countNew(firstSeen: number[], before: Visit): number {
   return firstSeen.filter((time) => time > before.upTo).length;
 }
 
-/** The end of "9 new since …", in the visitor's own time zone: "earlier today", "yesterday", "Tuesday", "3 December". */
+/** The end of "9 new since …", in the visitor's own time zone: "earlier today", "yesterday", "Tuesday", "3 Dec". */
 export function sinceText(at: number, now: number): string {
   const [then, today] = [new Date(at), new Date(now)];
   const day = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
@@ -70,5 +74,5 @@ export function sinceText(at: number, now: number): string {
   // From a week back, "Tuesday" would be the wrong Tuesday.
   if (daysAgo < 7) return then.toLocaleDateString("en-GB", { weekday: "long" });
   const year = then.getFullYear() === today.getFullYear() ? undefined : ("numeric" as const);
-  return then.toLocaleDateString("en-GB", { day: "numeric", month: "long", year });
+  return then.toLocaleDateString("en-GB", { day: "numeric", month: "short", year });
 }
