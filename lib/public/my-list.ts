@@ -58,6 +58,11 @@ export function withSeen(memory: MyListMemory, id: number, now: number): MyListM
   return { ...memory, seen: [...memory.seen.filter(([seen]) => seen !== id), [id, now] as [number, number]].slice(-SEEN_LIMIT) };
 }
 
+/** Can this profile rule a job out? Role families alone say what someone likes, not what they can apply to. */
+export function canCheck(profile: Profile): boolean {
+  return profile.grad_year !== null || profile.languages.length > 0 || profile.countries.length > 0;
+}
+
 /** Only what the check reads, so a list doesn't send every job to the browser twice. */
 export function toListJob(job: PublicJob): ListJob {
   return { id: job.id, ...toCheckJob(job) };

@@ -12,6 +12,8 @@ export type ProfileState =
   | { status: "loading" }
   | { status: "signed-out" }
   | { status: "no-profile" }
+  /** It couldn't be read, so we can't tell whether there is one. */
+  | { status: "failed" }
   | { status: "ready"; profile: Profile };
 
 const ProfileContext = createContext<ProfileState>({ status: "loading" });
@@ -24,7 +26,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const userId = user?.id ?? null;
   // The row we fetched, tagged with the user it belongs to, so a user change can't show an old profile.
-  const [fetched, setFetched] = useState<{ userId: string; profile: Profile | null } | null>(null);
+  const [fetched, setFetched] = useState<{ userId: string; profile: Profile | null; failed: boolean } | null>(null);
 
   useEffect(() => {
     if (!userId) return;
@@ -35,8 +37,8 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
       .select("grad_year, languages, countries, role_families")
       .eq("user_id", userId)
       .maybeSingle()
-      .then(({ data }) => {
-        if (!cancelled) setFetched({ userId, profile: (data as Profile | null) ?? null });
+      .then(({ data, error }) => {
+        if (!cancelled) setFetched({ userId, profile: (data as Profile | null) ?? null, failed: error !== null });
       });
     return () => {
       cancelled = true;
@@ -47,6 +49,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   if (loading) state = { status: "loading" };
   else if (!userId) state = { status: "signed-out" };
   else if (fetched?.userId !== userId) state = { status: "loading" };
+  else if (fetched.failed) state = { status: "failed" };
   else state = fetched.profile ? { status: "ready", profile: fetched.profile } : { status: "no-profile" };
 
   return <ProfileContext.Provider value={state}>{children}</ProfileContext.Provider>;

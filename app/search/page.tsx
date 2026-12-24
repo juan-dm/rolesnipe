@@ -159,13 +159,15 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
                 {result.closest.length > 0 && (
                   <SavedCountsProvider jobIds={result.closest.map((job) => job.id)}>
                     <h3 className="text-sm text-muted">Closest matches: these fit some of your words, not all of them.</h3>
-                    <ul className="flex flex-col gap-3">
-                      {result.closest.map((job) => (
-                        <li key={job.id}>
-                          <JobCard job={job} today={today} href={searchHref(raw, { job: job.id })} selected={job.id === selectedId} />
-                        </li>
-                      ))}
-                    </ul>
+                    <MyList key={searchHref(raw, {})} jobs={result.closest.map(toListJob)} openId={selected?.id}>
+                      <ul className="flex flex-col gap-3">
+                        {result.closest.map((job) => (
+                          <MyListItem key={job.id} id={job.id}>
+                            <JobCard job={job} today={today} href={searchHref(raw, { job: job.id })} selected={job.id === selectedId} />
+                          </MyListItem>
+                        ))}
+                      </ul>
+                    </MyList>
                   </SavedCountsProvider>
                 )}
               </div>

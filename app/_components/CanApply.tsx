@@ -22,6 +22,7 @@ export function CanApply({ job, variant }: { job: EligibilityFields; variant: "c
 
   if (state.status !== "ready") {
     if (variant === "card" || state.status === "loading") return variant === "panel" ? <div className="min-h-16" aria-hidden="true" /> : null;
+    if (state.status === "failed") return <p className="text-sm text-muted">Couldn&apos;t load your profile. Reload the page to see if you can apply.</p>;
     return (
       <p className="rounded-lg border border-dashed border-foreground/30 p-3 text-sm">
         <Link href={state.status === "signed-out" ? "/signin" : "/account"} className="font-medium underline">

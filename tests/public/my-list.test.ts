@@ -2,7 +2,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { EMPTY_PROFILE } from "../../lib/account/profile";
-import { emptyMemory, hiddenJobs, hiddenText, readMemory, SEEN_LIMIT, withSeen, type ListJob, type MyListMemory } from "../../lib/public/my-list";
+import { canCheck, emptyMemory, hiddenJobs, hiddenText, readMemory, SEEN_LIMIT, withSeen, type ListJob, type MyListMemory } from "../../lib/public/my-list";
 
 const job = (id: number, changes: Partial<ListJob> = {}): ListJob => ({
   id, grad_year_min: null, grad_year_max: null, languages_required: [], countries: ["DE"], visa_sponsorship: "not_stated", role_family: "swe", ...changes,
@@ -67,4 +67,12 @@ test("the line above the list says what is hidden and why", () => {
   assert.equal(hiddenText(new Map()), "");
   assert.equal(hiddenText(new Map([[1, "seen"], [2, "no"], [3, "no"]])), "Hidden here: 1 you’ve seen, 2 you can’t apply to.");
   assert.equal(hiddenText(new Map([[1, "unclear"]])), "Hidden here: 1 with no clear answer.");
+});
+
+test("a profile with only role families can't rule anything out", () => {
+  assert.equal(canCheck(EMPTY_PROFILE), false);
+  assert.equal(canCheck({ ...EMPTY_PROFILE, role_families: ["swe"] }), false);
+  assert.equal(canCheck({ ...EMPTY_PROFILE, grad_year: 2028 }), true);
+  assert.equal(canCheck({ ...EMPTY_PROFILE, languages: ["en"] }), true);
+  assert.equal(canCheck({ ...EMPTY_PROFILE, countries: ["ES"] }), true);
 });
