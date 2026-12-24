@@ -2,7 +2,7 @@
 
 Source of truth for where the build is. Updated by `wrap-up`.
 
-**Last updated:** 23 Dec 2026
+**Last updated:** 24 Dec 2026
 **Name and address (19 Dec):** the product is RoleSnipe, live at https://rolesnipe.vercel.app (old address redirects). Repo renamed to `juan-dm/rolesnipe`. Search Console: verified and `/sitemap.xml` submitted (Juan, 19 Dec).
 **Current step:** phase A of [roadmap.md](roadmap.md): more tech jobs, read correctly, before the launch push. The release check, measuring use and the signup benefit are done and live (23 Dec). Steps 1–6 are done and live. Step 7 (accounts) is live; its last items are in "Before announcing it". Step 8 (match agent) is parked until after launch (Juan, 21 Dec).
 **Gemini is off for good** (terms, docs/privacy-launch.md). New jobs get their details from local rules, through the hourly `classify` schedule.
@@ -22,10 +22,9 @@ The day-by-day history is in [build-log.md](build-log.md). Search it when you ne
 
 The Cloudflare account ID and token are in `.env.local` on the Mac (23 Dec). They go into Vercel's production settings only when the AI is turned on (roadmap, A7).
 
-**In progress, A2 and A3 (draft pull request #3):** the Cloudflare connection works and Llama 3.3 70B is scored on dev. The scores, the pass rule and what is frozen are in `evals/results/cloudflare-comparison.md` on that branch. Nothing is switched on.
-- **Next:** Juan starts dev2 on 24 December. In a worktree of that branch, copy `listings.jsonl` and `answers-*.jsonl` from `~/job-radar/evals/data/` if they're missing, then `npm run cloudflare-eval -- --split dev2` (about 6,500 of the day's 10,000 free neurons, one minute) and `python3 evals/verdict.py --split dev2`, which says PASS or FAIL. Change neither the prompt nor the check first.
-- **Then:** score both versions into `evals/results/` (`score.py --prompt llama-3.3-70b-v3` and `llama-3.3-70b-v3-checked`), fill in the dev2 table and show Juan. PASS means A4 can start on a later day.
-- **Waiting for Juan:** pull request #4, the same pass rule in the roadmap.
+**A2 and A3 are finished, waiting for Juan to merge (pull request #3):** the Cloudflare connection works, and Llama 3.3 70B passed on dev2 on 24 December. Languages right 49 of 49 (local rules 24), level 47 (46), role family 40 (40), all three 39 (19). The full comparison is in `evals/results/cloudflare-comparison.md`. Nothing is switched on: the site still uses the local rules.
+- **Next, A4:** score the 124 test listings once, over two days (about 16,400 neurons, and 10,000 a day are free). Use the frozen prompt, request and check: the checked answers count. `npm run cloudflare-eval` refuses the test set on purpose, so A4 starts by allowing it. Today's answers files are in `~/job-radar/evals/data/`.
+- **Watch on test:** role family. Llama is no better than the rules there, and says "ai" too often.
 
 Later:
 - Step 7: the domain before the launch push, the weekly email after it (roadmap, A33 and B3).
