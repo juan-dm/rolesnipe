@@ -37,14 +37,15 @@ Each Sunday the night shift compares the result with the goal, says why, and pro
 - A task is done when the pull request with its number is merged. A pull request closed without merging is a no.
 - Someone has a task when there is an open branch or pull request with its number. `night/` branches are the night shift's, the rest are Juan's.
 - If Juan changes direction, this file changes the same day.
+- Phases have no dates. Each one ends when its "Done when" is true. Only the weekly goal has a date.
 - Sizes: S is a small change in one place, M touches several files and needs new tests. Split anything bigger.
 - Numbers marked (e) are estimates.
 
-## Phase A: more tech jobs, read correctly (now to about 10 January 2027)
+## Phase A: more tech jobs, read correctly
 
 **Goal:** a student looking for a tech job finds enough open roles to come back, and the site knows which languages each one needs.
 
-**Finished when:** 200 open core tech roles are shown (104 on 23 December), and the required languages are right on at least 80% of the test listings (49% today).
+**Done when:** 200 open core tech roles are shown (104 on 23 December), and the required languages are right on at least 80% of the test listings (49% today).
 
 **Change direction if:** two batches of companies add under 15 core tech roles each. Then the missing jobs sit on systems we can't read, and the next step is A25 instead of more companies.
 
@@ -232,32 +233,84 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 - Done when: the site runs on its own domain, `/privacy` names who runs it and has a working contact address that is read daily, the "Before promotion" list in privacy-launch.md is done, and Save → Google → saved works on the live site.
 - Depends on: A32.
 
-**Launch check.** Phase B starts as soon as A7, A16, A31 and A33 are done and the phase's two numbers are reached, whatever the date. If the AI doesn't beat the local rules, Juan decides whether to start without it.
+**Launch check.** Phase B starts as soon as A7, A16, A31 and A33 are done and the phase's two numbers are reached. If the AI doesn't beat the local rules, Juan decides whether to start without it.
 
 ## Phase B: the first regular users (from the launch check)
 
 **Goal:** people who try it have a reason to come back each week.
 
-**Finished when:** the weekly email is live, B1 to B7 are done, and Juan says the phase's user goal is reached.
+**Done when:** the weekly email is live, B1 to B7 and B12 to B20 are done, and Juan says the phase's user goal is reached.
 
 **Change direction if:** people try it and don't come back. Then stop adding features and ask ten of them why.
 
-**Order, set by Juan on 24 December:** B4 and B5 can be done now, together with phase A. B6 and B7 wait until Juan has seen the results of A36 and says go.
+**Order, set by Juan on 24 December:** B12 → B13 and B14 → B15 → B16 → B17, B2, B18 and B3 → B19 and B1 → B20. B12 to B16 can be built side by side. A task that is waiting for something doesn't hold up the next one. B4 and B5 can be done now, together with phase A. B6 and B7 wait until Juan has seen the results of A36 and says go.
 
-**B1. Pages for "English is enough"** · agent alone · M
-- Goal: answer what our first visitors search for, such as tech internships in Germany in English.
-- Done when: one page per country with at least 5 open roles where the listing confirms English is enough, with text that says how we know. No page with fewer.
-- Depends on: A7, A21.
+Juan has approved building the tasks in that order. Merging, sending any email and changing the live database still need his yes each time.
+
+### Sign-up, email and pages, in order
+
+**B12. Where visitors and sign-ups come from** · agent alone · M
+- Goal: know which links bring people who sign up, not only people who look.
+- Done when: `npm run metrics` shows visits and sign-ups for each source (the tag in the link, or the site they came from). After a person's first save, one optional question asks where they heard about us: fixed answers, no typing, easy to close, asked once. Both are counted without saying who the person is or which job it was. The privacy page and the counting rule in `AGENTS.md` change in the same pull request.
+- Depends on: nothing. Easier after A30, which changes the same files.
+
+**B13. Offer an account at two better moments** · agent alone · M
+- Goal: people hear what an account does for them when it's useful, not only when they press Save.
+- Done when: the sign-up panel can also open after the "Can I apply?" answer and after the third job a person opens. It always closes, shows by itself once a visit at most, and stays away for a week after someone closes it. Search, job details and Apply work the same without an account. The answers the person gave are kept after they sign in. The panel's views and sign-ups are counted for each moment, and the privacy page and the counting rule in `AGENTS.md` say so.
+- Depends on: A19.
+
+**B14. Only show jobs I can apply to, and hide ones I've seen** · agent alone · M
+- Goal: every visit gets quicker, and an account is worth more.
+- Done when: a signed-in person can turn on each one by itself in search and in the lists. "Can apply" uses their profile. A job that doesn't say is never counted as a yes, and the person chooses whether to see those. Seen jobs are remembered only in the browser, one tap brings them back, and the privacy page says so. The sign-up panel mentions both.
+- Depends on: A19.
+
+**B15. A clear "Send this list" button** · agent alone · S
+- Goal: sending a list to a friend is obvious. Today it's a small link inside the filters.
+- Done when: every list has the button without opening the filters, one tap on a phone opens WhatsApp or copies the link, and the friend sees the same list.
+- Depends on: nothing.
+
+**B16. Research where we may share the site** · agent alone · S
+- Goal: only share it where the rules allow that.
+- Done when: a private note has up to 15 places, each with its own rule, the link, the date read and a draft. Never read a site that forbids automated reading, and never post, join or make an account.
+- The results stay private: no pull request, and no names in public reports. **Taken:** Juan's daytime thread has been doing this since 24 December, so the night shift leaves it alone.
+- Depends on: nothing.
+
+**B17. Follow a company: write it** · agent alone · M
+- Goal: "tell me when this company opens an internship". Useful even when nothing fits today.
+- Done when: a signed-in person can follow and unfollow a company and see the ones they follow. Deleting the account removes them, and the privacy page says so. Migration written, not applied. The button stays hidden until the email really sends (B3). Codex has reviewed it.
+- Depends on: A30.
 
 **B2. Weekly email: build it without sending** · agent alone · M
 - Goal: "new for you this week" in the inbox.
-- Done when: the email renders from a made-up profile, says nothing when there's nothing, has a one-click way out, and is off until a person turns it on. Matching happens in the browser today, so the privacy page changes too. Migration written, not applied. Codex has reviewed it.
+- Done when: the email renders from a made-up profile. It's written when there are three or more new matching jobs, or after two weeks with at least one, and never when there's nothing. One a week at most, always on the same day, with a one-click way out, and off until a person turns it on. Matching happens in the browser today, so the privacy page changes too. Migration written, not applied. Codex has reviewed it.
 - Depends on: A28, A30.
+
+**B18. Followed companies and closed jobs in the email** · agent alone · M
+- Goal: two more reasons to open it: a company you follow has opened a role, and a job you saved has closed.
+- Done when: both are part of the same email as B2, so a person still gets one a week at most. Each has its own switch, off until the person turns it on, and is only written when it's true. Nothing is sent. Codex has reviewed it.
+- Depends on: B2, B17.
 
 **B3. Weekly email: send it** · needs Juan (new service, domain, live database)
 - Goal: a reason to come back each week.
-- Done when: Juan gets his own first, then the people who asked for it.
-- Depends on: B2, A33.
+- Done when: Juan has applied the B2 and B17 migrations and gets his own email first, then the people who asked for it. The A28 count is repeated before it goes to everyone who asked: if most people still get few new jobs, following a company comes first and the other email stays rare.
+- Depends on: B18, A33.
+
+**B19. Company pages that answer the search** · agent alone · M
+- Goal: someone who searches for a company's internships finds what's open there.
+- Done when: each company page with open early-career roles says in its first lines what is open, where, and which languages the ads ask for. The title and description match, it's in the sitemap, and jobs that don't say are named as such. Companies with nothing open stay out of the sitemap.
+- Depends on: A7, A21.
+
+**B1. Pages for "English is enough"** · agent alone · M
+- Goal: answer what our first visitors search for, such as tech internships in Spain in English.
+- Done when: one page per country with at least 5 open roles where the listing confirms English is enough, with text that says how we know. No page with fewer. Spain first, then France and the Netherlands, Germany last.
+- Depends on: A7, A21.
+
+**B20. Findings page: how many tech internships need the local language** · agent alone · M
+- Goal: a true, useful count that other sites can point to.
+- Done when: one page shows, for each country, how many open tech internships ask for the local language, how many say English is enough and how many don't say. It has the date, how we counted, and how often our reader gets languages wrong on the test listings.
+- Depends on: A7.
+
+### More for people who come back, and for builders
 
 **B4. New since your last visit** · agent alone · S
 - Goal: honest curiosity. "9 new roles since Tuesday", or nothing.
@@ -291,7 +344,7 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 
 **B10. Closed jobs keep less text: write it** · agent alone · S
 - Goal: stay inside the free database size as companies grow.
-- Done when: a migration drops description text of jobs closed for over 90 days, and the pull request says how much space it frees and what is lost for good.
+- Done when: a migration drops description text of jobs closed for over 90 days, and the pull request says how much space it frees and what is lost for good. A closed job's title, company, and opening and closing dates are never deleted: next season they show when a company opened last year.
 - Depends on: A15.
 
 **B11. Closed jobs keep less text: apply it** · needs Juan (deletes data)
@@ -301,16 +354,16 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 
 ## Phase C: people bring people
 
-**Goal:** it grows without a push from us, in time for the autumn 2027 hiring season.
+**Goal:** it grows without a push from us.
 
-**Finished when:** Juan says the phase's user goal is reached.
+**Done when:** Juan says the phase's user goal is reached.
 
 Split these into smaller tasks when the phase starts.
 
 - **C1. Match agent on the site** · needs Juan. With limits per person and logged use. Depends on: B9 beating the filters.
 - **C2. Public profiles: design** · needs Juan. Off by default, hidden from search engines, showing studies, skills and totals. Never company names or rejections. Depends on: phase B finished.
 - **C3. Public profiles: build** · agent alone up to a pull request. Depends on: C2.
-- **C4. Autumn company batches** · agent alone, loading needs Juan. Repeat A9 to A12 in August and September.
+- **C4. Company batches for the hiring season** · agent alone, loading needs Juan. Repeat A9 to A12 before companies post most of their internships.
 - **C5. Workday, if A25 said yes** · needs Juan.
 - **C6. Free plan warnings** · agent alone. `npm run health` says when the database, email or hosting passes 70% of its free limit.
 - **C7. Fresh test set of 250 listings** · needs Juan (labels). The current one has been used for every version.
