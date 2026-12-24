@@ -57,7 +57,11 @@ export function SaveButton({ job, returnTo }: { job: PendingSave; returnTo?: str
       </button>
     );
   }
-  const closeNotice = () => setNotice(null);
+  const closeNotice = () => {
+    // The message had the keyboard: give it back to this button instead of the top of the page.
+    if (document.activeElement?.closest('section[aria-label="Saved"]')) spot.current?.querySelector("button")?.focus({ preventScroll: true });
+    setNotice(null);
+  };
   const message =
     notice && (notice.first ? <FirstSaveNotice target={notice.target} onClose={closeNotice} /> : <SavedNotice saved={notice.saved} target={notice.target} onClose={closeNotice} />);
   // Without the saved list we can't tell Save from Saved, so there is no button. The message still shows.

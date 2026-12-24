@@ -10,12 +10,10 @@ import { HEARD_ASKED_KEY, HEARD_FROM, HEARD_FROM_ANSWERED, type HeardFrom } from
 
 const THANKS_MS = 4_000;
 
-/** Has this browser been asked? If it won't let us remember, we don't ask: it would ask every time. */
+/** True when this browser hasn't been asked yet. If it has no storage, we don't ask: it would ask every time. */
 export function canAskHeardFrom(): boolean {
   try {
-    if (localStorage.getItem(HEARD_ASKED_KEY)) return false;
-    localStorage.setItem(HEARD_ASKED_KEY, "1");
-    return true;
+    return localStorage.getItem(HEARD_ASKED_KEY) === null;
   } catch {
     return false;
   }
@@ -25,6 +23,14 @@ export function FirstSaveNotice({ target, onClose }: { target: Element; onClose:
   const [answered, setAnswered] = useState(false);
   const thanks = useRef<HTMLParagraphElement>(null);
   const close = useEffectEvent(onClose);
+  // Remembered once it is on the screen, not before: a save can end after the person has left.
+  useEffect(() => {
+    try {
+      localStorage.setItem(HEARD_ASKED_KEY, "1");
+    } catch {
+      // Storage is full: the worst case is one more question.
+    }
+  }, []);
   useEffect(() => {
     if (!answered) return;
     thanks.current?.focus(); // the pressed answer is gone, so the keyboard would start again at the top

@@ -24,7 +24,8 @@ async function posthog(name: string, columns: string, groupBy = ""): Promise<(st
   const query = `SELECT ${week} AS week, ${columns} FROM events
     WHERE timestamp >= fromUnixTimestamp(${start}) AND event IN (${["$pageview", ...COUNTED].map((name) => `'${name}'`).join(", ")})
       AND properties.$host IN (${liveHosts().map((host) => `'${host}'`).join(", ")}) -- the live site only, not local runs
-    GROUP BY week${groupBy} ORDER BY week`;
+    GROUP BY week${groupBy} ORDER BY week
+    LIMIT 10000`; // without a limit PostHog sends 100 rows, oldest week first
   const response = await fetch(`https://eu.posthog.com/api/projects/${process.env.POSTHOG_PROJECT_ID}/query/`, {
     method: "POST",
     headers: { authorization: `Bearer ${process.env.POSTHOG_PERSONAL_API_KEY}`, "content-type": "application/json" },
