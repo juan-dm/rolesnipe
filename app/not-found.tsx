@@ -2,10 +2,11 @@
 // that for role, city and company addresses). Most people get here from an old
 // link: a role × city page disappears when its last role closes. So it offers
 // the search and the lists that always exist, instead of a dead end.
+// Next.js sends this file's scripts with every page, so it uses the plain SearchBar:
+// the home page's SearchBox would add its animation library to all of them.
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SearchBox } from "./_components/SearchBox";
-import "./_components/home.css";
+import { SearchBar } from "./_components/SearchBar";
 
 export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
 
@@ -24,7 +25,7 @@ export default function NotFound() {
       <p className="text-balance text-lg text-muted">
         If this was a list of roles, the last one may have closed. Search what is open now, or start from one of these lists.
       </p>
-      <SearchBox />
+      <SearchBar q="" keep={[["group", "tech"]]} />
       <ul className="flex flex-wrap justify-center gap-2" aria-label="Lists of roles">
         {LISTS.map((list) => (
           <li key={list.href}>
