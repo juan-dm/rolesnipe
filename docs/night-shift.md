@@ -39,11 +39,11 @@ Skip any task that has an open pull request or a branch on GitHub with its numbe
 | Your tasks | no limit | no limit |
 | Codex's tasks | no limit | no limit |
 | Claude allowance | 14% of the week per day, day and night together | stop when the weekly reading reaches 70% |
-| Codex allowance | 14% of its week per day, day and night together | the same 14% |
+| Codex allowance | 14% of its week per day, day and night together | the same 14%. Runs of 24 December only: stop when its weekly reading reaches 50% |
 | Pull requests waiting for Juan | 12 | 12 |
 
 - **Time.** Save the start with `date`, and look at it again after each working step. The end is a clock time, so a run that starts late still ends then. Start no new task in the last 45 minutes. Keep the last 20 minutes for the report: at 4:10, or 7:40 in the 5:00 run, stop whatever is running, cancel Codex, push what works and write the report.
-- **Tasks.** There is no number to reach and none to stop at. Stop for time, allowance or waiting pull requests. Never rush, and never skip a test or a check to fit in more. No filler: if no task left is worth Juan's time, write the report and end early.
+- **Tasks.** There is no number to reach and none to stop at. Stop for time, allowance or waiting pull requests. Never rush, and never skip a test or a check to fit in more. No filler: when the order in section 3 leaves nothing worth Juan's time, write the report and end early.
 - **Twelve waiting.** Count every open pull request except Juan's drafts and the Sunday `[Goal]` one. At 12, open no more: only improve yours.
 
 ```bash
@@ -64,7 +64,7 @@ Codex, from the newest reading in any of its sessions of the last 8 days. It can
 find ~/.codex/sessions -name '*.jsonl' -mtime -8 -exec grep -h used_percent {} + | jq -Rrn '[inputs | fromjson? | {at: .timestamp, limit: ([.. | .rate_limits? // empty][0])} | select((.limit.limit_id // "codex") == "codex" and .limit.secondary.used_percent != null)] | max_by(.at) | if . == null then "No reading found" else .at as $at | .limit.secondary | (((now - (.resets_at - 604800)) / 86400) | ceil) as $d | if now > .resets_at then "Week has reset: 0% used" else "\(.used_percent)% used, day \($d), line \($d * 14)%, read at \($at)" end end'
 ```
 
-- **The week.** Claude's answer says "day n of 7". The line is 14% × n. Start a task only if usage is at least 4 points under the line. Codex works the same way. **Until 25 December at 9:00 CET Claude's line doesn't apply:** its only weekly limit is 70%.
+- **The week.** Claude's answer says "day n of 7". The line is 14% × n. Start a task only if usage is at least 4 points under the line. Codex works the same way. **Until 25 December at 9:00 CET Claude's line doesn't apply:** its only weekly limit is 70%. **In the runs of 24 December 2026 Codex's line and the 4 points don't apply either:** its only weekly limit is 50%. From 25 December they apply to Codex again.
 - **The 5-hour window.** Start no task above 80%. If it resets at least an hour before the run has to be over, wait for it: `sleep 540`, then look again. If not, start nothing more and write the report.
 - **Can't read it?** Try once more. If it still fails, do one small task at most, and put "I couldn't read the usage" at the top of the report.
 
@@ -105,13 +105,22 @@ A comment that starts with **For tonight** says what to do first and what to lea
 4. A failed check on `main`.
 5. The weekly review if this week's goal ends today, and on Mondays the research round (both below).
 6. "Agent alone" tasks that move **this week's goal** in the roadmap. Take the one that moves it most, and among equals the one that is easiest for Juan to check.
-7. Then other "agent alone" tasks from the current phase. Don't touch later phases while the current one has tasks you can do.
+7. Then other "agent alone" tasks from the current phase, and any the roadmap says can be done now.
+
+When none of those is ready, continue in this order:
+
+1. "Agent alone" tasks from the next phase whose dependencies are merged.
+2. A fresh agent reviews the waiting `night/` pull requests, and you fix what it finds. Skip one that was already reviewed and hasn't changed since.
+3. Look for real problems on the live site: bugs, phone layout, accessibility, speed. Fix only what you can prove, one pull request each, with the proof in it. Title `[Fix] …`, branch `night/fix-<short-name>`.
+4. Propose up to 10 new roadmap tasks in one pull request titled `[Plan] …`, from `night/plan-<date>`, that changes only `roadmap.md`. Merging it is Juan's yes: until then, don't start any of them. Open no second one while one is waiting.
+
+Then stop and write the report. The limits and "Never" apply to all of this too.
 
 Within that order, prefer a task that changes no file already changed by an open pull request or by the task Codex is on. Juan can then merge them in any order.
 
 Take a task only if everything it depends on is already merged into `main`. Never take "needs Juan".
 
-Choose Codex's first task at the same time, and start it before your own.
+Choose Codex's first task at the same time, and start it before your own. **In the runs of 24 December 2026** its first job is to review #10 and #19, read only, as section 5 says.
 
 ### 4. Give Codex its own tasks
 
