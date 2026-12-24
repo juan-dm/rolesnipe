@@ -12,6 +12,9 @@ export const POST = handleSchedule(async ({ executionId }) => {
   // gives up, so a slow answer can't use up the listings' time either.
   const { error } = await db.rpc("delete_old_active_weeks").abortSignal(AbortSignal.timeout(5000));
   if (error) console.error("Deleting old active weeks failed:", error.message);
+  // Jobs closed over 90 days ago lose their description, to save space (B10). Same limits.
+  const { error: textError } = await db.rpc("drop_old_descriptions").abortSignal(AbortSignal.timeout(5000));
+  if (textError) console.error("Dropping old descriptions failed:", textError.message);
   const result = await processLocal(db, { dryRun: false, executionId });
   console.log("Local listing processing", result);
 });

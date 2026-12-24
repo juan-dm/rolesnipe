@@ -62,6 +62,15 @@ describe("diffBoard", () => {
     assert.deepEqual([diff.updates, diff.closes], [[], []]);
   });
 
+  test("a job that reopens after its old text was dropped gets its text back", () => {
+    // drop_old_descriptions empties the text of jobs closed over 90 days ago, which empties the hash.
+    const stored = [storedJob(7, "a", { closed_at: "2026-12-10T00:00:00+00:00", description_hash: null })];
+    const fromList = diffBoard(stored, [feedJob("a")], options);
+    assert.deepEqual(fromList.reopens.map((r) => r.fields.description), ["About job a"]);
+    // A list without descriptions: the crawler fetches the text again first.
+    assert.deepEqual(needsDescription(stored, [feedJob("a", { description: null })]).map((job) => job.externalId), ["a"]);
+  });
+
   test("a reopened job that also changed carries its new values", () => {
     const stored = [storedJob(7, "a", { closed_at: "2026-12-10T00:00:00+00:00" })];
     const diff = diffBoard(stored, [feedJob("a", { title: "Intern 2027" })], options);
