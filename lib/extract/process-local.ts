@@ -1,9 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { chunks, readAll, throwIf } from "../crawler/store";
+import { chunks, throwIf } from "../crawler/store";
 import { listingLevel, localFields, titleLeavesLevelOpen, type Source } from "./local";
 
 /** How stored answers name these rules. Change the version whenever the rules change: every local answer is then worked out again. */
 export const LOCAL_READER = { provider: "local", model: "rules", prompt_version: "local-v2" };
+/** A crawl stamps its jobs up to five minutes before it saves them, and a run reads for a few minutes. An hour is more than enough for both. */
+const OVERLAP_MS = 3_600_000;
 type Previous = { provider: string; extracted_at: string; prompt_version: string };
 type Row = Source & { id: number; updated_at: string; job_extractions: Previous[] };
 
@@ -16,7 +18,7 @@ export function needsProcessing(row: Row, readUpTo: string | null): boolean {
     .sort((a, b) => Date.parse(b.extracted_at) - Date.parse(a.extracted_at))[0];
   // Never downgrade an existing full extraction to the smaller rule set.
   if (prior) return prior.provider === LOCAL_READER.provider &&
-    (prior.prompt_version !== LOCAL_READER.prompt_version || Date.parse(row.updated_at) > Date.parse(prior.extracted_at));
+    (prior.prompt_version !== LOCAL_READER.prompt_version || Date.parse(row.updated_at) > Date.parse(prior.extracted_at) - OVERLAP_MS);
   if (listingLevel(row) !== "other") return true;
   // Only the description can tell. Most of these jobs aren't for juniors and get no
   // answer, so without this check every run would read thousands of descriptions again.
@@ -26,34 +28,46 @@ export function needsProcessing(row: Row, readUpTo: string | null): boolean {
 
 /**
  * The last run of these same rules that finished without an error has read every
- * open job up to its start. An hour is taken off for a crawl that was saving at
- * that moment. New rules (a new version) start again from the beginning.
+ * open job up to its start. New rules (a new version) start from the beginning.
  */
 async function descriptionsReadUpTo(db: SupabaseClient): Promise<string | null> {
   const { data, error } = await db.from("extraction_runs").select("started_at")
     .match(LOCAL_READER).is("error", null).not("finished_at", "is", null)
     .order("started_at", { ascending: false }).limit(1).maybeSingle();
   throwIf(error, "reading the last run");
-  return data ? new Date(Date.parse(data.started_at) - 3_600_000).toISOString() : null;
+  return data ? new Date(Date.parse(data.started_at) - OVERLAP_MS).toISOString() : null;
+}
+
+/** Page by page from the last ID, not by position: a job closed in between would shift the next page, and a job skipped here isn't read again. */
+async function openListings(db: SupabaseClient): Promise<Row[]> {
+  const open: Row[] = [];
+  for (;;) {
+    const { data, error } = await db.from("jobs")
+      .select("id,title,location,employment_type,seniority,updated_at,job_extractions(provider,prompt_version,extracted_at)")
+      .is("job_extractions.error", null)
+      .is("closed_at", null).neq("countries", "{}")
+      .gt("id", open.at(-1)?.id ?? 0).order("id").limit(1000);
+    throwIf(error, "reading open listings");
+    if (!data?.length) return open;
+    open.push(...(data as Row[]));
+  }
 }
 
 export async function processLocal(db: SupabaseClient, options: { dryRun: boolean; executionId?: string }) {
   const readUpTo = await descriptionsReadUpTo(db);
-  const open = await readAll<Row>("reading open listings", (from, to) => db.from("jobs")
-    .select("id,title,location,employment_type,seniority,updated_at,job_extractions(provider,prompt_version,extracted_at)")
-    .is("job_extractions.error", null)
-    .is("closed_at", null).neq("countries", "{}").order("id").range(from, to));
+  const open = await openListings(db);
   const pending = open.filter(row => needsProcessing(row, readUpTo));
   const summary = { open: open.length, screened: pending.length, eligible: 0, expired: 0, written: 0 };
   const now = new Date().toISOString();
   const prior = new Set(pending.filter(j => j.job_extractions.length > 0).map(j => j.id));
   const answers: (ReturnType<typeof localFields> & { job_id: number; description_hash: string | null; extracted_at: string } & typeof LOCAL_READER)[] = [];
-  for (const batch of chunks(pending, 40)) {
-    const { data, error } = await db.from("jobs")
+  // Four requests at a time: the first run of new rules reads every description, about 100 requests.
+  for (const group of chunks(chunks(pending, 40), 4)) {
+    const pages = await Promise.all(group.map(batch => db.from("jobs")
       .select("id,title,location,employment_type,seniority,description,description_hash")
-      .in("id", batch.map(j => j.id)).is("closed_at", null).neq("countries", "{}");
-    throwIf(error, "reading listing details");
-    for (const job of data ?? []) {
+      .in("id", batch.map(j => j.id)).is("closed_at", null).neq("countries", "{}")));
+    for (const { error } of pages) throwIf(error, "reading listing details");
+    for (const job of pages.flatMap(page => page.data ?? [])) {
       const fields = localFields(job);
       // A revision can turn a local internship into a senior role. Retire that answer too.
       if (fields.level === "other" && !prior.has(job.id)) continue;

@@ -61,6 +61,8 @@ test("avoid overwriting historical or unchanged answers and revisit edited listi
   assert.ok(needsProcessing(row, null));
   assert.ok(!needsProcessing({ ...row, job_extractions: [prior] }, null));
   assert.ok(needsProcessing({ ...row, job_extractions: [{ ...prior, prompt_version: "local-v1" }] }, null), "new rules");
+  // A crawl may have stamped the job just before this answer and saved it just after.
+  assert.ok(needsProcessing({ ...row, updated_at: "2026-12-20T23:30:00Z", job_extractions: [prior] }, null));
   const changed = { ...row, updated_at: "2026-12-22", title: "Senior Engineer" };
   assert.ok(needsProcessing({ ...changed, job_extractions: [prior] }, null));
   assert.ok(!needsProcessing({ ...changed, job_extractions: [{ ...prior, provider: "gemini" }] }, null));
@@ -88,7 +90,7 @@ test("dry runs, retries and writes use only the expected Supabase operations", a
     const body = init.body && JSON.parse(String(init.body));
     if (url.pathname.endsWith("/jobs")) {
       assert.equal(url.searchParams.get("closed_at"), "is.null");
-      if (url.searchParams.get("offset") === "1") return Response.json([]);
+      if (url.searchParams.get("id") === "gt.5") return Response.json([]);
       return Response.json([{ ...job, id: 5, description: "Private listing text", description_hash: "hash",
         updated_at: "2026-01-01", job_extractions: prior }]);
     }
@@ -132,7 +134,7 @@ test("a failed write keeps its reason in the run's row", async t => {
   t.mock.method(globalThis, "fetch", async (input: string, init: RequestInit) => {
     const url = new URL(input);
     if (url.pathname.endsWith("/jobs")) {
-      if (url.searchParams.get("offset") === "1") return Response.json([]);
+      if (url.searchParams.get("id") === "gt.5") return Response.json([]);
       return Response.json([{ ...job, id: 5, description: null, description_hash: null, updated_at: "2026-01-01", job_extractions: [] }]);
     }
     if (url.pathname.endsWith("/extraction_runs")) {
@@ -163,13 +165,13 @@ test("a run after a finished one reads only the descriptions that changed since"
     const url = new URL(input);
     if (url.pathname.endsWith("/extraction_runs")) return Response.json([{ started_at: "2026-12-20T12:00:00Z" }]);
     const ids = url.searchParams.get("id");
-    if (!ids) {
+    if (ids?.startsWith("gt.")) {
       // The first read must not ask for descriptions: that's what this saves.
       assert.ok(!url.searchParams.get("select")?.includes("description"));
-      return Response.json(url.searchParams.get("offset") === "0" ? rows.map(r => ({ ...r, description: undefined })) : []);
+      return Response.json(rows.filter(r => r.id > Number(ids.slice(3))).slice(0, 2).map(r => ({ ...r, description: undefined })));
     }
-    read.push(ids);
-    return Response.json(rows.filter(r => ids.includes(String(r.id))));
+    read.push(ids!);
+    return Response.json(rows.filter(r => ids!.includes(String(r.id))));
   });
   assert.deepEqual(await processLocal(db, { dryRun: true }), { open: 3, screened: 2, eligible: 2, expired: 0, written: 0 });
   assert.deepEqual(read, ["in.(2,3)"]);
