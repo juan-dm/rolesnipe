@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { CITY_NAMES } from "./cities";
+import { EUROPE_MAP } from "./europe-map";
 import { roleBySlug, type Role } from "./jobs";
 
 export const imageSize = { width: 1200, height: 630 };
@@ -8,14 +10,12 @@ type Preview = { path: string; lines: string[] };
 
 export const homePreview: Preview = { path: "home", lines: ["Early-career tech jobs", "in Europe"] };
 
-// Keep the spelling used on the page, including accents and hyphens. Limit
-// the alphabet to the bundled font so ImageResponse never fetches a fallback.
-function validCity(name: string) {
-  return name.length <= 40 && /^[A-Za-zÀ-ÖØ-öø-ÿŒœ]+(?:(?:\.? |[’'-])[A-Za-zÀ-ÖØ-öø-ÿŒœ]+)*$/.test(name);
-}
+// Only cities the site knows (the ones the rules read, spelled as on the page), so nobody
+// can put their own words in a RoleSnipe image. Other cities get the role's image.
+const cities = new Set([...Object.values(EUROPE_MAP.cities).map(({ name }) => name), ...Object.values(CITY_NAMES)]);
 
 export function rolePreview(role: Role, city?: string): Preview {
-  const place = city && validCity(city) ? city : undefined;
+  const place = city && cities.has(city) ? city : undefined;
   const lines = role.family === "fde_solutions"
     ? ["Solutions and forward", "deployed engineering jobs"]
     : [role.family === "swe" ? "Software jobs" : `${role.label} jobs`];
@@ -50,7 +50,7 @@ export function previewForPath(path: string[], companies: ReadonlyMap<string, st
     const name = companies.get(slug);
     return name ? companyPreview({ slug, name }) : null;
   }
-  if (kind === "jobs" && (path.length === 2 || (path.length === 3 && validCity(city)))) {
+  if (kind === "jobs" && (path.length === 2 || (path.length === 3 && cities.has(city)))) {
     const role = roleBySlug(slug);
     if (role) return rolePreview(role, city);
   }

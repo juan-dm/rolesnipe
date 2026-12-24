@@ -33,7 +33,7 @@ test("the image keeps full company, role and city names, including the longest o
     const preview = previewForPath(["companies", slug], companies);
     assert.deepEqual(preview?.lines, ["Early-career jobs at", name]);
   }
-  const cities = [...Object.values(CITY_NAMES), "Saint-Ouen-sur-Seine", "Boulogne-Billancourt", "Málaga"];
+  const cities = [...Object.values(CITY_NAMES), "Berlin", "Madrid", "Amsterdam", "Stuttgart"];
   for (const role of ROLES) {
     for (const city of cities) {
       const preview = rolePreview(role, city);
@@ -41,6 +41,11 @@ test("the image keeps full company, role and city names, including the longest o
       assert.deepEqual(previewForPath(preview.path.split("/").map(decodeURIComponent), companies), preview);
     }
   }
+});
+
+test("a city the site doesn't know gets the role's image, never its own words", () => {
+  assert.deepEqual(rolePreview(software, "Saint-Ouen-sur-Seine"), rolePreview(software));
+  assert.equal(previewForPath(["jobs", software.slug, "Anything you like"], companies), null);
 });
 
 test("bad image paths do not cause a render or a lookup on the site", () => {
