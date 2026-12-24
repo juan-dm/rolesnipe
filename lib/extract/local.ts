@@ -37,16 +37,17 @@ export function listingLevel(job: Source): Level {
     if (/\b(new grads?|graduate[s]?|trainees?|jeune diplome|recien graduado|berufseinsteiger)\b/.test(text)) return "graduate";
     if (/\b(junior|jr|entry level)\b/.test(text)) return "junior";
   }
-  // The title and the board's labels don't say. The description might: by the years
-  // it asks for, or, for titles that are often a first job, by a few set phrases.
-  const years = yearsAsked(job.description);
+  // The title and the board's labels don't say, but the description might. For titles
+  // that are often a first job, a few set phrases decide first.
   if (/\b(associate|development representative|sdr|bdr)\b/.test(title)) {
     const body = fold(job.description ?? "");
-    if ((yearsAsked(job.description, true) ?? 0) >= 3) return "other";
+    // Not the upper end of a range that starts low: "1-3 years of experience".
+    if (/(?<!\b[0-2] +(?:to +)?)\b(?:[3-9]|\d{2})\+? years? (?:of )?experience\b/.test(body)) return "other";
     if (/\b(?:recent graduates?|new grads?|graduate program(?:me)?)\b/.test(body)) return "graduate";
-    if (/\b(?:entry level|no (?:prior )?experience (?:is )?(?:necessary|required))\b/.test(body)) return "junior";
+    if (/\b(?:entry level|no (?:prior )?experience (?:is )?(?:necessary|required)|[01] +(?:to +)?[12] years? (?:of )?(?:work |professional |relevant )?experience)\b/.test(body)) return "junior";
   }
   // 0 or 1 year, or a range that starts there ("1–3 years"): a junior can apply.
+  const years = yearsAsked(job.description);
   const filedAsSenior = /\b(senior|executive|director|lead)\b/.test(fold(job.seniority ?? ""));
   if (years !== null && years <= 1 && !filedAsSenior && titleLeavesLevelOpen(job.title)) return "junior";
   return "other";

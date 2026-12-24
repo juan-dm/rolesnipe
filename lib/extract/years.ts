@@ -30,7 +30,11 @@ const AT_LEAST = /\b(?:at least|min|minimum|minimum of|mind|mindestens|au moins|
 // Low years that aren't about the person's experience: perks ("after one year"),
 // contracts ("auf 1 Jahr befristet"), studies, the company's own age, or years on top
 // of a professional qualification that takes years itself.
-const SOMETHING_ELSE = /\b(?:our|we have|founded|founders?|befristet|after|nach|apres|university|enrolled|studies|studium|contract|vertrag|post qualification|post-qualification|qualified accountant|commit|commitment)\b/;
+const SOMETHING_ELSE = /\b(?:our|we have|founded|founders?|befristet|after|nach|apres|university|enrolled|studies|studium|contract|vertrag|post qualification|post-qualification|qualified accountant|commit|commitment|maternity|within (?:the |your )?(?:first )?(?:1|one) years?)\b/;
+// Every way to write "years". One in a line about experience that AMOUNT can't read ("several
+// years", "5-jährige", "eleven years") may ask for more, so then the low number isn't sure.
+// "Over the years" asks for nothing.
+const ANY_YEARS = /(?<!\b(?:the|these|last|past|recent|los|les|der|den|de|letzten) )\b(?:years|yrs|yoe|annees|ans|anos|jahren?|jaar|jaren)\b|jahrige/;
 
 /** Lower case, no accents, and one kind of dash. */
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[‐-―−]/g, "-").replace(/[ \t\u00a0]+/g, " ");
@@ -41,15 +45,14 @@ const value = (word: string) => WORDS[word] ?? Number(word);
  * The fewest years a person needs, or null if the text doesn't say. A range counts
  * from its lower end ("1–3 years" is 1). When several lines ask for years, the
  * highest one decides: "1+ years of Python, 5+ years in software" is 5.
- * With onlyExperience, only lines that speak of experience count, not "for 10 or
- * more years, Acme has led the market".
+ * Null too when the answer would be 0 or 1 but other years in the text can't be read.
  */
-export function yearsAsked(description: string | null | undefined, onlyExperience = false): number | null {
-  let asked: number | null = null;
+export function yearsAsked(description: string | null | undefined): number | null {
+  let asked: number | null = null, unsure = false;
   // A full stop only ends a line before a space, so "1.5 years" stays whole.
   for (const line of plain(description ?? "").split(/\n|[.!?;] |•|·/)) {
     const aboutExperience = EXPERIENCE.test(line), aboutSomethingElse = SOMETHING_ELSE.test(line);
-    if (onlyExperience && !aboutExperience) continue;
+    if (aboutExperience && ANY_YEARS.test(line.replace(AMOUNT, ""))) unsure = true;
     for (const match of line.matchAll(AMOUNT)) {
       const before = line.slice(0, match.index);
       const years = value(match[1]);
@@ -61,5 +64,5 @@ export function yearsAsked(description: string | null | undefined, onlyExperienc
       asked = Math.max(asked ?? 0, years);
     }
   }
-  return asked;
+  return unsure && asked !== null && asked < 2 ? null : asked;
 }

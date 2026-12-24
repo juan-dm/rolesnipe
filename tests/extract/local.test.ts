@@ -51,6 +51,8 @@ test("years asked for in the description decide when the title leaves the level 
   assert.equal(level("Sales Associate", "Entry level welcome, 3+ years of experience required"), "other");
   assert.equal(level("Sales Development Representative", "Recent graduates welcome.\nFor 10 or more years, Acme has led the market."), "graduate");
   assert.equal(level("Sales Development Representative", "No experience required.\nYou must be at least 18 years old."), "junior");
+  assert.equal(level("Sales Development Representative", "1-2 years experience in sales, ideally selling to our kind of customers"), "junior");
+  assert.equal(level("Associate", "Our team has 20+ years of combined experience.\nThis is an entry level role."), "junior");
   // The title or the board already says it's above junior, or it isn't one job.
   for (const title of ["Senior Product Manager", "Teamleiter Vertrieb", "Head of Data", "Manager, Data", "Initiativbewerbung"]) {
     assert.equal(level(title, "- 1 year of experience"), "other", title);

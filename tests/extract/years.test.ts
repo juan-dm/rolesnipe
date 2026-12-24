@@ -36,7 +36,10 @@ test("ages and commitments aren't experience", () => check([
   ["You can commit to one or more years in the role", null], ["We ask for a commitment of 1 or more years", null], ["You can stay with us for one or more years", null],
 ]));
 
-test("only lines about experience, when asked for", () => {
-  assert.equal(yearsAsked("For 10 or more years, Acme has led the market.", true), null);
-  assert.equal(yearsAsked("3+ years of sales experience", true), 3);
-});
+test("a low number isn't sure when other years in the text can't be read", () => check([
+  ["5 (five) years of experience, including one year in Go", null], ["At least eleven years of experience, one year in management", null],
+  ["5-plus years of experience, including 1 year with dbt", null], ["5-jährige Berufserfahrung, davon 1 Jahr in Führung", null],
+  ["Several years of experience, at least 1 year with SQL", null], ["Plusieurs années d'expérience, dont 1 an en management", null],
+  ["Mehrjährige Erfahrung, mind. 1 Jahr mit SAP", null], ["5,5 Jahre Erfahrung, 1 Jahr Go", null], ["5+ YOE of experience; 1+ years of Go", null],
+  ["1 year maternity cover with experience in tax", null], ["Within 1 year you will gain experience in tax", null],
+]));
