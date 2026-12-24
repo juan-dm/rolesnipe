@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lastWeeks, regularsByWeek, saversByWeek, weekStart } from "../lib/metrics";
+import { bySource, lastWeeks, regularsByWeek, saversByWeek, sourceName, weekStart } from "../lib/metrics";
 
 const iso = (time: number) => new Date(time).toISOString();
 
@@ -33,4 +33,23 @@ test("a regular came in two of the last four weeks, this one included", () => {
   ], weeks), [
     { active: 1, regulars: 0 }, { active: 1, regulars: 0 }, { active: 1, regulars: 1 }, { active: 3, regulars: 2 },
   ]);
+});
+
+test("a source is the link's tag, or else the site that linked to us", () => {
+  assert.equal(sourceName("Reddit", "www.reddit.com"), "reddit");
+  assert.equal(sourceName(null, "www.google.com"), "google.com");
+  for (const nothing of ["$direct", "", null, undefined]) assert.match(sourceName(null, nothing), /^\(no link/);
+});
+
+test("visits and new accounts by source: accounts decide the order, the smallest go together", () => {
+  const row = (source: string, week: number, visits: number, signups = 0) => ({ source, week, visits, signups });
+  const rows = [row("google.com", 0, 50), row("google.com", 1, 40), row("reddit", 1, 5, 2), row("reddit", 1, 3), row("a.test", 0, 2), row("b.test", 1, 1), row("old", -1, 99)];
+  assert.deepEqual(bySource(rows, 2), [
+    { source: "reddit", visits: [0, 8], signups: [0, 2] },
+    { source: "google.com", visits: [50, 40], signups: [0, 0] },
+    { source: "a.test", visits: [2, 0], signups: [0, 0] },
+    { source: "b.test", visits: [0, 1], signups: [0, 0] },
+  ]);
+  assert.deepEqual(bySource(rows, 2, 3).at(-1), { source: "(2 smaller sources)", visits: [2, 1], signups: [0, 0] });
+  assert.deepEqual(bySource([], 2), []);
 });

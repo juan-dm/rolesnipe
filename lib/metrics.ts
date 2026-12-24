@@ -57,3 +57,37 @@ export function regularsByWeek(rows: { user_id: string; week: string }[], weeks:
     return totals;
   });
 }
+
+/** Where a visit came from: the tag in the link if it had one, or else the site that linked to us. */
+export function sourceName(tag: unknown, site: unknown): string {
+  const clean = (value: unknown) => String(value ?? "").trim().toLowerCase();
+  if (clean(tag)) return clean(tag);
+  const from = clean(site).replace(/^www\./, "");
+  return !from || from === "$direct" ? "(no link: typed, saved or an app)" : from;
+}
+
+export type SourceRow = { week: number; source: string; visits: number; signups: number };
+
+/** One line per source, most sign-ups first, then most visits. The smallest go together in the last line. */
+export function bySource(rows: SourceRow[], weekCount: number, most = 15): { source: string; visits: number[]; signups: number[] }[] {
+  const lines = new Map<string, { source: string; visits: number[]; signups: number[] }>();
+  const add = (source: string, week: number, visits: number, signups: number) => {
+    const line = lines.get(source) ?? { source, visits: Array(weekCount).fill(0), signups: Array(weekCount).fill(0) };
+    line.visits[week] += visits;
+    line.signups[week] += signups;
+    lines.set(source, line);
+  };
+  for (const row of rows) if (row.week >= 0 && row.week < weekCount) add(row.source, row.week, row.visits, row.signups);
+  const total = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
+  const sorted = [...lines.values()].sort((a, b) => total(b.signups) - total(a.signups) || total(b.visits) - total(a.visits) || a.source.localeCompare(b.source));
+  if (sorted.length <= most) return sorted;
+  const rest = sorted.slice(most - 1);
+  return [
+    ...sorted.slice(0, most - 1),
+    {
+      source: `(${rest.length} smaller sources)`,
+      visits: Array.from({ length: weekCount }, (_, week) => total(rest.map((line) => line.visits[week]))),
+      signups: Array.from({ length: weekCount }, (_, week) => total(rest.map((line) => line.signups[week]))),
+    },
+  ];
+}

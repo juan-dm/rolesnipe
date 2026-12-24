@@ -49,11 +49,13 @@ export default function PrivacyPage() {
       </p>
       <h2 className="text-lg font-medium">Analytics and job listings</h2>
       <p>
-        We count page views, searches, Apply clicks and two sign-up steps with PostHog, on servers in the EU. It sets no cookies and stores
+        We count page views, searches, Apply clicks, three sign-up steps and the answer to one question with PostHog, on servers in the EU. It sets no cookies and stores
         nothing in your browser. We send no account ID, name, email or filters, and no other clicks. A search is counted without the words you
         typed. An Apply click, on any link that opens a job on the employer’s site, is counted without saying which
-        job. The two sign-up steps are: the panel that opens when you press Save while signed out was shown, and its
-        “Continue with Google” button was pressed. Neither says who you are or which job you were saving. Each count records the path of the page you were on, without its query string or anything after a #, and
+        job. The three sign-up steps are: the panel that opens when you press Save while signed out was shown, its
+        “Continue with Google” button was pressed, and a new account was made. After your first save we ask where you
+        heard about us. You can close it. If you pick an answer, we count that answer, and your browser remembers that
+        we asked, so we ask once. None of these counts says who you are or which job you were saving. Each count records the path of the page you were on, without its query string or anything after a #, and
         the same goes for the page you came from. If the link you followed has a campaign tag, such as utm_source, we record that too.
       </p>
       <p>

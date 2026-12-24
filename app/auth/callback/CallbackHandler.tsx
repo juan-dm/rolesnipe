@@ -9,9 +9,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { isNewAccount } from "../../../lib/account/heard-from";
 import { profileIsEmpty } from "../../../lib/account/new-for-you";
 import { PENDING_SAVE_KEY, readPendingSave, type PendingSave } from "../../../lib/account/pending-save";
 import type { Profile } from "../../../lib/account/profile";
+import { SIGNUP_DONE } from "../../../lib/analytics";
 import { NEXT_KEY, safeNextPath } from "../../../lib/safe-redirect";
 import { getBrowserClient } from "../../../lib/supabase-browser";
 import { useAuth } from "../../_components/AuthProvider";
@@ -42,6 +44,7 @@ export function CallbackHandler() {
   const [step, setStep] = useState<(Waiting & { job: PendingSave; hasRow: boolean }) | null>(null);
   const started = useRef<Waiting | null>(null);
   const left = useRef(false);
+  const firstSave = useRef(false);
   const userId = user?.id ?? null;
   // Save only once the saved list has been read: a read that ends after the save would hide it again.
   const listKnown = savedIds !== null || savedFailed;
@@ -49,7 +52,7 @@ export function CallbackHandler() {
   function leave({ next, job }: Waiting, saved: boolean) {
     if (left.current) return; // they already went somewhere else: don't pull them back
     forgetWaiting();
-    if (job) land({ jobId: job.id, saved });
+    if (job) land({ jobId: job.id, saved, first: saved && firstSave.current });
     router.replace(next);
   }
 
@@ -68,7 +71,9 @@ export function CallbackHandler() {
     }
     if (job && !listKnown) return;
     started.current = waiting;
+    if (user && isNewAccount(user)) document.dispatchEvent(new Event(SIGNUP_DONE)); // counted in instrumentation-client.ts
     if (!job) return leave(waiting, false);
+    firstSave.current = savedIds?.size === 0;
 
     async function finish(job: PendingSave, userId: string) {
       const [error, profile] = await Promise.all([

@@ -1,9 +1,11 @@
 // Next.js runs this file in the browser before the page becomes interactive.
 // It starts PostHog as an anonymous counter of page views, searches,
-// Apply clicks and two sign-up steps (panel seen, Continue pressed). /privacy describes exactly this setup,
+// Apply clicks, three sign-up steps (panel seen, Continue pressed, new account made) and the answer to
+// "Where did you hear about us?". /privacy describes exactly this setup,
 // and tests/account/privacy.test.ts fails if these options or the code around them change.
 import posthog from "posthog-js";
-import { anonymizeEvent, SIGNUP_PANEL_SEEN, type COUNTED } from "./lib/analytics";
+import { HEARD_FROM_ANSWERED } from "./lib/account/heard-from";
+import { anonymizeEvent, heardFrom, SIGNUP_DONE, SIGNUP_PANEL_SEEN, type COUNTED } from "./lib/analytics";
 
 const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
@@ -57,5 +59,12 @@ if (key) {
   document.addEventListener(SIGNUP_PANEL_SEEN, () => count("signup_panel"));
   document.addEventListener("click", ({ target }) => {
     if (target instanceof Element && target.closest('button[data-track="signup_continue"]')) count("signup_continue");
+  });
+  document.addEventListener(SIGNUP_DONE, () => count("signup_done"));
+
+  // The question after a first save. Only our own fixed answers are counted, each under its own name.
+  document.addEventListener(HEARD_FROM_ANSWERED, (event) => {
+    const answer = heardFrom((event as CustomEvent).detail);
+    if (answer) count(answer);
   });
 }
