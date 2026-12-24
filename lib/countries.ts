@@ -87,8 +87,8 @@ const NORTH_AMERICA_WORD = /\b(us|usa|united states|canada|ontario)\b/;
 // Maine is left out: it's also part of French place names (Maine-et-Loire).
 // Known cost: a UK town with a US name and no "UK" in the text
 // ("Washington, Tyne and Wear", "Boston, Lincolnshire") counts as
-// elsewhere and loses its description. It never loses a country: this
-// list only marks jobs as elsewhere.
+// elsewhere and loses its description. countriesInText never uses this list,
+// but isClearPlace does: "Washington" alone is a clear place in the US.
 const NORTH_AMERICA_REGIONS = [
   "alabama", "alaska", "arizona", "arkansas", "california", "colorado", "connecticut",
   "delaware", "florida", "georgia", "hawaii", "idaho", "illinois", "indiana", "iowa",
@@ -231,10 +231,16 @@ const ABROAD_COUNTRIES = new Set([
   ...OTHER_NAMES, ...NORTH_AMERICA_REGIONS, "us", "u.s.", "usa", "united states of america",
   "new england", "new south wales", // not England, not Wales
 ]);
+ABROAD_COUNTRIES.delete("granada"); // Grenada in Spanish, but also a city in Spain
 const ABROAD_CITIES = new Set(OTHER_CITIES);
 const OUR_NAMES = new Map<string, Country>([
   ...COUNTRIES.flatMap((country) => KEYWORDS[country].map((name): [string, Country] => [name, country])),
   // Not in KEYWORDS, so countriesInText doesn't count them.
+  ...LANGUAGES.flatMap((language) => {
+    const names = new Intl.DisplayNames([language], { type: "region" });
+    return COUNTRIES.map((country): [string, Country] => [normalise(names.of(country) ?? country), country]);
+  }),
+  ["großbritannien", "GB"], ["grande-bretagne", "GB"], ["gran bretana", "GB"], ["groot-brittannie", "GB"], ["holanda", "NL"],
   ["u.k.", "GB"], ["england", "GB"], ["wales", "GB"], ["south wales", "GB"], ["lincolnshire", "GB"],
   ["tarragona", "ES"], ["mannheim", "DE"], ["the netherlands", "NL"],
 ]);
@@ -242,6 +248,9 @@ const OUR_NAMES = new Map<string, Country>([
 const SHARED_NAMES = new Map<string, Country>([
   ["cambridge", "GB"], ["birmingham", "GB"], ["newcastle", "GB"], ["reading", "GB"], ["nice", "FR"],
 ]);
+// Codes of German, Dutch and Spanish regions that are also a US state or another
+// country: "Erlangen, BY" isn't Belarus and "Hilversum, NH" isn't New Hampshire.
+const REGION_CODES = new Set(["BW", "BY", "BE", "BB", "HE", "MV", "NI", "NW", "SL", "SN", "ST", "SH", "TH", "NH", "UT", "NB", "GE", "FL", "GR", "LI", "ZE", "CT", "MD", "GA", "AN", "AR", "AS", "CL", "CM", "MC", "PV", "VC"]);
 const OUR_COUNTRY = /^(united kingdom|uk|u\.k\.|gb|england|scotland|wales|northern ireland|spain|espana|germany|deutschland|france|(the )?netherlands|nederland)$/;
 const REGION = /\b(europe|european union|emea|eu|eea|dach|benelux)\b/;
 // More than one place in a part, or one of ours inside a longer name.
@@ -271,11 +280,13 @@ export function isClearPlace(text: string): boolean {
       if (our) {
         ours.add(our);
         country = code || OUR_COUNTRY.test(name);
+        if (unknown && !country) return false; // "Guildford, Berlin": two places
       } else if (ABROAD_COUNTRIES.has(name) || (code && (OTHER_CODES.has(part) || NORTH_AMERICA_CODE.test(`,${part}`)))) {
         abroad = true;
-        country = true;
+        country = !(code && REGION_CODES.has(part));
         america ||= NORTH_AMERICA_REGION.test(name) || NORTH_AMERICA_WORD.test(name) || name === "u.s." || NORTH_AMERICA_CODE.test(`,${part}`);
       } else if (ABROAD_CITIES.has(name)) {
+        if (unknown) return false; // "Heidelberg, Warsaw": two places
         abroad = true;
         country = false;
       } else if (REGION.test(name)) {
