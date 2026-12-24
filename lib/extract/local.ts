@@ -41,8 +41,8 @@ export function listingLevel(job: Source): Level {
   // that are often a first job, a few set phrases decide first.
   if (/\b(associate|development representative|sdr|bdr)\b/.test(title)) {
     const body = fold(job.description ?? "");
-    // Not the upper end of a range that starts low: "1-3 years of experience".
-    if (/(?<!\b[0-2] +(?:to +)?)\b(?:[3-9]|\d{2})\+? years? (?:of )?experience\b/.test(body)) return "other";
+    // Not the upper end of a range that starts at 0 or 1: "1-3 years of experience".
+    if (/(?<!\b[01] +(?:to +)?)\b(?:[3-9]|\d{2})\+? years? (?:of )?experience\b/.test(body)) return "other";
     if (/\b(?:recent graduates?|new grads?|graduate program(?:me)?)\b/.test(body)) return "graduate";
     if (/\b(?:entry level|no (?:prior )?experience (?:is )?(?:necessary|required)|[01] +(?:to +)?[12] years? (?:of )?(?:work |professional |relevant )?experience)\b/.test(body)) return "junior";
   }
