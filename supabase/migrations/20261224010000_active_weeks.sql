@@ -16,7 +16,7 @@ create table public.active_weeks (
   primary key (user_id, week)
 );
 create index active_weeks_week on public.active_weeks (week);
-comment on table public.active_weeks is 'One row per signed-in person per week they used the site. Kept 12 weeks. Only totals leave the database.';
+comment on table public.active_weeks is 'One row per signed-in person per week they used the site. Kept 12 weeks. Read only by the server key, to count people.';
 
 -- Nobody reads or writes the table from the website, not even their own rows.
 alter table public.active_weeks enable row level security;
