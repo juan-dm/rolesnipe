@@ -251,7 +251,17 @@ describe("searches written as a sentence", () => {
     assert.deepEqual(texts("internship at WORK Microwave in Berlin"), ["internship", "WORK", "Microwave", "Berlin"]);
   });
   test("a short search keeps its words", () => {
-    assert.deepEqual(texts("social work Berlin"), ["social", "work", "Berlin"]);
+    assert.deepEqual(texts("write Rust Berlin"), ["write", "Rust", "Berlin"]);
+  });
+  test("social work stays social work", () => {
+    assert.deepEqual(texts("social work internship in London"), ["social work", "internship", "London"]);
+    assert.deepEqual(texts("trabajo social"), ["trabajo social"]);
+  });
+  test("a search that says no doesn't turn into a yes", () => {
+    const jobs = [job({ title: "German Speaking Sales Intern", cities: ["Berlin"], languages_required: ["de"] })];
+    for (const q of ["no hablo alemán trabajo en Berlin", "I can't speak German internship Berlin", "I don’t speak German internship Berlin"]) {
+      assert.deepEqual(order(jobs, q, ["Berlin"]), [], q);
+    }
   });
 });
 
@@ -263,4 +273,14 @@ test("security, programming and consulting are found in other languages", () => 
   for (const q of ["ciberseguridad", "cybersécurité", "IT-Sicherheit", "cybersecurity"]) assert.equal(order(jobs, q)[0], security.id, q);
   for (const q of ["programación", "programmeur", "Programmierung"]) assert.ok(order(jobs, q).includes(software.id), q);
   assert.equal(order(jobs, "consultor de soluciones")[0], solutions.id);
+});
+
+test("a search close to one of those words keeps its own meaning", () => {
+  const flight = job({ title: "Flight Control Intern" });
+  const software = job({ title: "Software Engineer Intern" });
+  const jobs = [flight, software];
+  for (const [q, first] of [["AI security internship", "AI"], ["KI Sicherheit Praktikum", "KI"]]) {
+    assert.equal(parseQuery(q, []).concepts[0].text, first, q);
+  }
+  for (const q of ["programmatic advertising internship", "gcc internship", "beta internship"]) assert.deepEqual(order(jobs, q), [], q);
 });

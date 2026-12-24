@@ -107,6 +107,9 @@ const ALIASES: Alias[] = [
   { keys: ["soluciones", "losungen"], alts: ["solutions engineer", "solution engineer", "solution consultant", "solutions consultant", "solutions architect", "solutions"], meta: { family: "fde_solutions" } },
   { keys: ["consultor", "consultora", "consultoria", "berater", "beraterin", "beratung", "conseiller", "adviseur"], alts: ["consultant", "consulting"] },
 
+  // Named here so that "work" and "trabajo" keep their meaning in it.
+  { keys: ["social work", "social worker", "trabajo social", "trabajador social", "trabajadora social"], alts: ["social work", "social worker"] },
+
   // Levels
   { keys: ["intern", "interns", "internship", "internships", "stage", "stagiaire", "praktikum", "praktikant", "praktikantin", "pflichtpraktikum", "practicas", "practica", "becario", "becaria", "beca", "becas", "pasante", "stagiair", "stage lopen", "stageplek", "placement", "placements", "co op", "coop"], alts: ["intern", "internship", "praktikum", "praktikant", "stage", "stagiaire", "practicas", "placement"], related: ["werkstudent", "working student", "trainee", "apprentice"], meta: { level: "intern" } },
   { keys: ["werkstudent", "werkstudentin", "werkstudenten", "working student", "working students", "student worker"], alts: ["werkstudent", "working student"], related: ["internship", "intern", "praktikum"] },
@@ -150,8 +153,7 @@ const CLAUSE_CONNECTORS = new Set(["avec", "mit", "con", "met", "ein", "eine", "
  * Words that only hold a sentence together ("internship where I can write Rust",
  * "quiero trabajar en Barcelona y hablo francés"). Dropped only in a sentence that
  * also names something we know (contextualFiller), so a short search for one of
- * them still looks for it. Leave out a negation ("not", "sin", "ohne") and any word
- * that can name a kind of work ("writing", "it", "algo").
+ * them still looks for it. Leave out any word that can name a kind of work ("writing", "it", "algo").
  */
 const SENTENCE_WORDS = new Set([
   "speak", "speaks", "where", "can", "could", "would", "like", "want", "wants", "work", "working", "works", "write", "that", "which", "who", "is", "are", "do", "have", "has", "be",
@@ -161,6 +163,12 @@ const SENTENCE_WORDS = new Set([
   "ich", "spreche", "mochte", "arbeiten", "wo", "als", "die", "der", "das", "ist", "kann",
   "ik", "spreek", "wil", "werken", "waar", "op",
 ]);
+/**
+ * "No hablo alemán", "I can't speak French": without its other words, a "no" is
+ * one unknown word that the search forgives, and the jobs that need the language
+ * come first. So a search that says no keeps all its words.
+ */
+const NEGATIONS = new Set(["no", "not", "without", "never", "sin", "ohne", "nicht", "kein", "keine", "keinen", "pas", "sans", "geen", "niet", "zonder"]);
 const MONTH_UNITS = new Set(["month", "months", "mois", "monat", "monate", "monaten", "mes", "meses", "maand", "maanden"]);
 const HALF_YEAR = new Set(["half year", "half a year", "halbjahr", "halbes jahr", "demi annee", "medio ano", "half jaar"]);
 const MONTH_COUNTS = new Map<string, number>();
@@ -185,11 +193,22 @@ const ALIAS_BY_KEY = new Map<string, Alias>();
 for (const alias of ALIASES) for (const key of alias.keys) ALIAS_BY_KEY.set(wordsOf(key).join(" "), alias);
 const LONGEST_KEY = Math.max(...[...ALIAS_BY_KEY.keys()].map((key) => key.split(" ").length));
 
+/**
+ * Keys never guessed from a typo, because a search for something else is just as
+ * close: "AI security" to "it security", "programmatic" to "programmation",
+ * "beta" to "beca", "gcc" to "gnc".
+ */
+const EXACT_KEYS = new Set([
+  "it security", "it sicherheit", "securite informatique", "programmation", "gnc", "beca", "becas",
+  "social work", "social worker", "trabajo social", "trabajador social", "trabajadora social",
+]);
+const TYPO_KEYS = [...ALIAS_BY_KEY].filter(([key]) => !EXACT_KEYS.has(key));
+
 /** A key within a typo of the phrase ("machin learning" → "machine learning"), for longer phrases only. */
 function fuzzyAlias(phrase: string): Alias | undefined {
   if (phrase.length < 6) return undefined;
   const allowed = phrase.length >= 10 ? 2 : 1;
-  for (const [key, alias] of ALIAS_BY_KEY) {
+  for (const [key, alias] of TYPO_KEYS) {
     if (key.length >= 6 && key.split(" ").length === phrase.split(" ").length && editDistance(phrase, key) <= allowed) return alias;
   }
   return undefined;
@@ -203,7 +222,7 @@ function fuzzyAlias(phrase: string): Alias | undefined {
 function shortFuzzyAlias(token: string, vocab?: ReadonlySet<string>): Alias | undefined {
   if (token.length < 2 || token.length > 5 || /\d/.test(token) || STOPWORDS.has(token) || vocab?.has(token)) return undefined;
   const found = new Map<Alias, number>();
-  for (const [key, alias] of ALIAS_BY_KEY) {
+  for (const [key, alias] of TYPO_KEYS) {
     if (key.includes(" ") || key.length < 2 || key.length > 5 || Math.abs(key.length - token.length) > 1) continue;
     // Two letters swapped fits any length; other slips only from 3 letters on, never changing the first letter of a short word.
     const close = isSwap(token, key) || (key[0] === token[0] && editDistance(token, key) === 1) || (token.length === 2 && key.length === 2 && editDistance(token, key) === 1);
@@ -260,6 +279,7 @@ function aliasesOfCity(canonical: string): string[] {
 function contextualFiller(tokens: Token[], words: string[], cityNames: Map<string, string>): Set<number> {
   if (tokens.length < 4) return new Set();
   const typed = tokens.map(({ token }) => token);
+  const saysNo = typed.some((token) => NEGATIONS.has(token)) || words.some((word) => /n['’]t$/i.test(word));
   const phrase = `${typed.join(" ")} `;
   const opening = REQUEST_OPENINGS.find((start) => phrase.startsWith(`${start} `));
   const openingLength = opening?.split(" ").length ?? 0;
@@ -279,7 +299,7 @@ function contextualFiller(tokens: Token[], words: string[], cityNames: Map<strin
     // Capitalized acronyms such as MIT can be meaningful even beside a known role.
     const word = words[tokens[i].at];
     const contraction = /['’](?:d|ll|ve|m|re)$/i.test(word) && word.toLowerCase().endsWith(token);
-    const connector = contraction || ((CLAUSE_CONNECTORS.has(token) || SENTENCE_WORDS.has(token)) && !/^[A-Z]{2,}$/.test(word));
+    const connector = contraction || ((CLAUSE_CONNECTORS.has(token) || (SENTENCE_WORDS.has(token) && !saysNo)) && !/^[A-Z]{2,}$/.test(word));
     if (!protectedTokens.has(i) && (i < openingLength || connector)) filler.add(i);
   });
   return filler;
