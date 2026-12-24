@@ -165,3 +165,9 @@ Resolved on 22 Dec. Disabled the obsolete Hive board in production and CSV, clos
 - **Cause:** `classify` was written with `jitter: 5`. It had never been deployed: the branch was only built locally, and a local build doesn't check schedules.
 - **Fix:** `jitter: 15`, as for `crawl`. Runs start between :20 and :35. A test checks every schedule in `vercel.json`.
 - **Prevention:** push a branch and wait for its preview to be Ready before calling it launchable.
+
+### 2026-12-24: The new search index didn't take in new jobs
+- **What happened:** After #10 was applied, the next hourly run saved 97 answers without an error, but none of those jobs reached the search index: 319 rows instead of 409. All 97 were on the list of missed jobs. Search still found them by title, not by words in their description.
+- **Cause:** Supabase loads `safeupdate` for requests through its API, which refuses a `DELETE` without a `WHERE`, also inside a function. The trigger had one. It catches its own errors so it can't stop a crawl, so nothing showed in the logs. The tests before had run on a plain Postgres, and migrations don't go through the API, so neither met the rule.
+- **Fix:** `where true` in both places, then the index rebuilt (`20261224003000_search_text_where_true.sql`).
+- **Prevention:** Give every `DELETE` and `UPDATE` in a function a `WHERE`. Test triggers with `safeupdate` loaded. After applying a trigger, check its result after the next scheduled run, not only right after the migration.
