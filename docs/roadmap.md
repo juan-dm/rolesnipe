@@ -6,14 +6,14 @@ Product work as small tasks, for Juan and the agents. [night-shift.md](night-shi
 
 ## This week: until Sunday 3 January 2027
 
-Approved by Juan on 23 December.
+Approved by Juan on 23 December. **All four goals were done on 24 December.**
 
-| Goal | Start | Tasks |
-| --- | --- | --- |
-| **150 core tech roles live** | 104 roles from 37 companies | A9, A10, A14 |
-| **The Cloudflare model scored on dev and dev2** | not started | A2, A3 |
-| **The home page opens on tech roles** | opens on everything | A18 |
-| **The search timeout fix is ready:** written, tested and waiting for Juan's yes | cause known | A15 |
+| Goal | Start | Tasks | Result |
+| --- | --- | --- | --- |
+| **150 core tech roles live** | 104 roles from 37 companies | A9, A10, A14 | **Done:** 437 roles from 173 companies. 132 new companies loaded. At least 11 of the 437 are jobs abroad (A35) |
+| **The Cloudflare model scored on dev and dev2** | not started | A2, A3 | **Done, and it passes the rule for A4.** Level, role family and languages all right: 90% on dev (local rules 44%) and 80% on dev2 (local rules 39%) |
+| **The home page opens on tech roles** | opens on everything | A18 | **Done:** live on home and search |
+| **The search timeout fix is ready:** written, tested and waiting for Juan's yes | cause known | A15 | **Done, and applied (A16):** 20 fresh searches on the live site after the new companies, no timeout |
 
 **Core tech** means intern, graduate and junior roles in software engineering, data, AI, product, and forward deployed or solutions engineering. Count it with:
 
@@ -78,7 +78,8 @@ Each Sunday the night shift compares the result with the goal, says why, and pro
 
 **A6. Put it in the hourly run, switched off** · needs Juan (his go after seeing the scores), then an agent can build it · M
 - Goal: everything ready to turn on.
-- Done when: `classify` can use Workers AI behind a setting that is off by default, stops at a daily cap below the free allowance, falls back to the local rules, and never overwrites a better earlier answer. The new privacy text and "Built with Llama" show only when the setting is on. The existing table fits, or a migration is written and not applied.
+- Order: core tech jobs are read by the AI first, because the free allowance covers only about 75 jobs a day. The rest wait their turn and keep the local rules' answer until then.
+- Done when: `classify` can use Workers AI behind a setting that is off by default, reads core tech jobs first, stops at a daily cap below the free allowance, falls back to the local rules, and never overwrites a better earlier answer. The new privacy text and "Built with Llama" show only when the setting is on. The existing table fits, or a migration is written and not applied.
 - Depends on: A4 beating the local rules, and Juan's go.
 
 **A7. Turn it on** · needs Juan
@@ -97,8 +98,11 @@ Each Sunday the night shift compares the result with the goal, says why, and pro
 - Depends on: A8.
 
 **A35. Jobs abroad that show as local** · agent alone · S
-- Goal: a job in New York filed under a company's London office doesn't show as a UK job. #15 lists the known cases: 2 on the site and 9 in its new companies.
-- Done when: those cases no longer show as local, jobs that really are in our five countries still do, tests cover both, and the pull request lists every job that would leave the site.
+- **#22 is parked as a draft: replaced by a simpler rule.** Don't continue it or its branch. It doesn't count as someone having this task: start a new branch, `night/a35-simple-rule`, from `main`.
+- Goal: a job in New York filed under a company's London office doesn't show as a UK job. 11 of the core tech roles on the site are like that (24 December).
+- The rule: hide a job only if its location is clearly abroad **and** its advert never says it is, or can be, in one of our five countries. When in doubt, the job stays.
+- Done when: the rule is tested on the 186 jobs in [the comment on #22](https://github.com/juan-dm/rolesnipe/pull/22#issuecomment-8030079298), and none of the 31 that say they are, or can be, in our countries is hidden. The location spellings Codex lists there keep their job too. The pull request lists every job that would leave the site. Adverts close, so put the cases in the tests as made-up jobs with the same location and wording.
+- Pull request only: Juan decides on the merge.
 - Depends on: nothing.
 
 ### More companies
@@ -133,6 +137,13 @@ Only on the job systems we already read: Greenhouse, Ashby, Lever, Personio, Rec
 - Goal: know what Greenhouse, Ashby, Lever, Personio, Recruitee, Teamtailor and Workable say about commercial use and about republishing listings.
 - Done when: `~/job-radar/private/research/job-system-terms.md` answers both questions for each of the seven, with the exact wording, the link and the date read, or says the terms don't cover it. Read each site's robots.txt first.
 - The results go only in that file: no pull request, and only "Research note ready" in the public report. The task is done when the file covers all seven.
+- Depends on: nothing.
+
+**A37. Which internships do we miss?** · agent alone · S
+- Goal: know which tech roles another public list has and we don't, and why.
+- Compare the public CSV of [europe-tech-internships-2027](https://github.com/wiks-sq/europe-tech-internships-2027) by wiks-sq (CC BY 4.0, already credited in the README) with our live jobs, for our five countries only.
+- Done when: a file in `evals/results/` lists the roles we miss, with title, company, country and the reason, such as: company not in our list, a job system we can't read, read but not shown, or already closed. It counts each reason, credits the list, and proposes the companies worth adding, with their job system. No descriptions.
+- It only reports and proposes. No new job system without Juan's yes.
 - Depends on: nothing.
 
 ### Faster and clearer
