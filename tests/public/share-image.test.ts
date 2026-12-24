@@ -43,9 +43,12 @@ test("the image keeps full company, role and city names, including the longest o
   }
 });
 
-test("a city the site doesn't know gets the home image, never its own words", () => {
-  // Not the role's: that one says "in Europe", and a job can also be in Tokyo.
-  for (const city of ["Saint-Ouen-sur-Seine", "Tokyo"]) assert.deepEqual(rolePreview(software, city), homePreview);
+test("a city the site doesn't know gets an image without a place, never its own words", () => {
+  for (const city of ["Saint-Ouen-sur-Seine", "Tokyo"]) {
+    const preview = rolePreview(software, city);
+    assert.doesNotMatch(shareMetadata(preview).openGraph.images[0].alt, /Europe|Tokyo|Saint/);
+    assert.deepEqual(previewForPath(preview.path.split("/"), companies), preview);
+  }
   assert.equal(previewForPath(["jobs", software.slug, "Anything you like"], companies), null);
 });
 

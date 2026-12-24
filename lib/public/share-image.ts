@@ -9,14 +9,15 @@ export const tagline = "Internships, graduate and junior roles from company job 
 type Preview = { path: string; lines: string[] };
 
 export const homePreview: Preview = { path: "home", lines: ["Early-career tech jobs", "in Europe"] };
+/** For places we don't know. It names none, because a job can also be in Tokyo. */
+export const placelessPreview: Preview = { path: "tech-jobs", lines: ["Early-career", "tech jobs"] };
 
 // Only cities the site knows (the ones the rules read, spelled as on the page), so nobody
-// can put their own words in a RoleSnipe image. Other cities get the home image: the
-// role's says "in Europe", and a few of them, like Tokyo, aren't.
+// can put their own words in a RoleSnipe image. Other cities get an image without a place.
 const cities = new Set([...Object.values(EUROPE_MAP.cities).map(({ name }) => name), ...Object.values(CITY_NAMES)]);
 
 export function rolePreview(role: Role, city?: string): Preview {
-  if (city && !cities.has(city)) return homePreview;
+  if (city && !cities.has(city)) return placelessPreview;
   const lines = role.family === "fde_solutions"
     ? ["Solutions and forward", "deployed engineering jobs"]
     : [role.family === "swe" ? "Software jobs" : `${role.label} jobs`];
@@ -46,7 +47,8 @@ export function shareMetadata({ path, lines }: Preview) {
 
 export function previewForPath(path: string[], companies: ReadonlyMap<string, string>): Preview | null {
   const [kind, slug, city] = path;
-  if (kind === "home" && path.length === 1) return homePreview;
+  if (kind === homePreview.path && path.length === 1) return homePreview;
+  if (kind === placelessPreview.path && path.length === 1) return placelessPreview;
   if (kind === "companies" && path.length === 2) {
     const name = companies.get(slug);
     return name ? companyPreview({ slug, name }) : null;
