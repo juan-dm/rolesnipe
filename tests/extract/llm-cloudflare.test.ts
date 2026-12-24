@@ -2,7 +2,7 @@
 // scoring loop (lib/eval/offline.ts), with made-up replies. No request is sent.
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { neuronsToday, readOffline, unanswered, type OfflineAnswer } from "../../lib/eval/offline";
+import { neuronsToday, readOffline, testListingsForNow, unanswered, TEST_PER_DAY, type OfflineAnswer } from "../../lib/eval/offline";
 import { RateLimitError, TransientError } from "../../lib/extract/llm";
 import { createCloudflareLlm, LLAMA_MODEL, MAX_OUTPUT_TOKENS, neurons, readBody } from "../../lib/extract/llm-cloudflare";
 import { loadPrompt } from "../../lib/extract/prompts";
@@ -78,6 +78,40 @@ describe("the Cloudflare client", () => {
 
   test("neurons follow the published price", () => {
     assert.equal(Math.round(neurons({ inputTokens: 1_000_000, outputTokens: 1_000_000, thinkingTokens: 0 })), 26_668 + 204_805);
+  });
+});
+
+describe("the test set: read once, half a day (A4)", () => {
+  const listings = Array.from({ length: 125 }, (_, i) => ({ job_id: i, split: i === 0 ? "dev2" : "test", text: "" }));
+  const read = (ids: number[], read_at: string) => ids.map((job_id) => ({ job_id, read_at, neurons: 130 }) as OfflineAnswer);
+  const ids = (from: number, count: number) => Array.from({ length: count }, (_, i) => from + i);
+  const night1 = new Date("2026-12-25T00:10:00Z");
+  const night2 = new Date("2026-12-26T00:10:00Z");
+  const dev2 = read([0], "2026-12-24T09:35:00Z");
+  const half = read(ids(1, TEST_PER_DAY), "2026-12-25T00:11:00Z");
+
+  test("not before the reset, while the day's allowance is partly used", () =>
+    assert.throws(() => testListingsForNow(listings, dev2, new Date("2026-12-24T23:59:00Z")), /after the reset/));
+
+  test("one half a night, and the second night reads exactly the rest", () => {
+    assert.deepEqual(testListingsForNow(listings, dev2, night1).map((l) => l.job_id), ids(1, 62));
+    assert.throws(() => testListingsForNow(listings, [...dev2, ...half], new Date("2026-12-25T23:30:00Z")), /half of the test set is read/);
+    assert.deepEqual(testListingsForNow(listings, [...dev2, ...half], night2).map((l) => l.job_id), ids(63, 62));
+  });
+
+  test("a half that stopped early is finished the same night, and nothing is read twice", () => {
+    assert.deepEqual(testListingsForNow(listings, half.slice(0, 60), night1).map((l) => l.job_id), [61, 62]);
+    assert.deepEqual(testListingsForNow(listings, [...half, ...read(ids(63, 62), "2026-12-26T00:11:00Z")], night2), []);
+  });
+
+  test("the log shows no answers", async () => {
+    const lines: string[] = [];
+    await readOffline([listings[1]], {
+      llm: client([good()]).llm, limiter: new Limiter({ requestsPerMinute: 60, requestsPerDay: Infinity, usedToday: 0 }),
+      prompt: loadPrompt("v3"), save: () => {}, neuronsUsedToday: 0, neuronCap: 9_700, hideAnswers: true, log: (line) => lines.push(line),
+    });
+    assert.match(lines.join("\n"), /1 → read \(/);
+    assert.doesNotMatch(lines.join("\n"), /intern/);
   });
 });
 

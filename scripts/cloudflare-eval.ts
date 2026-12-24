@@ -1,5 +1,5 @@
 /**
- * Scores Llama 3.3 70B on Cloudflare Workers AI against our labels (roadmap, A2 and A3).
+ * Scores Llama 3.3 70B on Cloudflare Workers AI against our labels (roadmap, A2 to A4).
  *
  *   npm run cloudflare-eval -- --split dev --dry-run     what it would read; no requests
  *   npm run cloudflare-eval -- --split dev [--limit N]   read the listings that have no answer yet
@@ -13,12 +13,14 @@
  * same answers after lib/extract/evidence.ts go to "…-checked.jsonl" beside it:
  * that is the version that counts.
  *
- * It refuses the test set, which is read once, with the version that ships (A4).
+ * The test set is read once, with the frozen version (A4): `--split test` reads
+ * half a day, only on a day whose allowance is untouched, and shows no answers.
+ * evals/score.py and evals/verdict.py refuse it until all 124 are read.
  */
 import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { loadEnvFile } from "node:process";
 import { parseArgs } from "node:util";
-import { neuronsToday, readOffline, unanswered, type FrozenListing, type OfflineAnswer } from "../lib/eval/offline";
+import { neuronsToday, readOffline, testListingsForNow, unanswered, type FrozenListing, type OfflineAnswer } from "../lib/eval/offline";
 import { keepSupported } from "../lib/extract/evidence";
 import { createCloudflareLlm, FREE_NEURONS_PER_DAY } from "../lib/extract/llm-cloudflare";
 import { frozenProblem, loadPrompt } from "../lib/extract/prompts";
@@ -45,7 +47,8 @@ async function main() {
   const { values } = parseArgs({
     options: { split: { type: "string" }, prompt: { type: "string", default: "v3" }, limit: { type: "string" }, "dry-run": { type: "boolean" }, "check-only": { type: "boolean" } },
   });
-  if (values.split !== "dev" && values.split !== "dev2") throw new Error("--split takes dev or dev2 (the test set is for A4)");
+  if (values.split !== "dev" && values.split !== "dev2" && values.split !== "test") throw new Error("--split takes dev, dev2 or test");
+  if (values.split === "test" && values.prompt !== "v3") throw new Error("The test set is read once, with the frozen prompt v3");
   const limit = values.limit === undefined ? Infinity : Number(values.limit);
   if (limit !== Infinity && !(Number.isInteger(limit) && limit > 0)) throw new Error("--limit takes a whole number above 0");
   // Stored answers must stay traceable to the exact prompt text.
@@ -62,10 +65,13 @@ async function main() {
     console.log(`${checked.length} saved answers checked against their listings`);
   };
   if (values["check-only"]) return check();
-  const todo = unanswered(listings, values.split, readLines<OfflineAnswer>(file)).slice(0, limit);
-  const used = readdirSync(DATA)
+  const every = readdirSync(DATA)
     .filter((name) => name.startsWith(ANSWERS_PREFIX) && !name.endsWith(CHECKED_SUFFIX))
-    .reduce((sum, name) => sum + neuronsToday(readLines<OfflineAnswer>(`${DATA}/${name}`), new Date()), 0);
+    .flatMap((name) => readLines<OfflineAnswer>(`${DATA}/${name}`));
+  const used = neuronsToday(every, new Date());
+  const left = unanswered(listings, values.split, readLines<OfflineAnswer>(file));
+  if (values.split === "test") console.log(`test: ${left.length} of 124 still without an answer`);
+  const todo = (values.split === "test" ? testListingsForNow(listings, every, new Date()) : left).slice(0, limit);
   console.log(`${values.split}: ${todo.length} listings to read with prompt ${values.prompt}; ${Math.round(used)} neurons used today, stops at ${NEURON_CAP}`);
   if (values["dry-run"] || todo.length === 0) return;
 
@@ -82,6 +88,7 @@ async function main() {
     neuronsUsedToday: used,
     neuronCap: NEURON_CAP,
     atOnce: AT_ONCE,
+    hideAnswers: values.split === "test",
     log: console.log,
   });
   check();

@@ -4,7 +4,7 @@ Roadmap task A3. Prompt v3 unchanged, answers read on 23 December (dev) and 24 D
 
 ## Dev (50 listings)
 
-| Field | Local rules (live today) | Llama 3.3 70B, before the check | Llama, checked | Gemini v3 (retired) |
+| Field | Local rules, local-v1 | Llama 3.3 70B, before the check | Llama, checked | Gemini v3 (retired) |
 |---|---|---|---|---|
 | Level | 88% (44) | 98% (49) | **98% (49)** | 96% (48) |
 | Role family | 94% (47) | 92% (46) | 92% (46) | 96% (48) |
@@ -58,7 +58,7 @@ Read once, on 24 December 2026, with the prompt, request and check frozen the da
 | Level, role family and languages all right | 19 | 20 | 39 | pass |
 | Role family | 40 | 39 | 40 | pass, same as the rules |
 
-| Field | Local rules (live today) | Llama 3.3 70B, before the check | Llama, checked | Gemini v3 (retired) |
+| Field | Local rules, local-v1 | Llama 3.3 70B, before the check | Llama, checked | Gemini v3 (retired) |
 |---|---|---|---|---|
 | Level | 94% (46) | 96% (47) | 96% (47) | 98% (48) |
 | Role family | 82% (40) | 82% (40) | 82% (40) | 94% (46) |
@@ -76,6 +76,38 @@ Read once, on 24 December 2026, with the prompt, request and check frozen the da
 - **Level is a tie on this set.** One listing apart: the rules got two wrong that Llama got right, and Llama one that the rules got right. Dev showed a bigger gap (49 against 44).
 - **Role family is no better than the rules**, and under the 90% target. In 4 of the 9 misses Llama says "ai" for a job that isn't an AI role, and in 2 it says "other" for a growth or go-to-market job.
 - **The check removed 2 made-up languages and broke 1 correct visa answer.** None of the 61 correct languages was lost. The visa answer is job 6259: the label and Llama both say "no", but the listing only asks for UK security clearance, which the check doesn't count as talk about work rights. Over both sets it has fixed 7 made-up facts and broken 1 of 5 correct visa answers. It stays as it is: changing it now would mean tuning on dev2.
+
+## Test (124 listings): the comparison, written before it is read
+
+Written on 24 December 2026. Llama had read no test listing. The set is read once, 62 listings a night, and nobody scores or looks at the answers until all 124 are in. The script, `score.py` and `verdict.py` enforce this.
+
+**What is compared:** Llama's checked answers, with prompt v3, the request and the check frozen since 23 December, against two versions of the local rules:
+- **local-v2**, the rules of pull request #21 (commit `83c2601`), live since it was merged on 24 December. They also read the years of experience in the description. This is the comparison that matters most, because it is what the site uses instead of Llama.
+- **local-v1**, the rules before that, which Llama was compared with on dev and dev2.
+
+**How:** `python3 evals/verdict.py --split test` prints everything, for each version of the rules:
+1. Every field for every reader, and early-career jobs wrongly hidden or wrongly shown.
+2. Per field, how many listings only Llama gets right and how many only the rules get right. Equal totals can hide different mistakes.
+3. The four conditions of the dev2 rule, against each version. They are there to read the result by, not a new pass mark: what happens next (A6) is Juan's decision.
+
+All of it is reported, good or bad. Nothing is changed and read again.
+
+**The scores to compare with**, known before:
+
+| Field | Rules, local-v1 | Rules, local-v2 | Gemini v3 (retired) |
+|---|---|---|---|
+| Level | 85% (106) | 90% (112) | 95% (118) |
+| Role family | 81% (100) | 81% (100) | 87% (108) |
+| Cities | 77% (96) | 77% (96) | 98% (121) |
+| Languages | 49% (61) | 49% (61) | 95% (118) |
+| Stack | not read | not read | 81% (100) |
+| Grad years | not read | not read | 99% (123) |
+| Visa | 88% (109) | 88% (109) | 100% (124) |
+| Level, role family and languages all right | 35% (44) | 36% (45) | 79% (98) |
+| Early-career jobs wrongly hidden | 18 | 12 | 4 |
+| Senior or other jobs wrongly shown | 0 | 0 | 1 |
+
+**Read local-v2's level with care.** It was tuned on dev, but one more change was tried and taken out because it hid two correct jobs on the test set (#21). So its 90% had a little help from this set, and Llama's score has none.
 
 ## What it costs
 
