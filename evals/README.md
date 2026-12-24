@@ -10,13 +10,13 @@ There are two things to score: reading a listing (level, role, cities, languages
 
 | Field | Local rules | AI (prompt v3, off since 22 Dec 2026) |
 |---|---|---|
-| Level | 85% (106/124) | 95% (118/124) |
+| Level | 90% (112/124) | 95% (118/124) |
 | Role family | 81% (100/124) | 87% (108/124) |
 | Cities | 77% (96/124) | 98% (121/124) |
 | Languages required | 49% (61/124) | 95% (118/124) |
 | Visa sponsorship | 88% (109/124) | 100% (124/124) |
 
-For languages, cities and visa they miss by leaving the field empty, not by claiming something wrong. In the 223 labelled listings (dev, dev2 and test) they claimed one wrong language and no wrong city, and gave a visa answer only once, correctly. Of the 15 listings labelled `other`, they would have published 1 as early-career; 15 is too few to say how often that happens across the whole site. They miss jobs whose level is only clear from the body text, and don't read graduation years, pay, start dates or technologies. Every miss: [`results/local-v1-test.md`](results/local-v1-test.md). Rerun: `npm run local-eval`, then `python3 evals/score.py --prompt local-v1 --split test`.
+For languages, cities and visa they miss by leaving the field empty, not by claiming something wrong. In the 223 labelled listings (dev, dev2 and test) they claimed one wrong language and no wrong city, and gave a visa answer only once, correctly. Of the 15 listings labelled `other`, they would have published 1 as early-career; 15 is too few to say how often that happens across the whole site. For the level they read the title, the board's own labels and, since 24 December 2026, the years of experience the description asks for (0 or 1 year, or a range that starts there, counts as junior). They still miss 16 of the 208 early-career listings (26 before), mostly where only the wording of the text shows the level, and don't read graduation years, pay, start dates or technologies. Every miss: [`results/local-v2-test.md`](results/local-v2-test.md), and before that change [`results/local-v1-test.md`](results/local-v1-test.md). Rerun: `npm run local-eval`, then `python3 evals/score.py --prompt local-v2 --split test`.
 
 ## Historical AI evaluation
 

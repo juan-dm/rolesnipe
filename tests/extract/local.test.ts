@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { localFields } from "../../lib/extract/local";
-import { needsProcessing } from "../../lib/extract/process-local";
+import { LOCAL_READER, needsProcessing } from "../../lib/extract/process-local";
 
 const job = { title: "Software Engineering Intern", location: "London", employment_type: null };
 test("explicit signals in all five markets and multilingual locations", () => {
@@ -41,14 +41,37 @@ test("explicit duration, eligibility and closing dates", () => {
   assert.equal(result.visa_sponsorship, "no");
   assert.equal(result.student_agreement, "required");
 });
+test("years asked for in the description decide when the title leaves the level open", () => {
+  const level = (title: string, description: string, seniority: string | null = null) => localFields({ ...job, title, description, seniority }).level;
+  assert.equal(level("Product Manager", "- 1–2 years of experience in product"), "junior");
+  assert.equal(level("Product Manager", "- 2+ years of experience in product"), "other");
+  assert.equal(level("Product Manager", "- 1+ years with robots\n- 5+ years in product management"), "other");
+  assert.equal(level("Product Manager", "A great team."), "other");
+  assert.equal(level("Founder's Associate", "- 1-3 years of experience in consulting"), "junior");
+  assert.equal(level("Sales Associate", "Entry level welcome, 3+ years of experience required"), "other");
+  // The title or the board already says it's above junior, or it isn't one job.
+  for (const title of ["Senior Product Manager", "Teamleiter Vertrieb", "Head of Data", "Manager, Data", "Initiativbewerbung"]) {
+    assert.equal(level(title, "- 1 year of experience"), "other", title);
+  }
+  assert.equal(level("AI Applied Engineer", "- 1 to 3 years of experience", "Senior"), "other");
+});
 test("avoid overwriting historical or unchanged answers and revisit edited listings", () => {
   const row = { ...job, id: 1, updated_at: "2026-12-20", job_extractions: [] };
-  const prior = { provider: "local", extracted_at: "2026-12-21", prompt_version: "local-v1" };
-  assert.ok(needsProcessing(row));
-  assert.ok(!needsProcessing({ ...row, job_extractions: [prior] }));
+  const prior = { ...LOCAL_READER, extracted_at: "2026-12-21" };
+  assert.ok(needsProcessing(row, null));
+  assert.ok(!needsProcessing({ ...row, job_extractions: [prior] }, null));
+  assert.ok(needsProcessing({ ...row, job_extractions: [{ ...prior, prompt_version: "local-v1" }] }, null), "new rules");
   const changed = { ...row, updated_at: "2026-12-22", title: "Senior Engineer" };
-  assert.ok(needsProcessing({ ...changed, job_extractions: [prior] }));
-  assert.ok(!needsProcessing({ ...changed, job_extractions: [{ ...prior, provider: "gemini" }] }));
+  assert.ok(needsProcessing({ ...changed, job_extractions: [prior] }, null));
+  assert.ok(!needsProcessing({ ...changed, job_extractions: [{ ...prior, provider: "gemini" }] }, null));
+});
+test("a title that leaves the level open is read once, and again when the job changes", () => {
+  const row = { ...job, title: "Product Manager", id: 1, updated_at: "2026-12-20T10:00:00Z", job_extractions: [] };
+  assert.ok(needsProcessing(row, null));
+  assert.ok(!needsProcessing(row, "2026-12-20T11:00:00Z"));
+  assert.ok(needsProcessing(row, "2026-12-20T09:00:00Z"));
+  assert.ok(needsProcessing({ ...row, title: "Product Intern" }, "2026-12-20T11:00:00Z"), "the title tells: always read until it has an answer");
+  assert.ok(!needsProcessing({ ...row, title: "Senior Product Manager" }, null));
 });
 
 test("dry runs, retries and writes use only the expected Supabase operations", async t => {
@@ -70,6 +93,12 @@ test("dry runs, retries and writes use only the expected Supabase operations", a
         updated_at: "2026-01-01", job_extractions: prior }]);
     }
     if (url.pathname.endsWith("/extraction_runs")) {
+      if (init.method === "GET") {
+        // Only a finished run of the same rules, without an error, counts.
+        assert.equal(url.searchParams.get("prompt_version"), `eq.${LOCAL_READER.prompt_version}`);
+        assert.deepEqual([url.searchParams.get("error"), url.searchParams.get("finished_at")], ["is.null", "not.is.null"]);
+        return Response.json([]);
+      }
       if (init.method === "PATCH") {
         finished++;
         assert.equal(body.jobs_done, 1);
@@ -107,6 +136,7 @@ test("a failed write keeps its reason in the run's row", async t => {
       return Response.json([{ ...job, id: 5, description: null, description_hash: null, updated_at: "2026-01-01", job_extractions: [] }]);
     }
     if (url.pathname.endsWith("/extraction_runs")) {
+      if (init.method === "GET") return Response.json([]);
       if (init.method !== "PATCH") return Response.json({ id: 4 });
       logged = JSON.parse(String(init.body));
       return new Response(null, { status: 204 });
@@ -116,4 +146,31 @@ test("a failed write keeps its reason in the run's row", async t => {
   await assert.rejects(processLocal(db, { dryRun: false, executionId: "x" }), /check constraint/);
   assert.match(logged?.error ?? "", /saving local results: violates check constraint/);
   assert.deepEqual([logged?.jobs_done, logged?.jobs_failed], [0, 1]);
+});
+
+test("a run after a finished one reads only the descriptions that changed since", async t => {
+  const { createClient } = await import("@supabase/supabase-js");
+  const { processLocal } = await import("../../lib/extract/process-local");
+  const db = createClient("https://example.org", "test-only", { auth: { persistSession: false } });
+  const read: string[] = [];
+  const row = { ...job, title: "Product Manager", description: "- 1–2 years of experience", description_hash: "hash", job_extractions: [] };
+  const rows = [
+    { ...row, id: 1, updated_at: "2026-12-20T08:00:00Z" },
+    { ...row, id: 2, updated_at: "2026-12-20T11:30:00Z" }, // within the hour before the last run: read again to be safe
+    { ...row, id: 3, updated_at: "2026-12-20T13:00:00Z" },
+  ];
+  t.mock.method(globalThis, "fetch", async (input: string) => {
+    const url = new URL(input);
+    if (url.pathname.endsWith("/extraction_runs")) return Response.json([{ started_at: "2026-12-20T12:00:00Z" }]);
+    const ids = url.searchParams.get("id");
+    if (!ids) {
+      // The first read must not ask for descriptions: that's what this saves.
+      assert.ok(!url.searchParams.get("select")?.includes("description"));
+      return Response.json(url.searchParams.get("offset") === "0" ? rows.map(r => ({ ...r, description: undefined })) : []);
+    }
+    read.push(ids);
+    return Response.json(rows.filter(r => ids.includes(String(r.id))));
+  });
+  assert.deepEqual(await processLocal(db, { dryRun: true }), { open: 3, screened: 2, eligible: 2, expired: 0, written: 0 });
+  assert.deepEqual(read, ["in.(2,3)"]);
 });

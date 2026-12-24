@@ -1,6 +1,7 @@
 import { CITY_ALIASES } from "../public/cities";
 import { EUROPE_MAP } from "../public/europe-map";
 import type { Level, RoleFamily, WorkMode } from "../public/jobs";
+import { yearsAsked } from "./years";
 
 export type Source = {
   title: string; location: string | null; employment_type: string | null;
@@ -9,9 +10,19 @@ export type Source = {
 
 const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[_–—-]+/g, " ");
 
+const NOT_ONE_ROLE = /\b(open application|talent pool|future opportunities|ausbildung|initiativbewerbung)\b/;
+
+// Titles above junior whatever the years say, or that manage people or a site.
+const ABOVE_JUNIOR = /\b(senior|sr|staff|principal|lead|leads|leader|head|director|directora|directeur|directrice|vp|vice president|chief|architect|expert|intermediate|mid level|experienced|supervisor|responsable|jef[ea]|i[iv]|iii|team manager|site manager|store manager|office manager|engineering manager|manager i+)\b|leiter|leitung|^manager\b/;
+
+/** Can only the description tell if this job is for juniors? Then the crawl's title and labels aren't enough. */
+export function titleLeavesLevelOpen(title: string): boolean {
+  return !NOT_ONE_ROLE.test(fold(title)) && !ABOVE_JUNIOR.test(fold(title));
+}
+
 export function listingLevel(job: Source): Level {
   const title = fold(job.title);
-  if (/\b(open application|talent pool|future opportunities|ausbildung|initiativbewerbung)\b/.test(title)) return "other";
+  if (NOT_ONE_ROLE.test(title)) return "other";
   // Open to several levels: the most junior one counts (evals/labelling-guide.md, "Level").
   if (/\b(junior|jr) ?(\/|or|oder|ou|o|of) ?(mid|senior|sr)\b/.test(title)) return "junior";
   // A senior word usually settles it, unless the board itself files the job as an
@@ -26,13 +37,18 @@ export function listingLevel(job: Source): Level {
     if (/\b(new grads?|graduate[s]?|trainees?|jeune diplome|recien graduado|berufseinsteiger)\b/.test(text)) return "graduate";
     if (/\b(junior|jr|entry level)\b/.test(text)) return "junior";
   }
-  // An associate title alone is ambiguous. Require explicit junior experience.
+  // The title and the board's labels don't say. The description might: by the years
+  // it asks for, or, for titles that are often a first job, by a few set phrases.
+  const years = yearsAsked(job.description);
   if (/\b(associate|development representative|sdr|bdr)\b/.test(title)) {
     const body = fold(job.description ?? "");
-    if (/\b(?:[3-9]|\d{2})\+? years? (?:of )?experience\b/.test(body)) return "other";
+    if (years !== null && years >= 3) return "other";
     if (/\b(?:recent graduates?|new grads?|graduate program(?:me)?)\b/.test(body)) return "graduate";
-    if (/\b(?:entry level|no (?:prior )?experience (?:is )?(?:necessary|required)|[01] +(?:to +)?[12] years? (?:of )?(?:work |professional |relevant )?experience)\b/.test(body)) return "junior";
+    if (/\b(?:entry level|no (?:prior )?experience (?:is )?(?:necessary|required))\b/.test(body)) return "junior";
   }
+  // 0 or 1 year, or a range that starts there ("1–3 years"): a junior can apply.
+  const filedAsSenior = /\b(senior|executive|director|lead)\b/.test(fold(job.seniority ?? ""));
+  if (years !== null && years <= 1 && !filedAsSenior && titleLeavesLevelOpen(job.title)) return "junior";
   return "other";
 }
 
