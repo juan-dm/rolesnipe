@@ -1005,7 +1005,8 @@ Use multilingual rules with no external model, read-only CLI by default and a pr
 - **Frozen** before Llama read dev2: prompt v3, the request and the check, each by a fingerprint in a test. A change needs a new version chosen on dev.
 
 ### 2026-12-24: A job abroad filed under a local office is hidden only when the advert agrees (A35)
-- **Decision:** for Greenhouse, ignore a job's office only if every part of its location is a place we know abroad **and** its title and advert never name one of our countries, a city in them, or a region such as Europe or EMEA (`isClearlyAbroad` and `namesOurCountries` in `lib/countries.ts`). An empty advert, "Remote" or a town we don't know keeps the job.
+- **Decision:** for Greenhouse, ignore a job's office only if every part of its location is a place we know abroad **and** its title and advert never name one of our countries, a city in them that we list, or a region such as Europe or EMEA (`isClearlyAbroad` and `namesOurCountries` in `lib/countries.ts`). An empty advert, "Remote" or a town we don't know keeps the job.
 - **Options considered:** decide from the location alone (#22): it needed a long list of spellings, and hid 31 jobs whose advert says they are, or can be, in our countries; tell a place that is offered from one only mentioned ("our offices in London"): more rules, and each mistake hides a real job.
 - **Why:** hiding a real job is worse than showing one abroad. On all 103 Greenhouse boards (12,950 jobs) it hides 74, 8 of them on the site, and none of the 31.
+- **Known gap:** an advert that offers one of our countries only in words we don't list, such as "work from anywhere", is still hidden. None of the 74 does.
 - **Known cost:** six jobs on the site whose location is abroad stay. Four of their adverts offer a place in our countries (both Databricks jobs in Belgrade, both Horizon jobs), one says "Europe" (Epic Games), and one sells to EMEA from Dubai (Cloudflare).

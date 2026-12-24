@@ -85,6 +85,12 @@ describe("a job abroad filed under a local office", () => {
       "Our teams sit in Cambridge and New York.",
       "Location: Select regions within North America and Europe",
       "Open to candidates across EMEA.",
+      "You can live in any European country.",
+      "Remote for E.U. residents.",
+      "Arbeitsort: Großbritannien oder New York.",
+      "Standort ist Straßburg oder New York.",
+      "Based in Birmingham or New York.",
+      "Unsere Büros: Muenchen und New York.",
     ]) {
       assert.deepEqual(place("New York", "London", advert).countries, ["GB"], advert);
     }
