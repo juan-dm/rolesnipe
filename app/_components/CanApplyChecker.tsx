@@ -1,14 +1,15 @@
 "use client";
 // The homepage "Can I apply?" checker. Three inputs (graduation year, languages,
-// "need a visa?") and a big count that updates on every change, from a slim copy
-// of the open jobs that the server page passes in (no request when you click).
+// "need a visa?") and counts that update on every change, from a slim copy of the
+// open jobs that the server page passes in (no request when you click). Before the
+// first answer it only asks: "you can apply to all of them" would tell nobody anything.
 // The maths is lib/public/can-apply.ts, which reuses the ✓/✗/? check. Needs no
 // sign-in; a signed-in visitor can save the year and languages to their profile
 // and gets them prefilled. The rest of the homepage stays static.
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { EMPTY_PROFILE, GRAD_YEARS } from "../../lib/account/profile";
-import { runCheck, searchHref, type CheckInput, type CheckJob, type Tally } from "../../lib/public/can-apply";
+import { hasAnswers, runCheck, searchHref, type CheckInput, type CheckJob, type Tally } from "../../lib/public/can-apply";
 import { LANGUAGE_NAMES } from "../../lib/public/jobs";
 import { getBrowserClient } from "../../lib/supabase-browser";
 import { useAuth } from "./AuthProvider";
@@ -81,7 +82,11 @@ function Checker({ jobs }: { jobs: CheckJob[] }) {
     setMessage(error ? "Couldn't save. Try again." : "Saved to your profile.");
   }
 
-  const sentence = `You can apply to ${result.possible} of ${result.total} open tech roles.`;
+  const answered = hasAnswers(input);
+  const ruledOut = result.total - result.possible;
+  const sentence = answered
+    ? `Of ${result.total} open tech roles, ${result.saysYes} say yes and ${result.doesntSay} don't say.`
+    : `${result.total} open tech roles. Add your languages and the year you graduate to see which ones fit.`;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
@@ -161,19 +166,34 @@ function Checker({ jobs }: { jobs: CheckJob[] }) {
         <p className="sr-only" role="status">
           {sentence}
         </p>
-        <div aria-hidden="true">
-          <div className="text-sm opacity-85">You can apply to</div>
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-3">
-            <span className="numeral text-7xl tabular-nums sm:text-8xl">{result.possible}</span>
-            <span className="text-lg opacity-85">of {result.total} open tech roles</span>
+        {answered ? (
+          <>
+            <div aria-hidden="true" className="flex flex-wrap items-end gap-x-10 gap-y-4">
+              <div>
+                <span className="numeral block text-7xl tabular-nums sm:text-8xl">{result.saysYes}</span>
+                <span className="mt-1 block text-lg">say yes</span>
+              </div>
+              <div className="opacity-85">
+                <span className="numeral block text-5xl tabular-nums sm:text-6xl">{result.doesntSay}</span>
+                <span className="mt-1 block text-lg">don’t say</span>
+              </div>
+            </div>
+            <p className="mt-4 max-w-md text-xs leading-relaxed opacity-85">
+              {needsVisa
+                ? "Yes: the posting offers a visa, and nothing we read in it rules you out."
+                : "Yes: the posting asks for your languages or your year, and nothing we read in it rules you out."}{" "}
+              {ruledOut > 0 && `${ruledOut} ask for something else, so they’re not counted. `}
+              Few postings give every detail, so read them before you apply.
+            </p>
+          </>
+        ) : (
+          <div>
+            <p className="display max-w-md text-balance text-3xl sm:text-4xl">Which of these {result.total} tech roles fit you?</p>
+            <p className="mt-4 max-w-md text-sm leading-relaxed opacity-85">
+              Add your languages and the year you graduate. We compare them with what each posting asks for.
+            </p>
           </div>
-        </div>
-        <p className="mt-4 max-w-md text-xs leading-relaxed opacity-85">
-          A role counts unless it rules you out.{" "}
-          {result.unclear === 0
-            ? "Every one is confirmed by its posting."
-            : `${result.unclear === result.possible ? "All" : `${result.unclear} of ${result.possible}`} count as possible, not confirmed: we have no answer from the posting on the year, language or visa.`}
-        </p>
+        )}
 
         <div className="mt-8 grid gap-8 sm:grid-cols-2">
           <Bars title="By country" rows={result.byCountry} total={result.possible} />
@@ -181,7 +201,7 @@ function Checker({ jobs }: { jobs: CheckJob[] }) {
         </div>
 
         <Link href={href} className="mt-8 inline-flex min-h-12 items-center rounded-full bg-on-forest px-7 font-semibold text-forest hover:opacity-90">
-          {needsVisa ? `See the ${result.sponsoring} that sponsor` : `See them (${result.possible})`}
+          {needsVisa ? `See the ${result.sponsoring} that sponsor` : answered ? `See all ${result.possible}` : `See all ${result.total} tech roles`}
         </Link>
         {needsVisa && (
           <p className="mt-3 max-w-md text-xs opacity-85">Search shows only roles that say they sponsor visas, so that list is shorter than the count above.</p>

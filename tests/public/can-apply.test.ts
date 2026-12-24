@@ -1,7 +1,7 @@
 // Tests for the homepage "Can I apply?" checker (lib/public/can-apply.ts). Run: npm test
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { checkJobs, markFor, runCheck, searchHref, toCheckJob, NO_INPUT } from "../../lib/public/can-apply";
+import { checkJobs, hasAnswers, markFor, runCheck, searchHref, toCheckJob, NO_INPUT } from "../../lib/public/can-apply";
 import { applyFilters, NO_FILTERS, parseFilters, type PublicJob } from "../../lib/public/jobs";
 
 function job(changes: Partial<PublicJob> = {}): PublicJob {
@@ -27,11 +27,13 @@ describe("markFor", () => {
   test("graduation year outside the window is ruled out", () => {
     assert.equal(markFor({ ...NO_INPUT, gradYear: 2028 }, toCheckJob(jobs[0])), "no");
   });
-  test("confirmed needs the year and the language both stated and matching; anything less is possible", () => {
-    const both = job({ grad_year_min: 2027, grad_year_max: 2027, languages_required: ["en"] });
-    assert.equal(markFor({ ...NO_INPUT, gradYear: 2027, languages: ["en"] }, toCheckJob(both)), "yes");
-    assert.equal(markFor({ ...NO_INPUT, gradYear: 2027, languages: ["en"] }, toCheckJob(jobs[0])), "unknown");
-    assert.equal(markFor({ ...NO_INPUT, gradYear: 2027 }, toCheckJob(jobs[4])), "unknown");
+  test("yes when the posting asks for the year or the languages you have; silence on both isn't a yes", () => {
+    assert.equal(markFor({ ...NO_INPUT, gradYear: 2027, languages: ["en"] }, toCheckJob(jobs[0])), "yes"); // year stated, languages not
+    assert.equal(markFor({ ...NO_INPUT, gradYear: 2027, languages: ["en"] }, toCheckJob(jobs[3])), "yes"); // languages stated, year not
+    assert.equal(markFor({ ...NO_INPUT, gradYear: 2027 }, toCheckJob(jobs[3])), "unknown"); // it asks for English, and nobody told us
+    assert.equal(markFor({ ...NO_INPUT, gradYear: 2027, languages: ["en"] }, toCheckJob(jobs[4])), "unknown");
+    const both = job({ grad_year_min: 2027, grad_year_max: 2027, languages_required: ["de"] });
+    assert.equal(markFor({ ...NO_INPUT, gradYear: 2027, languages: ["en"] }, toCheckJob(both)), "no"); // one match doesn't make up for a miss
   });
   test("a missing language rules a job out", () => {
     assert.equal(markFor({ ...NO_INPUT, languages: ["en"] }, toCheckJob(jobs[2])), "no");
@@ -41,7 +43,9 @@ describe("markFor", () => {
     const need = { ...NO_INPUT, needsVisa: true };
     assert.equal(markFor(need, toCheckJob(jobs[4])), "no");
     assert.equal(markFor(need, toCheckJob(jobs[0])), "unknown");
-    assert.notEqual(markFor(need, toCheckJob(jobs[3])), "no");
+    assert.equal(markFor(need, toCheckJob(jobs[3])), "yes");
+    // The right year doesn't make silence on the visa a yes.
+    assert.equal(markFor({ ...need, gradYear: 2027 }, toCheckJob(jobs[0])), "unknown");
   });
   test("not needing a visa ignores the visa line", () => {
     assert.notEqual(markFor(NO_INPUT, toCheckJob(jobs[4])), "no");
@@ -54,10 +58,19 @@ describe("runCheck", () => {
     assert.equal(slim.length, 5);
     assert.equal(runCheck(NO_INPUT, slim).total, 5);
   });
-  test("with nothing chosen every job is possible", () => {
+  test("with nothing chosen there is nothing to compare: no posting says yes", () => {
+    assert.equal(hasAnswers(NO_INPUT), false);
     const result = runCheck(NO_INPUT, slim);
-    assert.equal(result.possible, 5);
-    assert.equal(result.confirmed + result.unclear, result.possible);
+    assert.deepEqual([result.possible, result.saysYes, result.doesntSay], [5, 0, 5]);
+  });
+  test("any one answer is enough to compare, and the groups add up", () => {
+    for (const input of [{ ...NO_INPUT, gradYear: 2027 }, { ...NO_INPUT, languages: ["en"] }, { ...NO_INPUT, needsVisa: true }]) {
+      assert.equal(hasAnswers(input), true);
+      const result = runCheck(input, slim);
+      assert.equal(result.saysYes, 1);
+      assert.equal(result.saysYes + result.doesntSay, result.possible);
+      assert.ok(result.possible < result.total);
+    }
   });
   test("breakdowns are about the possible jobs only and sorted by count", () => {
     const result = runCheck({ ...NO_INPUT, gradYear: 2027 }, slim);
