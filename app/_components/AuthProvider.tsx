@@ -7,6 +7,7 @@ import type { User } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { activeWeekMarker } from "../../lib/account/active-week";
 import { safeHttpUrl } from "../../lib/public/jobs";
+import { MY_LIST_KEY } from "../../lib/public/my-list";
 import { getBrowserClient } from "../../lib/supabase-browser";
 
 export type SaveableJob = { id: number; title: string; company_name: string; url: string };
@@ -30,6 +31,15 @@ const AuthContext = createContext<AuthState | null>(null);
 
 const markActiveWeek = activeWeekMarker(() => getBrowserClient().rpc("mark_active_week"));
 
+/** The jobs someone opened (MyList) go when they sign out, in case the computer is shared. */
+function forgetMyList() {
+  try {
+    localStorage.removeItem(MY_LIST_KEY);
+  } catch {
+    // Storage refused: there is nothing to forget.
+  }
+}
+
 export function useAuth(): AuthState {
   const value = useContext(AuthContext);
   if (!value) throw new Error("useAuth must be used inside <AuthProvider>");
@@ -45,11 +55,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const db = getBrowserClient();
     // The first call also finishes a Google sign-in that is in the address (?code=…).
-    db.auth.getSession().then(({ data }) => {
+    db.auth.getSession().then(({ data, error }) => {
+      // With an error (no connection) they may still be signed in, so nothing is forgotten.
+      if (!data.session && !error) forgetMyList();
       setUser(data.session?.user ?? null);
       setLoading(false);
     });
-    const { data } = db.auth.onAuthStateChange((_event, session) => {
+    const { data } = db.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") forgetMyList();
       setUser(session?.user ?? null);
       setLoading(false);
     });

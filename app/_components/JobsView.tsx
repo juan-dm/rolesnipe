@@ -7,6 +7,8 @@ import { applyFilters, citiesOf, parseFilters, type PublicJob } from "../../lib/
 import type { HideableGroup } from "./FilterForm";
 import { FilterRail } from "./FilterRail";
 import { JobCard } from "./JobCard";
+import { MyList, MyListItem } from "./MyList";
+import { toListJob } from "../../lib/public/my-list";
 import { ProfileProvider } from "./ProfileProvider";
 import { SavedCountsProvider } from "./SavedCounts";
 
@@ -56,13 +58,15 @@ export async function JobsView({
         ) : (
           <ProfileProvider>
             <SavedCountsProvider jobIds={shown.map((job) => job.id)}>
-              <ul className="flex flex-col gap-3">
-                {shown.map((job) => (
-                  <li key={job.id}>
-                    <JobCard job={job} today={today} showCompany={showCompany} />
-                  </li>
-                ))}
-              </ul>
+              <MyList key={shown.map((job) => job.id).join()} jobs={shown.map(toListJob)}>
+                <ul className="flex flex-col gap-3">
+                  {shown.map((job) => (
+                    <MyListItem key={job.id} id={job.id}>
+                      <JobCard job={job} today={today} showCompany={showCompany} />
+                    </MyListItem>
+                  ))}
+                </ul>
+              </MyList>
             </SavedCountsProvider>
           </ProfileProvider>
         )}

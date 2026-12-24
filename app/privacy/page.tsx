@@ -40,6 +40,9 @@ export default function PrivacyPage() {
         <li>While you are signed in, we record that you used RoleSnipe that week: your account ID and the week, once a
           week. Not when, how often or what you looked at. We use it only to count how many people come back. Each
           record is deleted after 12 weeks, or with your account.</li>
+        <li>While you are signed in, your browser remembers the last 1,000 jobs you opened, when you opened them and
+          whether your lists should leave jobs out. This stays in your browser’s local storage and is not sent to us.
+          Signing out removes it. So does clearing this site’s data in your browser.</li>
         <li>Other visitors can see a total when at least three people save a job. We do not show who saved it.</li>
       </ul>
       <p>
