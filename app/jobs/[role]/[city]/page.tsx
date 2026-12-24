@@ -11,6 +11,7 @@ import { StatsPanel } from "../../../_components/StatsPanel";
 import { citiesOf, earlyCareer, inCity, roleBySlug, statsOf } from "../../../../lib/public/jobs";
 import { rolePageText } from "../../../../lib/public/page-text";
 import { getPublicJobs } from "../../../../lib/public/queries";
+import { rolePreview, shareMetadata } from "../../../../lib/public/share-image";
 import { roleCityParams } from "../../../../lib/public/static-params";
 
 export async function generateStaticParams() {
@@ -35,6 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[role]/[city
   if (!page) return { title: "Not found" };
   return {
     ...rolePageText(page.role, page.jobs, page.city.name),
+    ...shareMetadata(rolePreview(page.role, page.city.name)),
     // Filtered lists (?level=…) point at this clean address.
     alternates: { canonical: `/jobs/${page.role.slug}/${page.city.slug}` },
   };

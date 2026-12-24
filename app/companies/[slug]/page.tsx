@@ -9,6 +9,7 @@ import { CompanyStats } from "../../_components/CompanyStats";
 import { earlyCareer, safeHttpUrl, statsOf } from "../../../lib/public/jobs";
 import { companyPageText } from "../../../lib/public/page-text";
 import { getCompany, getPublicJobs } from "../../../lib/public/queries";
+import { companyPreview, shareMetadata } from "../../../lib/public/share-image";
 import { companyParams } from "../../../lib/public/static-params";
 
 export async function generateStaticParams() {
@@ -19,7 +20,11 @@ export async function generateMetadata({ params }: PageProps<"/companies/[slug]"
   const company = await getCompany((await params).slug);
   if (!company) return { title: "Not found" };
   const jobs = earlyCareer(await getPublicJobs()).filter((job) => job.company_id === company.id);
-  return { ...companyPageText(company.name, jobs), alternates: { canonical: `/companies/${company.slug}` } };
+  return {
+    ...companyPageText(company.name, jobs),
+    ...shareMetadata(companyPreview(company)),
+    alternates: { canonical: `/companies/${company.slug}` },
+  };
 }
 
 export default async function CompanyPage({ params, searchParams }: PageProps<"/companies/[slug]">) {

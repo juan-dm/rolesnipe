@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { citiesOf, earlyCareer, ROLES, roleBySlug, type Role } from "../../../lib/public/jobs";
 import { rolePageText } from "../../../lib/public/page-text";
 import { getPublicJobs } from "../../../lib/public/queries";
+import { rolePreview, shareMetadata } from "../../../lib/public/share-image";
 
 // The six roles are fixed, so every role page is known at build time.
 export function generateStaticParams() {
@@ -18,7 +19,11 @@ async function roleJobs(role: Role) {
 export async function generateMetadata({ params }: PageProps<"/jobs/[role]">): Promise<Metadata> {
   const role = roleBySlug((await params).role);
   if (!role) return { title: "Not found" };
-  return { ...rolePageText(role, await roleJobs(role)), alternates: { canonical: `/jobs/${role.slug}` } };
+  return {
+    ...rolePageText(role, await roleJobs(role)),
+    ...shareMetadata(rolePreview(role)),
+    alternates: { canonical: `/jobs/${role.slug}` },
+  };
 }
 
 export default async function RolePage({ params }: PageProps<"/jobs/[role]">) {
