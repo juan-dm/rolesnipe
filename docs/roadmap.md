@@ -272,7 +272,7 @@ Juan has approved building the tasks in that order. Merging, sending any email a
 **B16. Research where we may share the site** · agent alone · S
 - Goal: only share it where the rules allow that.
 - Done when: a private note has up to 15 places, each with its own rule, the link, the date read and a draft. Never read a site that forbids automated reading, and never post, join or make an account.
-- The results stay private: no pull request, and no names in public reports. **Taken:** Juan's daytime thread has been doing this since 24 December, so the night shift leaves it alone.
+- The results stay private: no pull request, and no names in public reports. **Done** by day on 24 December.
 - Depends on: nothing.
 
 **B17. Follow a company: write it** · agent alone · M
