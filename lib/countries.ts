@@ -225,32 +225,46 @@ export function elsewhereInText(text: string): boolean {
   });
 }
 
-// Places KEYWORDS leaves out because they exist elsewhere too. On their own
-// they place nothing, but they do mean the job's office can be right.
-const MAYBE_OURS = /\b(england|wales|cambridge|birmingham|newcastle|reading|nice|mannheim|tarragona|lincolnshire|tyne and wear|dach)\b/;
-const UK_WITH_DOTS = /\bu\.k\b/;
-// Our codes standing alone: "Remote - UK, DE, FR". countriesInText only knows
-// "UK" and "GB", because "DE" is also Delaware.
+// Ways to name our countries that countriesInText doesn't count. The first list
+// can only mean ours. The names in the second exist elsewhere too, so they don't
+// mean ours next to another country or a US state ("Cambridge, MA").
+const UNCOUNTED: [Country, RegExp][] = [
+  ["GB", /\bu\.k\b|(?<!\bnew )\bengland\b|(?<!\bsouth )\bwales\b|\blincolnshire\b|\btyne and wear\b/],
+  ["ES", /\btarragona\b/],
+  ["DE", /\bmannheim\b/],
+];
+const SHARED: [Country, RegExp][] = [
+  ["GB", /\b(cambridge|birmingham|newcastle|reading)\b/],
+  ["FR", /\bnice\b/],
+];
+// Codes in a list, "Remote - UK, DE, FR". Only UK and GB are counted, because "DE" is also Delaware.
 const OUR_CODE = /\b(GB|UK|ES|DE|FR|NL)\b/g;
-const EUROPE = /\b(europe|european union|emea|eu)\b/;
+const REGION = /\b(europe|european union|emea|eu|dach)\b/;
+const LIST_SEPARATOR = /[;|•/&+·]|\b(?:or|and)\b/i;
 
 /**
- * True if a location could still include one of our countries that
- * countriesInText doesn't find: "Remote (UK & US)", "New York & London", "US or
- * Europe", "Cambridge; New York", "Remote - UK, DE, FR". Then something else
- * (the job's office) has to decide.
+ * True if a location could include one of our countries that countriesInText
+ * doesn't find: "Remote (UK & US)", "Remote - UK, DE, FR", "Cambridge; New
+ * York", "US or Europe". Then something else (the job's office) has to decide.
  */
 export function mayIncludeOurs(text: string): boolean {
   const found = countriesInText(text);
-  const codes = (text.match(OUR_CODE) ?? []).map(countryFromCode);
-  if (codes.some((code) => code !== null && !found.includes(code))) return true;
+  const clean = normalise(text);
+  const named = [
+    ...(text.match(OUR_CODE) ?? []).map(countryFromCode),
+    ...PATTERNS.filter(({ pattern }) => pattern.test(clean)).map(({ country }) => country),
+    ...UNCOUNTED.filter(([, pattern]) => pattern.test(clean)).map(([country]) => country),
+    ...text.split(LIST_SEPARATOR).flatMap((place) =>
+      elsewhereInText(place) ? [] : SHARED.filter(([, pattern]) => pattern.test(normalise(place))).map(([country]) => country),
+    ),
+  ];
+  if (named.some((country) => country !== null && !found.includes(country))) return true;
+
   return text.split(PART_SEPARATOR).some((part) => {
-    const clean = normalise(part);
-    const america = NORTH_AMERICA_WORD.test(clean) || NORTH_AMERICA_CODE.test(part) || NORTH_AMERICA_REGION.test(clean);
-    if (UK_WITH_DOTS.test(clean) || PATTERNS.some(({ pattern }) => pattern.test(clean))) return countriesInText(part).length === 0;
+    const words = normalise(part);
+    if (!REGION.test(words) || countriesInText(part).length > 0) return false;
     // America isn't in Europe, so "US & Europe" is two places. "Warsaw, Poland (EMEA)" is one.
-    if (EUROPE.test(clean)) return america || !elsewhereInText(part);
-    // "Cambridge, MA" and "New England" stay in America; "Boston, Lincolnshire" doesn't.
-    return MAYBE_OURS.test(clean) && (!elsewhereInText(part) || /\b(lincolnshire|tyne and wear)\b/.test(clean));
+    const america = NORTH_AMERICA_WORD.test(words) || NORTH_AMERICA_CODE.test(part) || NORTH_AMERICA_REGION.test(words);
+    return america || !elsewhereInText(part);
   });
 }

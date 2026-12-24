@@ -79,9 +79,16 @@ describe("where a Greenhouse job is", () => {
     // Codes in a list: only "UK" is read as a country, so the offices fill in the rest.
     const four = [{ name: "London" }, { name: "Berlin" }, { name: "Paris" }, { name: "Amsterdam" }];
     assert.deepEqual(place("Remote - UK, DE, FR, NL", four)[0], ["GB", "DE", "FR", "NL"]);
+    assert.deepEqual(place("Remote (U.K. & Germany)", four.slice(0, 2))[0], ["GB", "DE"]);
+    // Places the site doesn't count next to one it does.
+    assert.deepEqual(place("Cambridge, Berlin", four.slice(0, 2))[0], ["GB", "DE"]);
+    assert.deepEqual(place("England & Germany", four.slice(0, 2))[0], ["GB", "DE"]);
+    assert.deepEqual(place("Cambridge & New York", [{ name: "London" }])[0], ["GB"]);
+    assert.deepEqual(place("London, Mannheim", four.slice(0, 2))[0], ["GB", "DE"]);
+    assert.deepEqual(place("Cambridge, UK", four.slice(0, 2)), [["GB"], false]);
     assert.deepEqual(place("Remote (US, DE)", [{ name: "Berlin" }])[0], ["DE"]);
     assert.deepEqual(place("Berlin, DE", [{ name: "Berlin" }, { name: "Amsterdam" }]), [["DE"], false]);
-    for (const abroad of ["Warsaw, Poland (EMEA)", "Cambridge, MA", "Cambridge, Massachusetts", "Boston", "Birmingham, AL"]) {
+    for (const abroad of ["Warsaw, Poland (EMEA)", "Zurich, Switzerland (DACH)", "Boston, New England", "Sydney, New South Wales", "Cambridge, United States", "Cambridge, MA", "Cambridge, Massachusetts", "Boston", "Birmingham, AL"]) {
       assert.deepEqual(place(abroad, [{ name: "London" }]), [[], true], abroad);
     }
   });
