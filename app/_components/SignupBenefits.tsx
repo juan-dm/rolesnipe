@@ -1,5 +1,5 @@
-// What an account gives you, in three lines. Shown in the sign-up panel and on
-// /signin. Each line describes something /saved does today.
+// What an account gives you, in four lines. Shown in the sign-up panel and on
+// /signin. Each line describes something /saved or a list (MyList.tsx) does today.
 const BENEFITS = [
   {
     title: "A shortlist",
@@ -18,6 +18,12 @@ const BENEFITS = [
     text: "New roles that fit your graduation year, languages and countries.",
     tone: "bg-tag-ice",
     icon: <path d="M4 5.5h12a.5.5 0 0 1 .5.5v10a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V6a.5.5 0 0 1 .5-.5zM3.5 9h13M7 3.5v3M13 3.5v3" />,
+  },
+  {
+    title: "Shorter lists",
+    text: "See only roles you can apply to, and hide the ones you’ve already opened.",
+    tone: "bg-tag-mint",
+    icon: <path d="M3.5 5h13M6 10h8M8.5 15h3" />,
   },
 ];
 

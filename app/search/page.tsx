@@ -12,10 +12,12 @@ import { BigTechProgrammes } from "../_components/BigTechProgrammes";
 import { FilterRail } from "../_components/FilterRail";
 import { JobCard } from "../_components/JobCard";
 import { JobPanel } from "../_components/JobPanel";
+import { MyList, MyListItem } from "../_components/MyList";
 import { ProfileProvider } from "../_components/ProfileProvider";
 import { SavedCountsProvider } from "../_components/SavedCounts";
 import { SearchBar } from "../_components/SearchBar";
 import { citiesOf, earlyCareer, shownGroup, type Filters } from "../../lib/public/jobs";
+import { toListJob } from "../../lib/public/my-list";
 import { getPublicJobs } from "../../lib/public/queries";
 import { fetchDescriptionScores } from "../../lib/public/description-scores";
 import { groupTabs, openingAddress, parseSearchQuery, resultWindow, runSearch, searchHref, selectedJobId, sortChoice, type GroupTab } from "../../lib/public/search";
@@ -169,18 +171,26 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
               </div>
             ) : (
               <SavedCountsProvider jobIds={shown.map((job) => job.id)}>
-                <ul className="flex flex-col gap-3">
-                  {shown.map((job, at) => (
-                    <li key={job.id}>
-                      {at === Math.max(0, result.fullCount - start) && result.q && (
-                        <p className="mb-3 mt-2 text-sm text-muted">
-                          Partial matches: these fit every word except a place, level or similar word.
-                        </p>
-                      )}
-                      <JobCard job={job} today={today} href={searchHref(raw, { ...position, job: job.id })} selected={job.id === selectedId} />
-                    </li>
-                  ))}
-                </ul>
+                {/* The address without the open job or "Show more": those are still the same list. */}
+                <MyList key={searchHref(raw, { page })} jobs={shown.map(toListJob)} openId={selected?.id}>
+                  <ul className="flex flex-col gap-3">
+                    {shown.map((job, at) => (
+                      <MyListItem
+                        key={job.id}
+                        id={job.id}
+                        before={
+                          at === Math.max(0, result.fullCount - start) && result.q ? (
+                            <p className="mb-3 mt-2 text-sm text-muted">
+                              Partial matches: these fit every word except a place, level or similar word.
+                            </p>
+                          ) : undefined
+                        }
+                      >
+                        <JobCard job={job} today={today} href={searchHref(raw, { ...position, job: job.id })} selected={job.id === selectedId} />
+                      </MyListItem>
+                    ))}
+                  </ul>
+                </MyList>
                 {(previous || next) && (
                   <nav aria-label="Search result pages" className="mt-5 flex flex-wrap justify-center gap-3">
                     {previous && (
