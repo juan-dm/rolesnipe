@@ -60,6 +60,7 @@ test("years asked for in the description decide when the title leaves the level 
     assert.equal(level(title, "- 1 year of experience"), "other", title);
   }
   assert.equal(level("AI Applied Engineer", "- 1 to 3 years of experience", "Senior"), "other");
+  assert.equal(level("Assistant to the CEO", "- 1 year of experience"), "junior");
 });
 test("avoid overwriting historical or unchanged answers and revisit edited listings", () => {
   const row = { ...job, id: 1, updated_at: "2026-12-20", job_extractions: [] };
