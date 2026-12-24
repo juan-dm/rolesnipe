@@ -40,7 +40,7 @@ Across the whole site, 28 core tech jobs were posted in the four weeks, from 15 
 
 ## How it was counted
 
-- Reading only, on the live database, at 02:15 on 24 December. The last column comes from the public job boards read the same night, counted with the local rules.
+- Reading only, on the live database, at about 2:10 on 24 December. The last column comes from the public job boards read the same night, counted with the local rules.
 - The match is the site's own (`lib/account/new-for-you.ts`): the job is in one of the person's countries and in one of their fields, and doesn't ask for a language they lack or another graduation year. A posting that doesn't state its language or year still counts, so some of these jobs won't fit.
 - The week is the one in which the company posted the job. RoleSnipe started reading boards on 16 December, so "first seen" can't answer this yet.
 
@@ -48,5 +48,5 @@ What it can't tell:
 
 - Jobs posted after 26 November and closed before 16 December are missing. The first three weeks are a little low.
 - December is a quiet month for hiring. January should be better, and this is worth counting again then.
-- The last two columns don't use the same reader. The live site still has answers from the AI that is now off, which found more details. That's why one profile goes down.
+- The last two columns don't use the same reader. The live site still has answers from the AI that is now off, which found more details. That's why two profiles go down.
 - The 12 profiles are made up, not taken from visitors.
