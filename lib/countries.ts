@@ -248,12 +248,28 @@ const OUR_NAMES = new Map<string, Country>([
 const SHARED_NAMES = new Map<string, Country>([
   ["cambridge", "GB"], ["birmingham", "GB"], ["newcastle", "GB"], ["reading", "GB"], ["nice", "FR"],
 ]);
+// Regions of ours, not in KEYWORDS either. "Bayern, Österreich" is two places, not a
+// town in Austria. Limburg is left out: Belgium has one too.
+const OUR_REGIONS = new Map<string, Country>([
+  ...["bayern", "bavaria", "baden-wurttemberg", "hessen", "hesse", "nordrhein-westfalen", "north rhine-westphalia", "nrw",
+    "niedersachsen", "lower saxony", "sachsen", "saxony", "sachsen-anhalt", "saxony-anhalt", "thuringen", "thuringia",
+    "rheinland-pfalz", "rhineland-palatinate", "saarland", "brandenburg", "bremen", "schleswig-holstein",
+    "mecklenburg-vorpommern", "suddeutschland", "norddeutschland"].map((name): [string, Country] => [name, "DE"]),
+  ...["ile-de-france", "auvergne-rhone-alpes", "provence-alpes-cote d'azur", "occitanie", "nouvelle-aquitaine", "bretagne",
+    "brittany", "normandie", "normandy", "hauts-de-france", "grand est", "alsace", "lorraine", "pays de la loire",
+    "bourgogne-franche-comte", "centre-val de loire"].map((name): [string, Country] => [name, "FR"]),
+  ...["cataluna", "catalunya", "catalonia", "andalucia", "andalusia", "galicia", "pais vasco", "euskadi", "basque country",
+    "aragon", "asturias", "cantabria", "navarra", "murcia", "extremadura", "castilla y leon", "castilla-la mancha",
+    "islas canarias", "canary islands", "islas baleares", "balearic islands"].map((name): [string, Country] => [name, "ES"]),
+  ...["noord-brabant", "north brabant", "gelderland", "overijssel", "flevoland", "friesland", "drenthe", "zeeland"].map((name): [string, Country] => [name, "NL"]),
+]);
 const OUR_COUNTRY = /^(united kingdom|uk|u\.k\.|gb|england|scotland|wales|northern ireland|spain|espana|germany|deutschland|france|(the )?netherlands|nederland)$/;
 const REGION = /\b(europe|european union|emea|eu|eea|dach|benelux)\b/;
 const ONLY_REGION = new RegExp(`^${REGION.source}$`);
 // More than one place in a part, or one of ours inside a longer name.
 const JOINED = /[&+·]|(^|\s)(or|and|oder|und|ou|et|o|y|of|en)(\s|$)/;
 const OURS_INSIDE = /\b(GB|UK|ES|DE|FR|NL|U\.K|England|(?<!New South )Wales|Mannheim|Tarragona|Lincolnshire)\b/;
+const REMOTE = /\bremote\b/i;
 const WORK_MODE = /\b(remote|hybrid|on-?site)\b/gi;
 
 /**
@@ -265,6 +281,9 @@ const WORK_MODE = /\b(remote|hybrid|on-?site)\b/gi;
 export function isClearPlace(text: string): boolean {
   return text.split(/[;|•/]/).every((item) => {
     const parts = item.replace(WORK_MODE, " ").split(/[,()]|\s[-–]\s|^\s*[-–]|[-–]\s*$/).map((part) => part.trim()).filter(Boolean);
+    // "New York; Remote": we don't know where the remote option is.
+    // "Dublin, Ireland (Remote EU)": it's open to the whole region.
+    if (REMOTE.test(item) && (parts.length === 0 || REGION.test(normalise(item)))) return false;
     const ours = new Set<Country>();
     let shared: Country | null = null;
     let abroad = false;
@@ -294,6 +313,8 @@ export function isClearPlace(text: string): boolean {
       } else {
         if (JOINED.test(name) || OURS_INSIDE.test(part)) return false;
         shared = SHARED_NAMES.get(name) ?? shared;
+        const region = OUR_REGIONS.get(name);
+        if (region) ours.add(region);
         // "North Holland" is ours too.
         for (const found of countriesInText(part)) ours.add(found);
         unknown = true;

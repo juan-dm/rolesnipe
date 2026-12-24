@@ -115,6 +115,26 @@ describe("where a Greenhouse job is", () => {
     }
   });
 
+  test("the office decides when a remote option may reach our countries", () => {
+    for (const [location, office, country] of [
+      ["Dublin, Ireland (Remote EU)", "Madrid", "ES"], ["Zürich, Switzerland (Remote DACH)", "Berlin", "DE"], ["Remote, EMEA - Warsaw, Poland", "London", "GB"],
+      ["New York; Remote", "London", "GB"], ["New York / Remote", "London", "GB"], ["Remote | Toronto, Canada", "Paris", "FR"],
+    ]) assert.deepEqual(place(location, [{ name: office }]), [[country], true], location);
+    // Remote inside one place abroad is still abroad.
+    for (const abroad of ["New York (Remote)", "Remote - US", "Remote, Poland", "New York; Hybrid"]) {
+      assert.deepEqual(place(abroad, [{ name: "London" }]), [[], true], abroad);
+    }
+  });
+
+  test("a region of ours next to a country abroad is two places", () => {
+    for (const [location, office, country] of [
+      ["Bayern, Österreich", "Munich", "DE"], ["Baden-Württemberg, Schweiz", "Stuttgart", "DE"], ["Occitanie, Andorra", "Toulouse", "FR"],
+      ["Galicia, Portugal", "Madrid", "ES"], ["Noord-Brabant, België", "Eindhoven", "NL"],
+    ]) assert.deepEqual(place(location, [{ name: office }]), [[country], true], location);
+    assert.deepEqual(place("Erlangen, Bayern, Germany", [{ name: "Amsterdam" }]), [["DE"], false]);
+    assert.deepEqual(place("Hasselt, Limburg, Belgium", [{ name: "Amsterdam" }]), [[], true]);
+  });
+
   test("the office decides when the location names no place", () => {
     assert.deepEqual(place("Headquarter", [{ name: "Berlin", location: "Berlin, Germany" }]), [["DE"], false]);
     assert.deepEqual(place("Hybrid", [{ name: "Austin", location: "Austin, Texas, United States" }]), [[], true]);
