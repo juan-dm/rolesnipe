@@ -45,6 +45,11 @@ export function parseGreenhouse(body: unknown): FeedJob[] {
   return jobs.map((job) => {
     const locations = [job.location?.name, ...fieldValues(job, /location/i)];
     const offices = (job.offices ?? []).map((office) => office.location || office.name);
+    // An office says which team a job is filed under, not where it is: Databricks
+    // files jobs in Belgrade under Amsterdam. So offices only decide when the
+    // location places nothing at all ("Headquarter", "Hybrid").
+    const placed = placeJob(locations.map((text) => ({ text })));
+    const placement = placed.countries.length > 0 || placed.elsewhere ? placed : placeJob(offices.map((text) => ({ text })));
     return {
       externalId: required(job.id, "id"),
       title: required(job.title, "title"),
@@ -53,7 +58,7 @@ export function parseGreenhouse(body: unknown): FeedJob[] {
       department: joinTexts((job.departments ?? []).map((department) => department.name)),
       employmentType: fieldValues(job, /employment|commitment|contract type/i)[0] ?? null,
       seniority: fieldValues(job, /seniority|experience level/i)[0] ?? null,
-      ...placeJob([...locations, ...offices].map((text) => ({ text }))),
+      ...placement,
       postedAt: isoDate(job.first_published),
       // Unescape once to get the HTML, then turn the HTML into text.
       description: textOrNull(htmlToText(decodeEntities(job.content ?? ""))),

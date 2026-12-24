@@ -46,6 +46,35 @@ describe("parseGreenhouse", () => {
   });
 });
 
+describe("where a Greenhouse job is", () => {
+  const place = (location: string, offices: { name: string; location?: string | null }[], metadata: { name: string; value: unknown }[] = []) => {
+    const [job] = parseGreenhouse({
+      jobs: [{ id: 1, title: "Intern", absolute_url: "https://example.org/1", location: { name: location }, offices, metadata }],
+    });
+    return [job.countries, job.elsewhere];
+  };
+
+  test("a job abroad stays abroad, whatever office it's filed under", () => {
+    assert.deepEqual(place("Belgrade, Serbia", [{ name: "Amsterdam", location: "Amsterdam, Netherlands" }]), [[], true]);
+    assert.deepEqual(place("New York", [{ name: "London" }]), [[], true]);
+    assert.deepEqual(place("Hybrid", [{ name: "London" }], [{ name: "Job Posting Location", value: ["Austin, TX"] }]), [[], true]);
+  });
+
+  test("a job in one of our countries doesn't pick up another office's country", () => {
+    assert.deepEqual(place("Berlin, Germany", [{ name: "Berlin" }, { name: "Amsterdam" }]), [["DE"], false]);
+  });
+
+  test("a job in several places keeps ours", () => {
+    assert.deepEqual(place("London; New York", [{ name: "New York" }]), [["GB"], true]);
+  });
+
+  test("the office decides when the location names no place", () => {
+    assert.deepEqual(place("Headquarter", [{ name: "Berlin", location: "Berlin, Germany" }]), [["DE"], false]);
+    assert.deepEqual(place("Hybrid", [{ name: "Austin", location: "Austin, Texas, United States" }]), [[], true]);
+    assert.deepEqual(place("Wallingford", [{ name: "UK" }]), [["GB"], false]);
+  });
+});
+
 describe("greenhouse.listJobs", () => {
   const url = "https://boards-api.greenhouse.io/v1/boards/charles/jobs?content=true";
 
