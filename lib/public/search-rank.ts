@@ -87,6 +87,9 @@ const ALIASES: Alias[] = [
   // Engineering
   { keys: ["swe", "sde", "software engineer", "software engineering", "software developer", "software development", "software entwickler", "softwareentwickler", "softwareentwicklung", "desarrollador", "ingeniero de software", "developpeur", "ingenieur logiciel", "software"], alts: ["software engineer", "software engineering", "software developer", "software development", "developer", "swe", "softwareentwickler", "softwareentwicklung", "engineer", "desarrollador", "developpeur"], meta: { family: "swe" } },
   { keys: ["developer", "dev", "entwickler", "developpeur", "desarrollador"], alts: ["software engineer", "software developer", "engineer", "entwickler", "developer"], meta: { family: "swe" } },
+  { keys: ["programmer", "programming", "programador", "programadora", "programacion", "programmeur", "programmation", "programmierer", "programmierung", "programmeren"], alts: ["software engineer", "software engineering", "software developer", "developer", "engineer", "softwareentwickler", "desarrollador", "developpeur"], meta: { family: "swe" } },
+  { keys: ["cybersecurity", "cyber security", "information security", "infosec", "it security", "ciberseguridad", "seguridad informatica", "cybersecurite", "securite informatique", "cybersicherheit", "it sicherheit", "informationssicherheit", "cyberbeveiliging"], alts: ["security", "cyber", "cybersecurity"] },
+  { keys: ["flight control", "flight controls", "control de vuelo", "commande de vol", "flugsteuerung", "flugregelung", "gnc"], alts: ["flight control", "gnc", "avionics"] },
   { keys: ["backend", "back end"], alts: ["backend engineer", "server side", "back end", "api"], meta: { family: "swe" } },
   { keys: ["frontend", "front end"], alts: ["frontend engineer", "front end", "web", "ui", "react"], meta: { family: "swe" } },
   { keys: ["fullstack", "full stack"], alts: ["full stack", "fullstack", "software engineer", "web"], meta: { family: "swe" } },
@@ -101,9 +104,11 @@ const ALIASES: Alias[] = [
   { keys: ["design", "designer", "ux", "ui", "diseno", "disenador"], alts: ["product design", "ux", "ui", "designer", "design", "brand design", "visual design"], meta: { family: "product" } },
   { keys: ["fde", "forward deployed", "forward deployed engineer"], alts: ["forward deployed engineer", "forward deployed", "solutions engineer", "solutions engineering", "customer engineer", "implementation", "fde"], meta: { family: "fde_solutions" } },
   { keys: ["solutions", "solutions engineer", "solution engineer", "sales engineer", "se"], alts: ["solutions engineer", "solutions engineering", "solution engineer", "sales engineer", "customer engineer", "technical consultant", "solutions architect"], meta: { family: "fde_solutions" } },
+  { keys: ["soluciones", "losungen"], alts: ["solutions engineer", "solution engineer", "solution consultant", "solutions consultant", "solutions architect", "solutions"], meta: { family: "fde_solutions" } },
+  { keys: ["consultor", "consultora", "consultoria", "berater", "beraterin", "beratung", "conseiller", "adviseur"], alts: ["consultant", "consulting"] },
 
   // Levels
-  { keys: ["intern", "interns", "internship", "internships", "stage", "stagiaire", "praktikum", "praktikant", "praktikantin", "pflichtpraktikum", "practicas", "practica", "becario", "pasante", "stagiair", "stage lopen", "stageplek", "placement", "placements", "co op", "coop"], alts: ["intern", "internship", "praktikum", "praktikant", "stage", "stagiaire", "practicas", "placement"], related: ["werkstudent", "working student", "trainee", "apprentice"], meta: { level: "intern" } },
+  { keys: ["intern", "interns", "internship", "internships", "stage", "stagiaire", "praktikum", "praktikant", "praktikantin", "pflichtpraktikum", "practicas", "practica", "becario", "becaria", "beca", "becas", "pasante", "stagiair", "stage lopen", "stageplek", "placement", "placements", "co op", "coop"], alts: ["intern", "internship", "praktikum", "praktikant", "stage", "stagiaire", "practicas", "placement"], related: ["werkstudent", "working student", "trainee", "apprentice"], meta: { level: "intern" } },
   { keys: ["werkstudent", "werkstudentin", "werkstudenten", "working student", "working students", "student worker"], alts: ["werkstudent", "working student"], related: ["internship", "intern", "praktikum"] },
   { keys: ["alternance", "alternant", "apprentissage", "apprenticeship", "apprentice", "ausbildung", "duales studium"], alts: ["alternance", "apprentice", "apprenticeship", "ausbildung", "duales studium"] },
   { keys: ["graduate", "graduates", "grad", "grads", "new grad", "graduate scheme", "absolvent", "absolventen", "recien graduado", "jeune diplome", "trainee"], alts: ["graduate", "new grad", "grad", "graduate programme", "graduate program", "trainee", "absolvent"], meta: { level: "graduate" } },
@@ -133,12 +138,29 @@ const STOPWORDS = new Set([
   "in", "at", "near", "for", "with", "a", "an", "the", "and", "or", "of", "to", "only", "based", "from", "i", "need", "needs", "want", "looking",
   "job", "jobs", "role", "roles", "position", "positions", "opportunity", "opportunities", "programme", "program", "programs", "programmes",
   "scheme", "schemes", "speaking", "speaker", "fluent", "entry", "level", "early", "career", "careers", "tech", "my", "me", "im", "am",
+  // "Job" and "role" in the other languages ("trabajo de datos", "puesto junior").
+  "trabajo", "trabajos", "programa", "programas", "empleo", "empleos", "puesto", "puestos", "vacante", "vacantes", "emploi", "emplois", "stelle", "stellen", "vacature", "vacatures", "baan",
   // Other languages' little words ("prácticas en Madrid", "Praktikum für Studenten").
   "en", "de", "la", "el", "los", "las", "para", "un", "una", "und", "fur", "im", "bei", "le", "les", "des", "du", "pour", "et", "dans", "au", "aux", "voor", "van", "het", "een", "en",
 ]);
 
 const REQUEST_OPENINGS = ["je suis a la recherche", "je cherche", "je recherche", "ich bin auf der suche", "ich suche", "estoy buscando", "busco", "ik ben op zoek", "ik zoek"];
 const CLAUSE_CONNECTORS = new Set(["avec", "mit", "con", "met", "ein", "eine", "einen"]);
+/**
+ * Words that only hold a sentence together ("internship where I can write Rust",
+ * "quiero trabajar en Barcelona y hablo francés"). Dropped only in a sentence that
+ * also names something we know (contextualFiller), so a short search for one of
+ * them still looks for it. Leave out a negation ("not", "sin", "ohne") and any word
+ * that can name a kind of work ("writing", "it", "algo").
+ */
+const SENTENCE_WORDS = new Set([
+  "speak", "speaks", "where", "can", "could", "would", "like", "want", "wants", "work", "working", "works", "write", "that", "which", "who", "is", "are", "do", "have", "has", "be",
+  "there", "any", "some", "please", "find", "show", "use", "using", "on", "as", "by", "this", "you", "your", "we",
+  "quiero", "quisiera", "gustaria", "trabajar", "hablo", "habla", "hable", "hablen", "hablar", "que", "y", "o", "donde", "puedo", "pueda", "es", "soy", "tengo", "como", "unas", "unos",
+  "je", "parle", "parler", "travailler", "veux", "voudrais", "ou", "qui", "poste",
+  "ich", "spreche", "mochte", "arbeiten", "wo", "als", "die", "der", "das", "ist", "kann",
+  "ik", "spreek", "wil", "werken", "waar", "op",
+]);
 const MONTH_UNITS = new Set(["month", "months", "mois", "monat", "monate", "monaten", "mes", "meses", "maand", "maanden"]);
 const HALF_YEAR = new Set(["half year", "half a year", "halbjahr", "halbes jahr", "demi annee", "medio ano", "half jaar"]);
 const MONTH_COUNTS = new Map<string, number>();
@@ -255,7 +277,9 @@ function contextualFiller(tokens: Token[], words: string[], cityNames: Map<strin
   const filler = new Set<number>();
   typed.forEach((token, i) => {
     // Capitalized acronyms such as MIT can be meaningful even beside a known role.
-    const connector = CLAUSE_CONNECTORS.has(token) && !/^[A-Z]{2,}$/.test(words[tokens[i].at]);
+    const word = words[tokens[i].at];
+    const contraction = /['’](?:d|ll|ve|m|re)$/i.test(word) && word.toLowerCase().endsWith(token);
+    const connector = contraction || ((CLAUSE_CONNECTORS.has(token) || SENTENCE_WORDS.has(token)) && !/^[A-Z]{2,}$/.test(word));
     if (!protectedTokens.has(i) && (i < openingLength || connector)) filler.add(i);
   });
   return filler;

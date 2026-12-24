@@ -122,7 +122,7 @@ describe("rankJobs", () => {
   });
   test("one unknown word in a longer search does not empty the list", () => {
     const hit = job({ title: "Software Engineer Intern" });
-    const result = rankJobs([hit], parseQuery("software engineer intern please", ["Berlin"]));
+    const result = rankJobs([hit], parseQuery("software engineer intern zzzqx", ["Berlin"]));
     assert.equal(result.partial.length, 1);
   });
   test("very long searches are capped", () => {
@@ -234,4 +234,33 @@ test("a classified internship outranks a graduate listing mentioning internship"
   const graduate = job({ title: "Graduated Internship", level: "graduate" });
   const intern = job({ title: "Software Engineering Intern" });
   assert.equal(order([graduate, intern], "prácticas Berlin")[0], intern.id);
+});
+
+describe("searches written as a sentence", () => {
+  const texts = (q: string) => parseQuery(q, ["Berlin", "Barcelona", "London"]).concepts.map((concept) => concept.text);
+
+  test("words that only hold a sentence together are dropped", () => {
+    assert.deepEqual(texts("I speak English and want to work with data in Berlin"), ["English", "data", "Berlin"]);
+    assert.deepEqual(texts("internship where I can write Rust"), ["internship", "Rust"]);
+    assert.deepEqual(texts("I'd like to work in Berlin on data"), ["Berlin", "data"]);
+    assert.deepEqual(texts("quiero trabajar en Barcelona y hablo francés"), ["Barcelona", "francés"]);
+  });
+  test("a word that names something real always stays", () => {
+    assert.deepEqual(texts("quiero trabajar de veterinario en Barcelona"), ["veterinario", "Barcelona"]);
+    assert.deepEqual(texts("technical writing internship in London"), ["technical", "writing", "internship", "London"]);
+    assert.deepEqual(texts("internship at WORK Microwave in Berlin"), ["internship", "WORK", "Microwave", "Berlin"]);
+  });
+  test("a short search keeps its words", () => {
+    assert.deepEqual(texts("social work Berlin"), ["social", "work", "Berlin"]);
+  });
+});
+
+test("security, programming and consulting are found in other languages", () => {
+  const security = job({ title: "Security Engineer Intern" });
+  const software = job({ title: "Software Engineer Intern" });
+  const solutions = job({ title: "Solutions Consultant", role_family: "fde_solutions", level: "junior" });
+  const jobs = [security, software, solutions];
+  for (const q of ["ciberseguridad", "cybersécurité", "IT-Sicherheit", "cybersecurity"]) assert.equal(order(jobs, q)[0], security.id, q);
+  for (const q of ["programación", "programmeur", "Programmierung"]) assert.ok(order(jobs, q).includes(software.id), q);
+  assert.equal(order(jobs, "consultor de soluciones")[0], solutions.id);
 });
