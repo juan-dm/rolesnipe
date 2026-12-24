@@ -81,6 +81,7 @@ describe("a job abroad filed under a local office", () => {
       "The role can be based in London or New York, US.",
       "This is a 12 week paid internship in either Amsterdam, Belgrade or Berlin.",
       "Stage basé au Royaume-Uni ou à Dubai.",
+      "Stage basé à Londres ou à New York.",
       "Our teams sit in Cambridge and New York.",
       "Location: Select regions within North America and Europe",
       "Open to candidates across EMEA.",

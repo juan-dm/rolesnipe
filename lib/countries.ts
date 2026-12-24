@@ -262,6 +262,9 @@ const OURS_IN_ADVERT = new RegExp(
       return COUNTRIES.map((country) => normalise(names.of(country) ?? country));
     }),
     "england", "wales", "u.k", "cambridge",
+    // Big cities as the other languages write them.
+    "londres", "londen", "edimbourg", "edimburgo", "parijs", "berlijn", "francfort",
+    "hambourg", "hamburgo", "colonia", "keulen", "barcelone", "marsella", "estrasburgo", "strassburg", "la haye", "la haya",
     "europe", "europa", "eu", "ue", "eea", "emea", "dach", "benelux",
   ].map(escape).join("|")})\\b`,
 );
