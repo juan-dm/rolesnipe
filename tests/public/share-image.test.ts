@@ -43,8 +43,9 @@ test("the image keeps full company, role and city names, including the longest o
   }
 });
 
-test("a city the site doesn't know gets the role's image, never its own words", () => {
-  assert.deepEqual(rolePreview(software, "Saint-Ouen-sur-Seine"), rolePreview(software));
+test("a city the site doesn't know gets the home image, never its own words", () => {
+  // Not the role's: that one says "in Europe", and a job can also be in Tokyo.
+  for (const city of ["Saint-Ouen-sur-Seine", "Tokyo"]) assert.deepEqual(rolePreview(software, city), homePreview);
   assert.equal(previewForPath(["jobs", software.slug, "Anything you like"], companies), null);
 });
 

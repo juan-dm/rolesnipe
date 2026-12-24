@@ -11,17 +11,18 @@ type Preview = { path: string; lines: string[] };
 export const homePreview: Preview = { path: "home", lines: ["Early-career tech jobs", "in Europe"] };
 
 // Only cities the site knows (the ones the rules read, spelled as on the page), so nobody
-// can put their own words in a RoleSnipe image. Other cities get the role's image.
+// can put their own words in a RoleSnipe image. Other cities get the home image: the
+// role's says "in Europe", and a few of them, like Tokyo, aren't.
 const cities = new Set([...Object.values(EUROPE_MAP.cities).map(({ name }) => name), ...Object.values(CITY_NAMES)]);
 
 export function rolePreview(role: Role, city?: string): Preview {
-  const place = city && cities.has(city) ? city : undefined;
+  if (city && !cities.has(city)) return homePreview;
   const lines = role.family === "fde_solutions"
     ? ["Solutions and forward", "deployed engineering jobs"]
     : [role.family === "swe" ? "Software jobs" : `${role.label} jobs`];
   return {
-    path: `jobs/${role.slug}${place ? "/" + encodeURIComponent(place) : ""}`,
-    lines: [...lines, `in ${place ?? "Europe"}`],
+    path: `jobs/${role.slug}${city ? "/" + encodeURIComponent(city) : ""}`,
+    lines: [...lines, `in ${city ?? "Europe"}`],
   };
 }
 
