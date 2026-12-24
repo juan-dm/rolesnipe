@@ -1,6 +1,6 @@
 PRACTICE set (no descriptions): 28 queries with answers, 2 with none
 recall@10        76.3%
-precision@5     76.8%
+precision@5     76.1%
 first hit at #1  75.0%   in top 3 75.0%   MRR 0.759   never found 6
 nonsense -> 0    2/2
 p01 role     "data science internship Paris"    recall 50% first 1 prec 50% returned 55
@@ -9,7 +9,7 @@ p03 role     "forward deployed engineer new grad London" recall 100% first 1 pre
 p04 company  "Cloudflare internship"            recall 100% first 1 prec 100% returned 3
 p05 skill    "frontend internship with React"   recall 100% first 1 prec 100% returned 35
 p06 skill    "internship where I can write Rust" recall 0% first - prec 0% returned 0
-p07 date     "summer 2027 software internship"  recall 100% first 1 prec 100% returned 8
+p07 date     "summer 2027 software internship"  recall 100% first 1 prec 80% returned 8
 p08 role     "junior embedded C++ job in Germany" recall 100% first 1 prec 100% returned 3
 p09 role     "drone engineer"                   recall 100% first 1 prec 100% returned 3
 p10 role     "rocket propulsion working student" recall 100% first 1 prec 100% returned 1
@@ -33,3 +33,6 @@ p27 sentence "quiero trabajar en Barcelona y hablo francés" recall 0% first - p
 p28 work mode "backend junior en remoto"         recall 100% first 1 prec 100% returned 11
 p29 role     "ciberseguridad"                   recall 0% first - prec 0% returned 0
 p30 none     "veterinario en Sevilla"           none, returned 0
+
+Corrected once after this run: a review found that p07 was missing two right answers (2392 and 2395,
+Databricks internships that start in June 2027). Precision went from 76.8% to 76.1%; nothing else changed.
