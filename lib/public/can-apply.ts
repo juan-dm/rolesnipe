@@ -3,8 +3,8 @@
  * same ✓/✗/? logic as the job cards) and adds one thing the profile can't
  * hold: "I need a visa". No React, no database: tested in tests/public/can-apply.test.ts.
  *
- * Three groups, counted apart: postings that say yes, postings that don't say,
- * and postings that rule you out. The job cards are stricter (✓ needs the year and
+ * Three groups, counted apart: postings that say yes, unclear ones, and postings
+ * that rule you out. The job cards are stricter (✓ needs the year and
  * the languages both stated); almost no posting states both, so here one is enough.
  */
 import { EMPTY_PROFILE } from "../account/profile";
@@ -41,8 +41,8 @@ export function hasAnswers(input: CheckInput): boolean {
 
 /**
  * "yes": the posting asks for the visitor's year or languages, and for nothing they
- * don't have. "unknown": it doesn't say. "no": it asks for something else. Someone who
- * needs a visa needs a posting that offers one, so silence on that is never a yes.
+ * don't have. "unknown": we found no answer in it, or it asks for something the visitor
+ * hasn't told us. "no": it rules them out. Someone who needs a visa needs a posting that offers one, so silence on that is never a yes.
  */
 export function markFor(input: CheckInput, job: CheckJob): Mark {
   const { overall, criteria } = checkEligibility({ ...EMPTY_PROFILE, grad_year: input.gradYear, languages: input.languages }, job);
@@ -55,10 +55,13 @@ export type Tally = { key: string; label: string; count: number };
 
 export type CheckResult = {
   total: number;
-  /** Everything that isn't ruled out: saysYes + doesntSay. It's what the search link shows. */
+  /** Everything that isn't ruled out: saysYes + unclear. It's what the search link shows. */
   possible: number;
   saysYes: number;
-  doesntSay: number;
+  unclear: number;
+  /** Of the possible ones, how many ask for a language, and how many name a graduation year. */
+  askLanguage: number;
+  askYear: number;
   /** Of the possible ones, how many say they sponsor visas (what /search?visa=1 shows). */
   sponsoring: number;
   byCountry: Tally[];
@@ -86,7 +89,9 @@ export function runCheck(input: CheckInput, jobs: CheckJob[]): CheckResult {
     total: jobs.length,
     possible: kept.length,
     saysYes,
-    doesntSay: kept.length - saysYes,
+    unclear: kept.length - saysYes,
+    askLanguage: kept.filter((job) => job.languages_required.length > 0).length,
+    askYear: kept.filter((job) => job.grad_year_min !== null || job.grad_year_max !== null).length,
     sponsoring: kept.filter((job) => job.visa_sponsorship === "yes").length,
     byCountry,
     byFamily,

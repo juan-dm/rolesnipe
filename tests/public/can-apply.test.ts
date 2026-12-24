@@ -61,15 +61,27 @@ describe("runCheck", () => {
   test("with nothing chosen there is nothing to compare: no posting says yes", () => {
     assert.equal(hasAnswers(NO_INPUT), false);
     const result = runCheck(NO_INPUT, slim);
-    assert.deepEqual([result.possible, result.saysYes, result.doesntSay], [5, 0, 5]);
+    assert.deepEqual([result.possible, result.saysYes, result.unclear], [5, 0, 5]);
   });
   test("any one answer is enough to compare, and the groups add up", () => {
     for (const input of [{ ...NO_INPUT, gradYear: 2027 }, { ...NO_INPUT, languages: ["en"] }, { ...NO_INPUT, needsVisa: true }]) {
       assert.equal(hasAnswers(input), true);
       const result = runCheck(input, slim);
       assert.equal(result.saysYes, 1);
-      assert.equal(result.saysYes + result.doesntSay, result.possible);
+      assert.equal(result.saysYes + result.unclear, result.possible);
       assert.ok(result.possible < result.total);
+    }
+  });
+  test("one answer: says how many possible jobs ask about the other", () => {
+    const onlyYear = runCheck({ ...NO_INPUT, gradYear: 2027 }, slim);
+    assert.deepEqual([onlyYear.unclear, onlyYear.askLanguage], [3, 2]); // jobs 3 and 4 name a language
+    const onlyLanguage = runCheck({ ...NO_INPUT, languages: ["en"] }, slim);
+    assert.deepEqual([onlyLanguage.unclear, onlyLanguage.askYear], [3, 2]); // jobs 1 and 2 name a year
+  });
+  test("with a visa need, the big number is the one on the button", () => {
+    for (const input of [{ ...NO_INPUT, needsVisa: true }, { gradYear: 2027, languages: ["en"], needsVisa: true }]) {
+      const result = runCheck(input, slim);
+      assert.equal(result.saysYes, result.sponsoring);
     }
   });
   test("breakdowns are about the possible jobs only and sorted by count", () => {
