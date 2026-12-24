@@ -1,8 +1,8 @@
 // Tests for the search page's whole pipeline (lib/public/search.ts). Run: npm test
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { resultLimit, resultWindow, runSearch, searchHref, selectedJobId, sortChoice } from "../../lib/public/search";
-import type { PublicJob } from "../../lib/public/jobs";
+import { groupTabs, openingAddress, resultLimit, resultWindow, runSearch, searchHref, selectedJobId, sortChoice } from "../../lib/public/search";
+import { parseFilters, shownGroup, type PublicJob } from "../../lib/public/jobs";
 
 let nextId = 1;
 function job(changes: Partial<PublicJob> = {}): PublicJob {
@@ -148,4 +148,60 @@ test("pagination continues after the 300-result render cap without skipping any 
   assert.deepEqual(tail.previous, { page: 1, limit: 300 });
   assert.equal(resultWindow({ page: "200" }, 307).page, 2);
   assert.equal(resultWindow({ limit: "285" }, 307).next?.limit, 300);
+});
+
+describe("tech roles first", () => {
+  const swe = job({ title: "Software Engineer Intern" });
+  const product = job({ title: "Product Intern", role_family: "product", level: "junior", cities: ["London"], countries: ["GB"] });
+  const sales = job({ title: "Sales Intern", role_family: "growth_gtm" });
+  const legal = job({ title: "Legal Intern", role_family: "other" });
+  const all = [swe, product, sales, legal];
+  /** What /search shows for an address, as the page works it out. */
+  const shown = (query: string) => {
+    const raw: Record<string, string | string[]> = {};
+    for (const [name, value] of new URLSearchParams(query)) raw[name] = name in raw ? [raw[name], value].flat() : value;
+    return ids(runSearch(all, openingAddress(raw), TODAY).jobs).sort((a, b) => a - b);
+  };
+
+  test("plain /search opens on tech roles, also from a form or a tracking link that sets nothing", () => {
+    for (const query of ["", "year=&closes=&sort=", "utm_source=newsletter"]) assert.deepEqual(shown(query), [swe.id, product.id], query);
+  });
+
+  test("links shared before groups existed show the same jobs, other roles included", () => {
+    assert.deepEqual(shown("sort=newest"), ids(all));
+    assert.deepEqual(shown("job=1"), ids(all));
+    assert.deepEqual(shown("limit=60"), ids(all));
+    assert.deepEqual(shown("level=intern"), [swe.id, sales.id, legal.id]);
+    assert.deepEqual(shown("q=intern&city=berlin"), [swe.id, sales.id, legal.id]);
+    assert.deepEqual(shown("q=legal"), [legal.id]);
+    assert.deepEqual(shown("country=GB"), [product.id]);
+    assert.deepEqual(shown("role=growth_gtm&role=swe"), [swe.id, sales.id]);
+  });
+
+  test("each group shows its own roles and never the unnamed ones", () => {
+    assert.deepEqual(shown("group=tech&q=intern"), [swe.id, product.id]);
+    assert.deepEqual(shown("group=growth&q=intern"), [sales.id]);
+    assert.deepEqual(shown("group=tech&q=legal"), []);
+  });
+
+  test("ticked roles win over the group, and the tab follows what is shown", () => {
+    assert.deepEqual(shown("group=tech&role=growth_gtm"), [sales.id]);
+    const tab = (query: string) => shownGroup(parseFilters(Object.fromEntries(new URLSearchParams(query))));
+    assert.equal(tab("group=tech"), "tech");
+    assert.equal(tab("group=tech&role=growth_gtm"), "growth");
+    assert.equal(tab("role=data"), "tech");
+    assert.equal(tab("level=intern"), null);
+    assert.equal(shownGroup(parseFilters({ role: ["data", "growth_gtm"] })), null);
+  });
+
+  test("the tabs count this search in each group and keep its words and filters", () => {
+    const tabs = groupTabs(all, { q: "intern", level: "intern", group: "tech", role: "swe", job: "3" }, TODAY);
+    assert.deepEqual(tabs.map((tab) => [tab.group, tab.count, tab.current]), [["tech", 1, true], ["growth", 1, false]]);
+    assert.equal(tabs[1].href, "/search?q=intern&group=growth&level=intern");
+  });
+
+  test("every link on the opening page keeps the group", () => {
+    assert.equal(searchHref(openingAddress({}), { job: 9 }), "/search?group=tech&job=9");
+    assert.equal(searchHref({ q: "intern", group: "growth" }, { q: "sales" }), "/search?q=sales&group=growth");
+  });
 });

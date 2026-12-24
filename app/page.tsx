@@ -25,13 +25,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-// Plain links into the search page's filters (its URL contract: level, visa, lang).
+// Plain links into the search page's filters (its URL contract: group, level, visa, lang).
 const CHIPS = [
-  { label: "Internship", href: "/search?level=intern" },
-  { label: "Graduate", href: "/search?level=graduate" },
-  { label: "Junior", href: "/search?level=junior" },
-  { label: "Visa sponsored", href: "/search?visa=1" },
-  { label: "English only", href: "/search?lang=en" },
+  { label: "Internship", href: "/search?group=tech&level=intern" },
+  { label: "Graduate", href: "/search?group=tech&level=graduate" },
+  { label: "Junior", href: "/search?group=tech&level=junior" },
+  { label: "Visa sponsored", href: "/search?group=tech&visa=1" },
+  { label: "English only", href: "/search?group=tech&lang=en" },
 ];
 
 async function HeroCard() {
@@ -61,7 +61,7 @@ async function Live() {
         <h2 id="roles" className="display mb-8 text-balance text-3xl sm:text-5xl">
           Pick a <span className="serif text-[1.12em]">role</span>
         </h2>
-        <RoleTable jobs={jobs} heading="h3" />
+        <RoleTable jobs={jobs} heading="h3" techFirst />
       </section>
       <HydrationMark name="live" />
       {companies.length > 0 && (
@@ -82,7 +82,7 @@ async function Live() {
                   <span className="min-w-0">
                     <span className="line-clamp-2 break-words text-sm font-semibold leading-tight">{company.name}</span>
                     <span className="block text-xs text-muted">
-                      {company.count} {company.count === 1 ? "role" : "roles"}
+                      {company.count} tech {company.count === 1 ? "role" : "roles"}
                     </span>
                   </span>
                 </Link>

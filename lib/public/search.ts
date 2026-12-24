@@ -6,7 +6,7 @@
  * level words, down into "partial matches". No database and no React: tested in
  * tests/public/search.test.ts.
  */
-import { applyFilters, citiesOf, earlyCareer, parseFilters, sortJobs, type Filters, type PublicJob } from "./jobs";
+import { applyFilters, citiesOf, earlyCareer, parseFilters, shownGroup, sortJobs, type Filters, type PublicJob, type RoleGroup } from "./jobs";
 import { ALIAS_WORDS, closestJobs, editDistance, fold, isSwap, parseQuery, queryWithout, rankJobs, type DescriptionScores, type Query } from "./search-rank";
 
 type RawParams = Record<string, string | string[] | undefined>;
@@ -75,6 +75,19 @@ function closestWord(typed: string, vocab: Vocab): string | null {
 
 function first(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value) ?? "";
+}
+
+// Every part of a /search address that changes what it shows.
+const ADDRESS_PARTS = ["q", "group", "level", "year", "lang", "visa", "mode", "role", "country", "city", "closes", "sort", "job", "limit", "page"];
+
+/**
+ * The address the page works with. Plain /search opens on tech roles, written
+ * out as group=tech so that every link on the page carries it. An address that
+ * already asks for something is left alone: a link shared before groups existed
+ * must keep showing the same jobs.
+ */
+export function openingAddress(raw: RawParams): RawParams {
+  return ADDRESS_PARTS.some((name) => first(raw[name]) !== "") ? raw : { ...raw, group: "tech" };
 }
 
 /** What a "Sort by" list offers: [value in the address, label] for each order, and the one in use. */
@@ -149,6 +162,23 @@ function suggestionFor(allJobs: PublicJob[], raw: RawParams, today: string, resu
   return again.jobs.length > 0 ? text : null;
 }
 
+export const GROUP_LABELS: Record<RoleGroup, string> = { tech: "Tech", growth: "Growth and sales" };
+
+/** One tab above the results: how many roles this search finds in that group, and the address that shows them. */
+export type GroupTab = { group: RoleGroup; label: string; count: number; href: string; current: boolean };
+
+/** The two groups for the same words and filters. Switching drops the ticked roles, which belong to the other group. */
+export function groupTabs(allJobs: PublicJob[], raw: RawParams, today: string, descriptions?: DescriptionScores): GroupTab[] {
+  const current = shownGroup(parseFilters(raw));
+  return (["tech", "growth"] as const).map((group) => ({
+    group,
+    label: GROUP_LABELS[group],
+    count: runSearch(allJobs, { ...raw, role: undefined, group }, today, descriptions, false).jobs.length,
+    href: searchHref(raw, { group }),
+    current: group === current,
+  }));
+}
+
 export { queryWithout };
 
 const PAGE_SIZE = 30;
@@ -181,19 +211,23 @@ export function selectedJobId(raw: RawParams): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-type Changes = { q?: string; job?: number | null; limit?: number | null; page?: number };
+type Changes = { q?: string; group?: RoleGroup; job?: number | null; limit?: number | null; page?: number };
 
 /**
  * A /search address: the current address's search text and filters with some
  * changes. Used for the tags' remove links, the cards' links (&job=<id>), the
  * Close link and pagination. `job`, `limit` and `page` are dropped unless asked for,
- * because changing the search can leave the selected job out of the list.
+ * because changing the search can leave the selected job out of the list. A new
+ * `group` also drops the ticked roles.
  */
 export function searchHref(raw: RawParams, changes: Changes = {}): string {
   const params = new URLSearchParams();
   const q = changes.q ?? first(raw.q);
   if (q.trim()) params.set("q", q.trim());
+  const group = changes.group ?? first(raw.group);
+  if (group) params.set("group", group);
   for (const name of ["level", "lang", "mode", "role", "country", "city"] as const) {
+    if (name === "role" && changes.group) continue;
     for (const value of [raw[name]].flat()) if (value) params.append(name, value);
   }
   for (const name of ["year", "visa", "sort", "closes"] as const) {

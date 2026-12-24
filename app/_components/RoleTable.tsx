@@ -1,18 +1,19 @@
-// The six roles as cards: how many early-career jobs each has (the bar is that
+// The roles as cards: how many early-career jobs each has (the bar is that
 // count against the biggest role) and its top cities as links to the role × city
-// pages. Used on the home page and on /jobs. The title and each city pill are
+// pages. /jobs shows all six alike. The home page (techFirst) shows the five tech
+// roles, then growth and sales as one quieter card. The title and each city pill are
 // separate links (no link inside a link); numbers and bars are plain HTML and,
 // on the home page, HomeMotion draws them in once (data-count, data-bar).
 import Link from "next/link";
 import { formatCount } from "../../lib/public/home";
-import { roleCards, splitLastWord } from "../../lib/public/home-sections";
+import { roleCards, splitLastWord, techFirstCards } from "../../lib/public/home-sections";
 import type { PublicJob } from "../../lib/public/jobs";
 
 // Pastel tags from the tokens; ink text on all of them.
 const TAGS = ["bg-tag-mint", "bg-tag-peach", "bg-tag-blush"] as const;
 
-export function RoleTable({ jobs, heading = "h2" }: { jobs: PublicJob[]; heading?: "h2" | "h3" }) {
-  const cards = roleCards(jobs);
+export function RoleTable({ jobs, heading = "h2", techFirst = false }: { jobs: PublicJob[]; heading?: "h2" | "h3"; techFirst?: boolean }) {
+  const { tech: cards, growth } = techFirst ? techFirstCards(jobs) : { tech: roleCards(jobs), growth: [] };
   const biggest = Math.max(1, ...cards.map((card) => card.count));
   const Heading = heading;
   return (
@@ -32,7 +33,7 @@ export function RoleTable({ jobs, heading = "h2" }: { jobs: PublicJob[]; heading
                 </Link>
               </Heading>
               <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold text-tag-ink ${TAGS[index % TAGS.length]}`}>
-                {Math.round(share * 100)}% of roles
+                {Math.round(share * 100)}% of {techFirst ? "tech roles" : "roles"}
               </span>
             </div>
             <div className="mt-6 flex items-baseline gap-2">
@@ -59,6 +60,19 @@ export function RoleTable({ jobs, heading = "h2" }: { jobs: PublicJob[]; heading
           </li>
         );
       })}
+      {growth.map(({ role, count }) => (
+        <li key={role.slug} className="flex flex-col justify-center rounded-3xl border border-dashed border-foreground/30 p-6">
+          <p className="text-sm text-muted">Not looking for a tech role?</p>
+          <Heading className="mt-1 text-lg font-semibold">
+            <Link href={`/jobs/${role.slug}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
+              {role.label}
+            </Link>
+          </Heading>
+          <p className="text-sm text-muted">
+            {formatCount(count)} open {count === 1 ? "role" : "roles"}
+          </p>
+        </li>
+      ))}
     </ul>
   );
 }

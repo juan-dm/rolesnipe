@@ -114,11 +114,11 @@ describe("parseFilters", () => {
   });
   test("reads one value or several, and the year", () => {
     const parsed = parseFilters({ level: ["intern", "junior"], year: "2027", lang: "de", visa: "1", mode: "remote", sort: "newest" });
-    assert.deepEqual(parsed, { levels: ["intern", "junior"], gradYear: 2027, languages: ["de"], needsVisa: true, modes: ["remote"], roles: [], countries: [], cities: [], closesInDays: null, sort: "newest" });
+    assert.deepEqual(parsed, { levels: ["intern", "junior"], gradYear: 2027, languages: ["de"], needsVisa: true, modes: ["remote"], roles: [], group: null, countries: [], cities: [], closesInDays: null, sort: "newest" });
   });
   test("unknown or broken values are ignored, never an error", () => {
     const parsed = parseFilters({ level: ["senior", "intern"], year: "abc", lang: ["xx", "en"], visa: "yes", mode: "moon", sort: "random" });
-    assert.deepEqual(parsed, { levels: ["intern"], gradYear: null, languages: ["en"], needsVisa: false, modes: [], roles: [], countries: [], cities: [], closesInDays: null, sort: "deadline" });
+    assert.deepEqual(parsed, { levels: ["intern"], gradYear: null, languages: ["en"], needsVisa: false, modes: [], roles: [], group: null, countries: [], cities: [], closesInDays: null, sort: "deadline" });
   });
   test("reads role, country, city and closes; unknown values are ignored", () => {
     const parsed = parseFilters({ role: ["ai", "swe", "nope"], country: ["gb", "XX", "DE"], city: ["München", "london"], closes: "14" });
@@ -298,7 +298,7 @@ describe("activeFilterCount", () => {
     assert.equal(activeFilterCount(NO_FILTERS), 0);
   });
   test("counts each ticked box, the year, visa and a changed sort", () => {
-    const filters: Filters = { levels: ["intern", "graduate"], gradYear: 2027, languages: ["en"], needsVisa: true, modes: ["remote"], roles: [], countries: [], cities: [], closesInDays: null, sort: "newest" };
+    const filters: Filters = { levels: ["intern", "graduate"], gradYear: 2027, languages: ["en"], needsVisa: true, modes: ["remote"], roles: [], group: null, countries: [], cities: [], closesInDays: null, sort: "newest" };
     assert.equal(activeFilterCount(filters), 7);
     assert.equal(activeFilterCount({ ...filters, roles: ["ai", "swe"], countries: ["GB"], cities: ["london"], closesInDays: 7 }), 12);
   });

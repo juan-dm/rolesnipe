@@ -14,6 +14,7 @@ export function filtersToQuery(filters: Filters, skip: { roles?: boolean; cities
   for (const code of filters.languages) params.append("lang", code);
   for (const mode of filters.modes) params.append("mode", mode);
   if (filters.needsVisa) params.set("visa", "1");
+  if (!skip.roles && filters.group !== null) params.set("group", filters.group);
   if (!skip.roles) for (const role of filters.roles) params.append("role", role);
   for (const code of filters.countries) params.append("country", code);
   if (!skip.cities) for (const city of filters.cities) params.append("city", city);

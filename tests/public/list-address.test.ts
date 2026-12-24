@@ -29,6 +29,11 @@ describe("list address: role, country, city, closes", () => {
     const filters = parseFilters({ role: ["ai", "data"], country: "GB", city: "london", closes: "7" });
     assert.equal(filtersToQuery(filters), "role=ai&role=data&country=GB&city=london&closes=7");
   });
+  test("the group is written and round trips", () => {
+    const filters = parseFilters({ group: "tech", level: "intern" });
+    assert.equal(filtersToQuery(filters), "level=intern&group=tech");
+    assert.equal(parseFilters({ group: "everything" }).group, null);
+  });
   test("when the path fixes role and city, their params stay the slugs", () => {
     const filters = parseFilters({ role: "ai", city: "london", country: "GB" });
     assert.equal(listAddress(filters, { role: "data", city: "paris" }), "/list?role=data&city=paris&country=GB");
