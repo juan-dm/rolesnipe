@@ -11,7 +11,7 @@ The production Vercel extract schedule was disabled and inspected as inactive. C
 Migration 20261222223000_privacy_requests.sql is applied. Production grants, duplicate handling and removal of a synthetic request were verified. Check the signed-in form after deployment. The inbox has no email notifications. Assign an operator to check it daily. Never put queue contents into chat, public issues, analytics or logs.
 
 1. In Supabase Table Editor open privacy_requests and process the oldest requested_at first. The route derives the ID and confirmed email from Supabase. Repeated requests of one type keep the original timestamp. Only use the reply address for handling that request.
-2. For contact, reply privately and ask which right or question the person wants help with. Verify identity before releasing any records. Never ask for a password or access token.
+2. For contact, reply privately and ask which right or question the person wants help with. Verify identity before releasing any records. Never ask for a password or access token. A copy of someone's data includes their rows in profiles, saved_jobs and active_weeks.
 3. For analytics_erasure, locate the exact account UUID as the distinct ID in the RoleSnipe PostHog EU project. Check the match. Follow [PostHog deletion instructions](https://posthog.com/docs/privacy/data-storage) to remove the person and associated events and recordings where present. Verify completion before claiming deletion. Unlinked anonymous events cannot be attributed from the account ID alone. Do not infer identity from browser activity.
 4. Tell the requester the outcome and any limits. Remove the resolved row by its exact user ID and request type. Account deletion alone does not clear a pending request.
 

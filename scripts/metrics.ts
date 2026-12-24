@@ -1,6 +1,7 @@
 // The weekly numbers, as totals: npm run metrics
 // Saves come from our database; visits, searches, Apply clicks and the sign-up panel from PostHog. Read-only.
 import { loadEnvFile } from "node:process";
+import { regularsByWeek } from "../lib/metrics";
 import { readAll } from "../lib/crawler/store";
 import { lastWeeks, saversByWeek } from "../lib/metrics";
 import { liveHosts } from "../lib/public/site";
@@ -12,7 +13,7 @@ const weeks = lastWeeks(Date.now(), WEEKS);
 function table(rows: [string, (string | number)[]][]) {
   const heads = weeks.map((week, i) => new Date(week).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }) + (i === WEEKS - 1 ? "*" : ""));
   for (const [label, cells] of [["Week starting", heads] as [string, string[]], ...rows])
-    console.log(label.padEnd(32) + cells.map((cell) => String(cell).padStart(9)).join(""));
+    console.log(label.padEnd(33) + cells.map((cell) => String(cell).padStart(9)).join(""));
 }
 
 /** Runs one PostHog SQL query. Its first column is the week number: 0 is the oldest week shown. */
@@ -45,6 +46,20 @@ async function main() {
     ["People back to save again", savers.map((week) => week.cameBack)],
   ]);
   console.log("* This week so far. Removed saves and deleted accounts leave no trace, so these are minimums. Your own account counts too.\n");
+
+  // Missing until its migration is applied (roadmap, A31): the other numbers still print.
+  const { error } = await db.from("active_weeks").select("week").limit(1);
+  if (error?.code === "PGRST205") console.log("Regular users: not counted yet (roadmap, A31).\n");
+  else {
+    const active = await readAll<{ user_id: string; week: string }>("reading active weeks", (a, b) =>
+      db.from("active_weeks").select("user_id, week").order("user_id").order("week").range(a, b));
+    const regulars = regularsByWeek(active, weeks);
+    table([
+      ["Signed-in people who came", regulars.map((week) => week.active)],
+      ["Regulars (2 of the last 4 weeks)", regulars.map((week) => week.regulars)],
+    ]);
+    console.log("* This week so far. Counting began when A31 was applied, so earlier weeks look empty.\n");
+  }
 
   if (!process.env.POSTHOG_PERSONAL_API_KEY || !process.env.POSTHOG_PROJECT_ID) {
     console.log("Visits, searches, Apply clicks and the sign-up panel: add POSTHOG_PERSONAL_API_KEY and POSTHOG_PROJECT_ID to .env.local (see .env.example).");

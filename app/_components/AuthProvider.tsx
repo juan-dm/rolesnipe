@@ -5,6 +5,7 @@
 // load. Used by AuthHeader, SaveButton and the account pages.
 import type { User } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { activeWeekMarker } from "../../lib/account/active-week";
 import { safeHttpUrl } from "../../lib/public/jobs";
 import { getBrowserClient } from "../../lib/supabase-browser";
 
@@ -26,6 +27,8 @@ type AuthState = {
 };
 
 const AuthContext = createContext<AuthState | null>(null);
+
+const markActiveWeek = activeWeekMarker(() => getBrowserClient().rpc("mark_active_week"));
 
 export function useAuth(): AuthState {
   const value = useContext(AuthContext);
@@ -54,6 +57,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const userId = user?.id ?? null;
+  // Counts this week for the "regular users" total: one row per person per week, whatever
+  // they do (supabase/migrations/20261224010000_active_weeks.sql, and /privacy). Asked
+  // again when the tab comes back into view or is used, because it may have stayed
+  // open into a new week. If it fails, nothing changes for the visitor.
+  useEffect(() => {
+    if (!userId) return;
+    const visit = () => {
+      if (document.visibilityState === "visible") void markActiveWeek(userId);
+    };
+    visit();
+    const events = ["visibilitychange", "click", "keydown"];
+    for (const event of events) document.addEventListener(event, visit);
+    return () => {
+      for (const event of events) document.removeEventListener(event, visit);
+    };
+  }, [userId]);
+
   const reloadSaved = useCallback(async () => {
     if (!userId) return setSavedIds(null);
     // Row level security limits this to the signed-in user's own rows.
