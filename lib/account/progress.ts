@@ -22,7 +22,8 @@ export function applicationProgress(rows: Application[], today: string) {
   let hasApplications = false;
 
   for (const { status, applied_on } of rows) {
-    if (status === "saved" && !applied_on) continue;
+    // A card moved to Applied by mistake keeps its date when it goes back to Saved.
+    if (status === "saved") continue;
     hasApplications = true;
     if (status === "applied") waiting++;
     if (!applied_on) {
@@ -30,7 +31,7 @@ export function applicationProgress(rows: Application[], today: string) {
       continue;
     }
 
-    // Keep counting a dated application even after its card moves.
+    // Keep counting a dated application when its card moves on to Interview, Offer or Rejected.
     const date = Date.parse(applied_on);
     if (date >= weeks[0] && date <= end) {
       lastFourWeeks++;

@@ -24,13 +24,23 @@ describe("application progress", () => {
     const rows = [
       row("rejected", "2026-12-13"),
       row("rejected", "2026-12-14"),
-      row("saved", "2027-01-06"),
+      row("interview", "2027-01-06"),
       row("offer", "2027-01-07"),
       row("applied", "2040-01-01"),
       row("applied", "1999-01-01"),
     ];
     assert.deepEqual(applicationProgress(rows, "2027-01-06"), {
       thisWeek: 1, lastFourWeeks: 2, waiting: 2, missingDate: false, hasApplications: true,
+    });
+  });
+
+  test("a card moved back to Saved is no longer an application", () => {
+    const today = "2026-12-24";
+    const applied = { ...row("saved"), ...moveFields(row("saved"), "applied", today) };
+    const back = { ...applied, ...moveFields(applied, "saved", today) };
+    assert.equal(back.applied_on, today);
+    assert.deepEqual(applicationProgress([back], today), {
+      thisWeek: 0, lastFourWeeks: 0, waiting: 0, missingDate: false, hasApplications: false,
     });
   });
 
