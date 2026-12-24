@@ -87,8 +87,8 @@ const NORTH_AMERICA_WORD = /\b(us|usa|united states|canada|ontario)\b/;
 // Maine is left out: it's also part of French place names (Maine-et-Loire).
 // Known cost: a UK town with a US name and no "UK" in the text
 // ("Washington, Tyne and Wear", "Boston, Lincolnshire") counts as
-// elsewhere and loses its description. It never loses a country: this
-// list only marks jobs as elsewhere.
+// elsewhere and loses its description. countriesInText never uses this
+// list, but isClearlyAbroad does: "Washington" alone counts as the US.
 const NORTH_AMERICA_REGIONS = [
   "alabama", "alaska", "arizona", "arkansas", "california", "colorado", "connecticut",
   "delaware", "florida", "georgia", "hawaii", "idaho", "illinois", "indiana", "iowa",
@@ -223,4 +223,72 @@ export function elsewhereInText(text: string): boolean {
       (code !== undefined && OTHER_CODES.has(code))
     );
   });
+}
+
+// ---------- Jobs abroad filed under a local office ----------
+// Some companies file a job in New York under their London office. These
+// two helpers say when that office can be ignored: the location must be
+// clearly abroad, and the advert must not name one of our countries.
+
+const CLEARLY_ABROAD = new Set([...OTHER_NAMES, ...OTHER_CITIES, ...NORTH_AMERICA_REGIONS, "us", "usa", "united states", "canada"]);
+CLEARLY_ABROAD.delete("granada"); // Grenada in Spanish, but also a city in Spain
+
+/**
+ * True if every part of a location is a place we know abroad: "New York,
+ * NY, United States", "Hybrid; Dubai, UAE". Anything else in it gives
+ * false: an unknown town, "Remote", "US or Europe".
+ */
+export function isClearlyAbroad(location: string): boolean {
+  const parts = location
+    .replace(/\b(hybrid|on-?site)\b/gi, " ")
+    .split(/[,;|•/()]|\s[-–]\s/)
+    .map((part) => part.trim())
+    .filter((part) => part !== "");
+  return (
+    parts.length > 0 &&
+    // Codes too: a US state ("NY") or another country ("IE").
+    parts.every((part) => CLEARLY_ABROAD.has(normalise(part)) || OTHER_CODES.has(part) || (part.length === 2 && NORTH_AMERICA_CODE.test(`,${part}`)))
+  );
+}
+
+// Words that say an advert may be for one of our countries: their names in
+// all five languages ("Allemagne", "Reino Unido"), their places from
+// KEYWORDS, and more names, cities and regions. Here a word we don't know
+// can hide a job, so the list is wide: a false match only keeps one.
+// "Reading" and "Nice" are left out: they're common words in adverts.
+const OURS_IN_ADVERT = new RegExp(
+  `\\b(${[
+    ...COUNTRIES.flatMap((country) => KEYWORDS[country]),
+    ...LANGUAGES.flatMap((language) => {
+      const names = new Intl.DisplayNames([language], { type: "region" });
+      return COUNTRIES.map((country) => names.of(country) ?? country);
+    }),
+    // Other names of the countries.
+    "england", "wales", "u.k", "uki", "grossbritannien", "vereinigten konigreich", "vereinigten konigreichs", "angleterre", "grande-bretagne",
+    "grande bretagne", "inglaterra", "gran bretana", "engeland", "groot-brittannie", "niederlanden", "pays bas", "holanda", "hollande",
+    // More cities.
+    "cambridge", "birmingham", "newcastle", "southampton", "coventry", "leicester", "aberdeen", "guildford", "milton keynes",
+    "hannover", "hanover", "heidelberg", "bonn", "mannheim", "bremen", "dortmund", "aachen", "potsdam", "darmstadt", "walldorf",
+    "leiden", "hilversum", "haarlem", "arnhem", "nijmegen", "tilburg", "breda", "maastricht",
+    "alicante", "granada", "tarragona", "cordoba", "san sebastian", "palma", "nanterre", "la defense", "rouen", "angers",
+    // Big cities as other languages, or keyboards without accents, write them.
+    "londres", "londen", "edimbourg", "edimburgo", "parijs", "berlijn", "francfort", "muenchen", "koeln", "duesseldorf", "nuernberg",
+    "hambourg", "hamburgo", "colonia", "keulen", "barcelone", "marsella", "estrasburgo", "strassburg", "la haye", "la haya",
+    // The regions around them.
+    "eu", "ue", "e.u", "eea", "emea", "dach", "benelux",
+  ].map((name) => escape(foldSharpS(normalise(name)))).join("|")}|europ\\w*)\\b`,
+);
+
+/** "straßburg" → "strassburg": normalise leaves the ß. */
+function foldSharpS(text: string): string {
+  return text.replaceAll("ß", "ss");
+}
+
+/**
+ * True if an advert names one of our countries, a place in them that we
+ * know, or a region around them ("Europe"). Unlike countriesInText it
+ * reads whole sentences, so "London, UK or Austin, TX" counts.
+ */
+export function namesOurCountries(advert: string): boolean {
+  return OURS_IN_ADVERT.test(foldSharpS(normalise(advert)));
 }
