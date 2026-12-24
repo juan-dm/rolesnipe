@@ -46,6 +46,85 @@ describe("parseGreenhouse", () => {
   });
 });
 
+// Made-up jobs, with the locations and wording of real ones (24 Dec 2026).
+describe("a job abroad filed under a local office", () => {
+  const SILENT = "You will build trading software with a mentor for 12 weeks.";
+  const place = (location: string, office: string, content = SILENT, title = "Intern") => {
+    const [job] = parseGreenhouse({
+      jobs: [{ id: 1, title, absolute_url: "https://example.org/1", location: { name: location }, offices: [{ name: office }], content }],
+    });
+    return { countries: job.countries, elsewhere: job.elsewhere };
+  };
+  const ABROAD = { countries: [], elsewhere: true };
+
+  test("doesn't count as local when the advert never names one of our countries", () => {
+    for (const location of ["New York", "New York, NY, United States", "Montreal,Quebec,Canada", "Sydney,  Australia", "Singapore ", "Warsaw", "Lisbon, Portugal - Portugal", "United States; Canada", "Dublin, IE"]) {
+      assert.deepEqual(place(location, "London"), ABROAD, location);
+    }
+    assert.deepEqual(place("New York", "London", `${SILENT} Contact us about your future.`), ABROAD);
+  });
+
+  test("reads the place from custom fields too", () => {
+    const [job] = parseGreenhouse({
+      jobs: [{
+        id: 1, title: "Intern", absolute_url: "https://example.org/1", content: SILENT,
+        location: { name: "Hybrid" }, offices: [{ name: "Paris" }], metadata: [{ name: "Job Posting Location", value: ["Dubai, UAE"] }],
+      }],
+    });
+    assert.deepEqual({ countries: job.countries, elsewhere: job.elsewhere }, ABROAD);
+  });
+
+  test("stays when the title or the advert names one of our countries", () => {
+    assert.deepEqual(place("Seoul", "Madrid", SILENT, "Growth Associate (Korean Speaker - based in Madrid)").countries, ["ES"]);
+    for (const advert of [
+      "Available Locations: Austin, TX; Lisbon, PT; London, UK.",
+      "The role can be based in London or New York, US.",
+      "This is a 12 week paid internship in either Amsterdam, Belgrade or Berlin.",
+      "Stage basé au Royaume-Uni ou à Dubai.",
+      "Our teams sit in Cambridge and New York.",
+      "Location: Select regions within North America and Europe",
+      "Open to candidates across EMEA.",
+    ]) {
+      assert.deepEqual(place("New York", "London", advert).countries, ["GB"], advert);
+    }
+  });
+
+  test("stays when the advert is empty: it can't say where the job is", () => {
+    assert.deepEqual(place("New York", "London", "").countries, ["GB"]);
+  });
+
+  test("stays when any word of the location isn't a known place abroad", () => {
+    for (const [location, office, country] of [
+      // From Codex's review of the first version (#22).
+      ["New York (Hybrid) OR Remote", "London", "GB"],
+      ["Remote (Europa), Österreich", "Berlin", "DE"],
+      ["Remoto (UE) - Irlanda", "Madrid", "ES"],
+      ["Télétravail (UE), Belgique", "Paris", "FR"],
+      ["Baden-Wuerttemberg, Schweiz", "Munich", "DE"],
+      ["Noord Brabant, België", "Amsterdam", "NL"],
+      ["Bayern [Remote], Österreich", "Munich", "DE"],
+      ["Nice, Monaco", "Paris", "FR"],
+      // Others that are easy to misread.
+      ["Headquarter", "Berlin", "DE"],
+      ["US or Europe", "London", "GB"],
+      ["UK & US", "London", "GB"],
+      ["New York, NY & London", "London", "GB"],
+      ["Cambridge; New York", "London", "GB"],
+      ["Granada", "Madrid", "ES"],
+      ["Boston, Lincolnshire", "London", "GB"],
+      ["Hilversum, NH", "Amsterdam", "NL"],
+      ["Remote - US", "London", "GB"],
+      ["Aarhus, Denmark", "Berlin", "DE"], // really abroad: a town we don't know keeps it
+    ]) {
+      assert.deepEqual(place(location, office).countries, [country], location);
+    }
+  });
+
+  test("a job with one of our places in its location is placed as before", () => {
+    assert.deepEqual(place("London; New York", "Berlin"), { countries: ["GB", "DE"], elsewhere: true });
+  });
+});
+
 describe("greenhouse.listJobs", () => {
   const url = "https://boards-api.greenhouse.io/v1/boards/charles/jobs?content=true";
 

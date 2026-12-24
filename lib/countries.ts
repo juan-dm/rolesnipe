@@ -224,3 +224,53 @@ export function elsewhereInText(text: string): boolean {
     );
   });
 }
+
+// ---------- Jobs abroad filed under a local office ----------
+// Some companies file a job in New York under their London office. These
+// two helpers say when that office can be ignored. A mistake must only
+// ever keep a job, so a word we don't know counts as doubt.
+
+const CLEARLY_ABROAD = new Set([...OTHER_NAMES, ...OTHER_CITIES, ...NORTH_AMERICA_REGIONS, "us", "usa", "united states", "canada"]);
+CLEARLY_ABROAD.delete("granada"); // Grenada in Spanish, but also a city in Spain
+
+/**
+ * True if every part of a location is a place we know abroad: "New York,
+ * NY, United States", "Hybrid; Dubai, UAE". Anything else in it gives
+ * false: an unknown town, "Remote", "US or Europe".
+ */
+export function isClearlyAbroad(location: string): boolean {
+  const parts = location
+    .replace(/\b(hybrid|on-?site)\b/gi, " ")
+    .split(/[,;|•/()]|\s[-–]\s/)
+    .map((part) => part.trim())
+    .filter((part) => part !== "");
+  return (
+    parts.length > 0 &&
+    // Codes too: a US state ("NY") or another country ("IE").
+    parts.every((part) => CLEARLY_ABROAD.has(normalise(part)) || OTHER_CODES.has(part) || (part.length === 2 && NORTH_AMERICA_CODE.test(`,${part}`)))
+  );
+}
+
+// Our countries in all five languages ("Allemagne", "Reino Unido"), their
+// places from KEYWORDS, a few words KEYWORDS leaves out, and the regions
+// they belong to.
+const OURS_IN_ADVERT = new RegExp(
+  `\\b(${[
+    ...COUNTRIES.flatMap((country) => KEYWORDS[country]),
+    ...LANGUAGES.flatMap((language) => {
+      const names = new Intl.DisplayNames([language], { type: "region" });
+      return COUNTRIES.map((country) => normalise(names.of(country) ?? country));
+    }),
+    "england", "wales", "u.k", "cambridge",
+    "europe", "europa", "eu", "ue", "eea", "emea", "dach", "benelux",
+  ].map(escape).join("|")})\\b`,
+);
+
+/**
+ * True if an advert names one of our countries, a place in them, or a
+ * region around them ("Europe"). Unlike countriesInText it reads whole
+ * sentences, so "London, UK or Austin, TX" counts.
+ */
+export function namesOurCountries(advert: string): boolean {
+  return OURS_IN_ADVERT.test(normalise(advert));
+}
