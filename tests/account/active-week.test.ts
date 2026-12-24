@@ -27,11 +27,26 @@ test("someone else signing in on the same page is counted", async () => {
   assert.equal(state.requests, 2);
 });
 
-test("a failed request is tried again at the next visit", async () => {
+test("a failed request is tried again after a minute, not at every key press", async () => {
+  const { state, visit } = setup({}, {});
+  for (let key = 0; key < 20; key++) await visit("a");
+  assert.equal(state.requests, 1);
+  state.time += 60_000;
+  for (let key = 0; key < 20; key++) await visit("a");
+  assert.equal(state.requests, 2);
+  state.time += 60_000;
+  await visit("a");
+  await visit("a");
+  assert.equal(state.requests, 3); // this one worked, so no more this week
+  state.time += 60_000;
+  await visit("a");
+  assert.equal(state.requests, 3);
+});
+
+test("a failed request for one person doesn't hold up the next one", async () => {
   const { state, visit } = setup({});
   await visit("a");
-  await visit("a");
-  await visit("a");
+  await visit("b");
   assert.equal(state.requests, 2);
 });
 
