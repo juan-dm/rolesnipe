@@ -21,6 +21,11 @@ export default function PrivacyPage() {
         Anyone you share it with can see those filters. Keep personal details out of searches.
       </p>
       <p>
+        To show how many roles are new since your last visit, your browser remembers up to two visits to the home page
+        or search: when each one was, and how recent the newest role on the site was then. They stay in your browser’s
+        local storage and are not sent to us. Clearing this site’s data in your browser removes them.
+      </p>
+      <p>
         Apply opens the employer’s website or its recruiting provider. Their privacy notice applies there.
         Saving a job here does not send an application.
       </p>
