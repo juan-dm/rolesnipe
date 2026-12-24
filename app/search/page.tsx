@@ -12,10 +12,12 @@ import { BigTechProgrammes } from "../_components/BigTechProgrammes";
 import { FilterRail } from "../_components/FilterRail";
 import { JobCard } from "../_components/JobCard";
 import { JobPanel } from "../_components/JobPanel";
+import { NewSince } from "../_components/NewSince";
 import { ProfileProvider } from "../_components/ProfileProvider";
 import { SavedCountsProvider } from "../_components/SavedCounts";
 import { SearchBar } from "../_components/SearchBar";
 import { citiesOf, earlyCareer, shownGroup, type Filters } from "../../lib/public/jobs";
+import { firstSeenTimes } from "../../lib/public/last-visit";
 import { getPublicJobs } from "../../lib/public/queries";
 import { fetchDescriptionScores } from "../../lib/public/description-scores";
 import { groupTabs, openingAddress, parseSearchQuery, resultWindow, runSearch, searchHref, selectedJobId, sortChoice, type GroupTab } from "../../lib/public/search";
@@ -127,11 +129,18 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
 
           <section aria-label="Results" className="min-w-0">
             <GroupTabs tabs={tabs} />
-            <h2 id="search-results-heading" tabIndex={-1} className="mb-3 text-sm text-muted" aria-live="polite">
-              <span className="numeral text-xl text-foreground">{result.jobs.length}</span> {kind}
-              {result.jobs.length === 1 ? "role" : "roles"}
-              {result.q ? <> for “{result.q}”</> : null}
-            </h2>
+            <div className="mb-3 flex flex-wrap items-baseline gap-x-3 text-sm text-muted">
+              <h2 id="search-results-heading" tabIndex={-1} aria-live="polite">
+                <span className="numeral text-xl text-foreground">{result.jobs.length}</span> {kind}
+                {result.jobs.length === 1 ? "role" : "roles"}
+                {result.q ? <> for “{result.q}”</> : null}
+              </h2>
+              <NewSince
+                {...firstSeenTimes(result.jobs, allJobs)}
+                href={sortChoice(raw).chosen === "newest" ? undefined : searchHref({ ...raw, sort: "newest" })}
+                className="py-1 text-foreground"
+              />
+            </div>
             {shown.length === 0 ? (
               <div className="flex flex-col gap-4">
                 <p className="rounded-2xl border border-dashed border-foreground/30 p-6 text-sm">

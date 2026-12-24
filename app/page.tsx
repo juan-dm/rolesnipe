@@ -10,11 +10,14 @@ import { CanApplyChecker } from "./_components/CanApplyChecker";
 import { HeroRotator } from "./_components/HeroRotator";
 import { HydrationMark } from "./_components/HydrationMark";
 import { HomeMotion } from "./_components/HomeMotion";
+import { NewSince } from "./_components/NewSince";
 import { RoleTable } from "./_components/RoleTable";
 import { SearchBox } from "./_components/SearchBox";
 import { WhatWeRead } from "./_components/WhatWeRead";
 import { checkJobs } from "../lib/public/can-apply";
 import { pickHeroPool, topCompanies } from "../lib/public/hero";
+import { earlyCareer, isTechRole } from "../lib/public/jobs";
+import { firstSeenTimes } from "../lib/public/last-visit";
 import { getPublicJobs } from "../lib/public/queries";
 
 // `absolute`: the "%s | RoleSnipe" template in layout.tsx doesn't reach a page in the same folder.
@@ -35,9 +38,14 @@ const CHIPS = [
 ];
 
 async function HeroCard() {
-  const pool = pickHeroPool(await getPublicJobs());
+  const jobs = await getPublicJobs();
+  const pool = pickHeroPool(jobs);
   return (
     <>
+      {/* In the gap above the card, so nothing moves when it appears. */}
+      <p className="absolute inset-x-0 -top-10 flex h-10 items-center justify-center text-sm font-semibold">
+        <NewSince {...firstSeenTimes(earlyCareer(jobs).filter(isTechRole), jobs)} noun="tech role" href="/search?group=tech&sort=newest" className="py-2" />
+      </p>
       {pool.length > 0 && <HeroRotator pool={pool} />}
       <HydrationMark name="hero" />
     </>
@@ -119,7 +127,7 @@ export default function Home() {
               </li>
             ))}
           </ul>
-          <div className="mt-6 text-left">
+          <div className="relative mt-10 text-left">
             <Suspense fallback={<div className="h-[23rem]" aria-hidden="true" />}>
               <HeroCard />
             </Suspense>
