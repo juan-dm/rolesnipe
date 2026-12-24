@@ -52,10 +52,16 @@ begin
 end
 $$;
 
+-- Jobs whose row couldn't be brought up to date, because another write held the lock
+-- for more than 2 seconds or something failed. The next change to any job does them too.
+create table if not exists public.job_search_text_missed (job_id bigint not null);
+alter table public.job_search_text_missed enable row level security;
+revoke all on public.job_search_text_missed from public, anon, authenticated;
+
 -- Fired by both tables. It must never block a crawl or a classify run: text is cut
--- at 500 000 characters, a wait for another write ends after 2 seconds, and if
--- anything fails the write goes through and only this job's row may be out of date.
--- Its next change puts it right, or rebuild_job_search_text() below.
+-- at 500 000 characters, and if anything fails the write goes through and the job
+-- goes on the list above. A batch waits 2 seconds at most, not 2 for each job: after
+-- the first wait that fails, the rest of the transaction goes straight on the list.
 create or replace function public.job_search_text_sync()
 returns trigger
 language plpgsql
@@ -63,24 +69,50 @@ security definer
 set search_path = ''
 set lock_timeout = '2s'
 as $$
+declare
+  changed bigint[];
+  target bigint;
 begin
   if tg_table_name = 'jobs' then
-    perform public.refresh_job_search_text(new.id);
+    changed := array[new.id];
+  elsif tg_op = 'INSERT' then
+    changed := array[new.job_id];
+  elsif tg_op = 'DELETE' then
+    changed := array[old.job_id];
+  elsif old.job_id = new.job_id then
+    changed := array[new.job_id];
   else
-    if tg_op <> 'DELETE' then
-      perform public.refresh_job_search_text(new.job_id);
-    end if;
-    if tg_op = 'DELETE' or (tg_op = 'UPDATE' and old.job_id <> new.job_id) then
-      perform public.refresh_job_search_text(old.job_id);
-    end if;
+    changed := array[new.job_id, old.job_id];
   end if;
+
+  if pg_catalog.current_setting('job_search_text.busy', true) = 'on' then
+    insert into public.job_search_text_missed select unnest(changed);
+    return null;
+  end if;
+
+  begin
+    foreach target in array changed loop
+      perform public.refresh_job_search_text(target);
+    end loop;
+    for target in delete from public.job_search_text_missed returning job_id loop
+      begin
+        perform public.refresh_job_search_text(target);
+      exception when others then
+        null; -- Tried twice. Left out, so one bad job can't hold up the rest.
+      end;
+    end loop;
+  exception when others then
+    -- Only for the rest of this transaction.
+    perform pg_catalog.set_config('job_search_text.busy', 'on', true);
+    insert into public.job_search_text_missed select unnest(changed);
+  end;
   return null;
 exception when others then
   return null;
 end
 $$;
 
--- Makes every row right again. Used once below, and by hand if a row was ever missed:
+-- Makes every row right again. Used once below, and by hand if a row is ever wrong:
 --   select public.rebuild_job_search_text();
 -- Searches that run meanwhile keep reading the rows from before.
 create or replace function public.rebuild_job_search_text()
@@ -90,6 +122,7 @@ security definer
 set search_path = ''
 as $$
   select pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('public.job_search_text', 0));
+  delete from public.job_search_text_missed;
   delete from public.job_search_text s
   where not exists (
     select 1
