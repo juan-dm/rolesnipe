@@ -225,17 +225,25 @@ export function elsewhereInText(text: string): boolean {
   });
 }
 
+// Places KEYWORDS leaves out because they exist elsewhere too. On their own
+// they place nothing, but they do mean the job's office can be right.
+const MAYBE_OURS = /\b(england|wales|cambridge|birmingham|newcastle|reading|nice|mannheim|tarragona|lincolnshire|tyne and wear|dach)\b|\bu\.k\b/;
+const EUROPE = /\b(europe|european union|emea|eu)\b/;
+
 /**
  * True if a location could still include one of our countries although it also
  * names a place outside them: "Remote (UK & US)", "New York & London", "US or
- * Europe". countriesInText finds nothing in these, so something else (the
- * job's office) has to decide.
+ * Europe", "Cambridge; New York". countriesInText finds nothing in these, so
+ * something else (the job's office) has to decide.
  */
 export function mayIncludeOurs(text: string): boolean {
   return text.split(PART_SEPARATOR).some((part) => {
     const clean = normalise(part);
-    return PATTERNS.some(({ pattern }) => pattern.test(clean))
-      ? countriesInText(part).length === 0
-      : /\b(europe|emea|eu)\b/.test(clean) && !elsewhereInText(part);
+    const america = NORTH_AMERICA_WORD.test(clean) || NORTH_AMERICA_CODE.test(part) || NORTH_AMERICA_REGION.test(clean);
+    if (PATTERNS.some(({ pattern }) => pattern.test(clean))) return countriesInText(part).length === 0;
+    // America isn't in Europe, so "US & Europe" is two places. "Warsaw, Poland (EMEA)" is one.
+    if (EUROPE.test(clean)) return america || !elsewhereInText(part);
+    // "Cambridge, MA" and "New England" stay in America; "Boston, Lincolnshire" doesn't.
+    return MAYBE_OURS.test(clean) && (!elsewhereInText(part) || /\b(lincolnshire|tyne and wear)\b/.test(clean));
   });
 }

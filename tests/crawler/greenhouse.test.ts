@@ -70,12 +70,15 @@ describe("where a Greenhouse job is", () => {
   });
 
   test("the office decides when the location names ours next to somewhere else", () => {
-    for (const location of ["Remote (UK & US)", "Remote - US, UK", "UK, US", "New York, NY & London", "New York, NY, London, UK", "US or Europe", "Remote (US/EMEA)"]) {
+    for (const location of ["Remote (UK & US)", "Remote - US, UK", "UK, US", "New York, NY & London", "New York, NY, London, UK", "US or Europe", "Remote (US/EMEA)", "US & Europe", "Remote - US, Europe", "New York, Europe", "US OR Europe",
+      "Cambridge; New York", "Birmingham or Dublin", "Dublin, Ireland; England", "New York; U.K.", "United States or European Union", "Boston, Lincolnshire"]) {
       assert.deepEqual(place(location, [{ name: "London" }])[0], ["GB"], location);
     }
     assert.deepEqual(place("US & THE NETHERLANDS", [{ name: "Amsterdam" }])[0], ["NL"]);
     assert.deepEqual(place("US, UK & Germany", [{ name: "London" }, { name: "Berlin" }])[0], ["GB", "DE"]);
-    assert.deepEqual(place("Warsaw, Poland (EMEA)", [{ name: "London" }]), [[], true]);
+    for (const abroad of ["Warsaw, Poland (EMEA)", "Cambridge, MA", "Cambridge, Massachusetts", "Boston", "Birmingham, AL"]) {
+      assert.deepEqual(place(abroad, [{ name: "London" }]), [[], true], abroad);
+    }
   });
 
   test("the office decides when the location names no place", () => {
