@@ -30,11 +30,14 @@ const AT_LEAST = /\b(?:at least|min|minimum|minimum of|mind|mindestens|au moins|
 // Low years that aren't about the person's experience: perks ("after one year"),
 // contracts ("auf 1 Jahr befristet"), studies, the company's own age, or years on top
 // of a professional qualification that takes years itself.
-const SOMETHING_ELSE = /\b(?:our|we have|founded|founders?|befristet|after|nach|apres|university|enrolled|studies|studium|contract|vertrag|post qualification|post-qualification|qualified accountant|commit|commitment|maternity|within (?:the |your )?(?:first )?(?:1|one) years?)\b/;
+const SOMETHING_ELSE = /\b(?:our|we have|founded|founders?|befristet|fixed[- ]term|ftc|contrato?|parental leave|after|nach|apres|university|enrolled|studies|studium|contract|vertrag|post qualification|post-qualification|qualified accountant|commit|commitment|maternity|within (?:the |your )?(?:first )?(?:1|one) years?)\b/;
 // Every way to write "years". One in a line about experience that AMOUNT can't read ("several
 // years", "5-jährige", "eleven years") may ask for more, so then the low number isn't sure.
 // "Over the years" asks for nothing.
 const ANY_YEARS = /(?<!\b(?:the|these|last|past|recent|los|les|der|den|de|letzten) )\b(?:years|yrs|yoe|annees|ans|anos|jahren?|jaar|jaren)\b|jahrige/;
+
+// "At least 24 months of experience" asks for 2 years or more.
+const MANY_MONTHS = /\b(?:2[4-9]|[3-9]\d|1\d\d)\+? (?:months|monate|mois|meses|maanden)\b/;
 
 /** Lower case, no accents, and one kind of dash. */
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[‐-―−]/g, "-").replace(/[ \t\u00a0]+/g, " ");
@@ -52,7 +55,7 @@ export function yearsAsked(description: string | null | undefined): number | nul
   // A full stop only ends a line before a space, so "1.5 years" stays whole.
   for (const line of plain(description ?? "").split(/\n|[.!?;] |•|·/)) {
     const aboutExperience = EXPERIENCE.test(line), aboutSomethingElse = SOMETHING_ELSE.test(line);
-    if (aboutExperience && ANY_YEARS.test(line.replace(AMOUNT, ""))) unsure = true;
+    if (aboutExperience && (ANY_YEARS.test(line.replace(AMOUNT, "")) || MANY_MONTHS.test(line))) unsure = true;
     for (const match of line.matchAll(AMOUNT)) {
       const before = line.slice(0, match.index);
       const years = value(match[1]);

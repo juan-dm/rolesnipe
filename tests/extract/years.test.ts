@@ -41,5 +41,7 @@ test("a low number isn't sure when other years in the text can't be read", () =>
   ["5-plus years of experience, including 1 year with dbt", null], ["5-jährige Berufserfahrung, davon 1 Jahr in Führung", null],
   ["Several years of experience, at least 1 year with SQL", null], ["Plusieurs années d'expérience, dont 1 an en management", null],
   ["Mehrjährige Erfahrung, mind. 1 Jahr mit SAP", null], ["5,5 Jahre Erfahrung, 1 Jahr Go", null], ["5+ YOE of experience; 1+ years of Go", null],
+  ["At least 24 months of experience in sales, including 1 year in a team lead role", null], ["12 months of placement, 1 year of experience", 1],
+  ["Contrat d'un an renouvelable, expérience en vente souhaitée", null], ["1 year FTC, some experience is a plus", null], ["- 1 year fully paid parental leave", null],
   ["1 year maternity cover with experience in tax", null], ["Within 1 year you will gain experience in tax", null],
 ]));

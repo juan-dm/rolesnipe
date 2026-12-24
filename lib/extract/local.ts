@@ -13,7 +13,7 @@ const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCas
 const NOT_ONE_ROLE = /\b(open application|talent pool|future opportunities|ausbildung|initiativbewerbung)\b/;
 
 // Titles above junior whatever the years say, or that manage people or a site.
-const ABOVE_JUNIOR = /\b(senior|sr|staff|principal|lead|leads|leader|head|director|directora|directeur|directrice|vp|vice president|chief|architect|expert|intermediate|mid level|experienced|supervisor|responsable|jef[ea]|i[iv]|iii|team manager|site manager|store manager|office manager|engineering manager|manager i+)\b|leiter|leitung|^manager\b/;
+const ABOVE_JUNIOR = /\b(senior|sr|staff|principal|lead|leads|leader|head|director|directora|directeur|directrice|vp|vice president|chief|c[eftop]o|architect|distinguished|teamlead|medior|(?:engineer|developer|analyst) [23]|expert|intermediate|mid level|experienced|supervisor|responsable|jef[ea]|i[iv]|iii|team manager|site manager|store manager|office manager|engineering manager|manager i+)\b|leiter|leitung|geschaftsfuhr|^manager\b/;
 
 /** Can only the description tell if this job is for juniors? Then the crawl's title and labels aren't enough. */
 export function titleLeavesLevelOpen(title: string): boolean {
