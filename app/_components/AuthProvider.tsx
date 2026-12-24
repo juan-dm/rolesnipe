@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const userId = user?.id ?? null;
   // Counts this week for the "regular users" total: one row per person per week, whatever
   // they do (supabase/migrations/20261224010000_active_weeks.sql, and /privacy). Asked
-  // again when the tab comes back into view or is clicked, because it may have stayed
+  // again when the tab comes back into view or is used, because it may have stayed
   // open into a new week. If it fails, nothing changes for the visitor.
   useEffect(() => {
     if (!userId) return;
@@ -67,11 +67,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (document.visibilityState === "visible") void markActiveWeek(userId);
     };
     visit();
-    document.addEventListener("visibilitychange", visit);
-    document.addEventListener("click", visit);
+    const events = ["visibilitychange", "click", "keydown"];
+    for (const event of events) document.addEventListener(event, visit);
     return () => {
-      document.removeEventListener("visibilitychange", visit);
-      document.removeEventListener("click", visit);
+      for (const event of events) document.removeEventListener(event, visit);
     };
   }, [userId]);
 
