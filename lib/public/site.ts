@@ -16,3 +16,26 @@ export const INDEXABLE = true;
 
 /** The public address, without a trailing slash. Canonical URLs and the sitemap are built from it. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://rolesnipe.vercel.app").replace(/\/+$/, "");
+
+/** The address the site started on. Links to it are out there, so it has to keep working after a move. */
+export const FIRST_HOST = "rolesnipe.vercel.app";
+
+/** Every host that is the live site, now or before: for counting visits across a move. */
+export function liveHosts(siteUrl = SITE_URL): string[] {
+  return [...new Set([new URL(siteUrl).host, FIRST_HOST])];
+}
+
+/**
+ * Sends every page of the first address to the same page on the new one. Empty
+ * until NEXT_PUBLIC_SITE_URL holds a new address. /api is left out: Vercel runs
+ * the crawl and classify schedules there and may call them on the first address.
+ */
+export function movedRedirects(siteUrl = SITE_URL) {
+  if (new URL(siteUrl).host === FIRST_HOST) return [];
+  return [{
+    source: "/:path((?!api/).*)",
+    has: [{ type: "host" as const, value: FIRST_HOST.replaceAll(".", "\\.") }],
+    destination: `${siteUrl}/:path`,
+    permanent: true,
+  }];
+}

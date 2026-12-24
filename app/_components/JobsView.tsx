@@ -32,7 +32,8 @@ export async function JobsView({
 }) {
   const parsed = parseFilters(await searchParams);
   // A group the path fixes can't also be filtered (/list?role=data uses "role" for its own slug).
-  const filters = { ...parsed, roles: hide.includes("role") ? [] : parsed.roles, cities: hide.includes("city") ? [] : parsed.cities };
+  // Tech or growth is a choice /search offers, not these pages: they show every role the company or list has.
+  const filters = { ...parsed, group: null, roles: hide.includes("role") ? [] : parsed.roles, cities: hide.includes("city") ? [] : parsed.cities };
   // "Today" must be the visitor's today, not the day of the build: wait for a
   // real request before reading the clock (Next.js refuses new Date() during
   // prerendering otherwise).

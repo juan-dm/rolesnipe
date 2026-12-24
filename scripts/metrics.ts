@@ -4,7 +4,7 @@ import { loadEnvFile } from "node:process";
 import { regularsByWeek } from "../lib/metrics";
 import { readAll } from "../lib/crawler/store";
 import { lastWeeks, saversByWeek } from "../lib/metrics";
-import { SITE_URL } from "../lib/public/site";
+import { liveHosts } from "../lib/public/site";
 import { createAdminClient } from "../lib/supabase-admin";
 
 const WEEKS = 4;
@@ -22,7 +22,7 @@ async function posthog(name: string, columns: string, groupBy = ""): Promise<(st
   const week = `intDiv(toUnixTimestamp(timestamp) - ${start}, 604800)`;
   const query = `SELECT ${week} AS week, ${columns} FROM events
     WHERE timestamp >= fromUnixTimestamp(${start}) AND event IN ('$pageview', 'search', 'apply_click', 'signup_panel', 'signup_continue')
-      AND properties.$host = '${new URL(SITE_URL).host}' -- the live site only, not local runs
+      AND properties.$host IN (${liveHosts().map((host) => `'${host}'`).join(", ")}) -- the live site only, not local runs
     GROUP BY week${groupBy} ORDER BY week`;
   const response = await fetch(`https://eu.posthog.com/api/projects/${process.env.POSTHOG_PROJECT_ID}/query/`, {
     method: "POST",
