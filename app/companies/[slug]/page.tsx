@@ -70,7 +70,7 @@ export default async function CompanyPage({ params, searchParams }: PageProps<"/
       ) : (
         <>
           <CompanyStats jobs={jobs} stats={statsOf(jobs)} />
-          <Suspense fallback={<p className="text-sm text-muted">Loading jobs…</p>}>
+          <Suspense fallback={<p className="list-pending text-sm text-muted">Loading jobs…</p>}>
             <JobsView jobs={jobs} searchParams={searchParams} path={`/companies/${company.slug}`} showCompany={false} />
           </Suspense>
         </>

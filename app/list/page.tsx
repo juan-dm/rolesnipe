@@ -42,7 +42,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/list">["search
 export default function ListPage({ searchParams }: PageProps<"/list">) {
   return (
     <main className="flex flex-col gap-6">
-      <Suspense fallback={<p className="text-sm opacity-70">Loading list…</p>}>
+      <Suspense fallback={<p className="list-pending text-sm opacity-70">Loading list…</p>}>
         <List searchParams={searchParams} />
       </Suspense>
       <p className="border-t border-foreground/15 pt-4 text-center text-sm">

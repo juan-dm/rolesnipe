@@ -15,6 +15,8 @@ import { JobPanel } from "../_components/JobPanel";
 import { ProfileProvider } from "../_components/ProfileProvider";
 import { SavedCountsProvider } from "../_components/SavedCounts";
 import { SearchBar } from "../_components/SearchBar";
+import { SendList } from "../_components/SendList";
+import { searchListAddress } from "../../lib/public/list-address";
 import { citiesOf, earlyCareer, shownGroup, type Filters } from "../../lib/public/jobs";
 import { getPublicJobs } from "../../lib/public/queries";
 import { fetchDescriptionScores } from "../../lib/public/description-scores";
@@ -84,6 +86,8 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
   const { page, start, end, keepLimit, next, previous } = resultWindow(raw, result.jobs.length);
   const shown = result.jobs.slice(start, end);
   const position = { page, limit: keepLimit };
+  const sort = sortChoice(raw);
+  const href = searchListAddress(result, sort.chosen, position);
   const selectedId = selectedJobId(raw);
   const selected = selectedId === null ? null : (earlyCareer(allJobs).find((job) => job.id === selectedId) ?? null);
   const filterForForm: Filters = result.addressFilters;
@@ -123,15 +127,18 @@ async function Results({ searchParams }: { searchParams: Promise<Raw> }) {
         )}
 
         <div className="grid gap-x-8 gap-y-5 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_25rem]">
-          <FilterRail filters={filterForForm} path="/search" thisYear={now.getUTCFullYear()} hidden={hidden} cities={citiesOf(earlyCareer(allJobs)).slice(0, 12)} sort={sortChoice(raw)} />
+          <FilterRail filters={filterForForm} path="/search" thisYear={now.getUTCFullYear()} hidden={hidden} cities={citiesOf(earlyCareer(allJobs)).slice(0, 12)} sort={sort} />
 
           <section aria-label="Results" className="min-w-0">
             <GroupTabs tabs={tabs} />
-            <h2 id="search-results-heading" tabIndex={-1} className="mb-3 text-sm text-muted" aria-live="polite">
-              <span className="numeral text-xl text-foreground">{result.jobs.length}</span> {kind}
-              {result.jobs.length === 1 ? "role" : "roles"}
-              {result.q ? <> for “{result.q}”</> : null}
-            </h2>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 id="search-results-heading" tabIndex={-1} className="text-sm text-muted wrap-anywhere" aria-live="polite">
+                <span className="numeral text-xl text-foreground">{result.jobs.length}</span> {kind}
+                {result.jobs.length === 1 ? "role" : "roles"}
+                {result.q ? <> for “{result.q}”</> : null}
+              </h2>
+              <SendList key={href} href={href} />
+            </div>
             {shown.length === 0 ? (
               <div className="flex flex-col gap-4">
                 <p className="rounded-2xl border border-dashed border-foreground/30 p-6 text-sm">
@@ -224,7 +231,7 @@ export default function SearchPage({ searchParams }: PageProps<"/search">) {
       <h1 className="display text-4xl sm:text-6xl">
         Find a <span className="serif">role</span> you can apply to
       </h1>
-      <Suspense fallback={<div className="min-h-[40rem] text-sm text-muted">Loading…</div>}>
+      <Suspense fallback={<div className="list-pending min-h-[40rem] text-sm text-muted">Loading…</div>}>
         <Results searchParams={searchParams} />
       </Suspense>
     </main>
