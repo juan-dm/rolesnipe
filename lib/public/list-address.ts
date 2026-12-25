@@ -1,10 +1,21 @@
 /**
- * Builds the address of a shareable list (/list). It is the inverse of
+ * Builds public addresses for job lists. filtersToQuery is the inverse of
  * parseFilters in jobs.ts: filters → query string. A shared list is just an
- * address, so there is nothing stored and no user data in it
+ * address, so nothing is stored. It carries the filters: after "Use my profile"
+ * those are the person's graduation year and languages, as /privacy says
  * (tests/public/list-address.test.ts).
  */
-import type { Filters } from "./jobs";
+import { parseFilters, type Filters } from "./jobs";
+
+/** Only /search offers groups. A role or city fixed by the page isn't a second filter. */
+export function parseListFilters(raw: Record<string, string | string[] | undefined>, hide: ("role" | "city")[]): Filters {
+  return parseFilters({
+    ...raw,
+    group: undefined,
+    role: hide.includes("role") ? undefined : raw.role,
+    city: hide.includes("city") ? undefined : raw.city,
+  });
+}
 
 /** `skip`: groups the address already fixes some other way (/list's role and city are slugs in the same param names). */
 export function filtersToQuery(filters: Filters, skip: { roles?: boolean; cities?: boolean } = {}): string {
@@ -31,4 +42,28 @@ export function listAddress(filters: Filters, where: { role?: string; city?: str
   const filterPart = filtersToQuery(filters, { roles: Boolean(where.role), cities: Boolean(where.city) });
   const query = [params.toString(), filterPart].filter(Boolean).join("&");
   return query ? `/list?${query}` : "/list";
+}
+
+/** Only /list stores the fixed role and city in the query. Other lists keep their own path. */
+export function jobsAddress(path: string, filters: Filters, hidden?: { role?: string; city?: string }): string {
+  if (path === "/list") return listAddress(filters, hidden);
+  const query = filtersToQuery(filters);
+  return query ? `${path}?${query}` : path;
+}
+
+/** Share only the search the page shows, without the open job or unrelated address fields. */
+export function searchListAddress(
+  { q, addressFilters }: { q: string; addressFilters: Filters },
+  sort: string,
+  position: { page: number; limit: number | null },
+): string {
+  const params = new URLSearchParams(filtersToQuery(addressFilters));
+  if (q) params.set("q", q);
+  // With typed words, an explicit deadline sort is different from best match.
+  if (sort) params.set("sort", sort);
+  if (position.page > 1) params.set("page", String(position.page));
+  if (position.limit) params.set("limit", String(position.limit));
+  // A job-only link shows all groups. Dropping the job would open /search on tech.
+  if (!params.size) params.set("sort", "deadline");
+  return `/search?${params}`;
 }
