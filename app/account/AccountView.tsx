@@ -4,6 +4,7 @@
 // be your row), and the delete button. Your profile is used to build filter
 // links (lib/account/profile.ts); it is never sent to any AI.
 import { PrivacyRequests } from "./PrivacyRequests";
+import { WeeklyEmail } from "./WeeklyEmail";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -15,6 +16,7 @@ import {
   profileListAddress,
   type Profile,
 } from "../../lib/account/profile";
+import { WEEKLY_EMAIL_ON } from "../../lib/account/weekly-email";
 import { LANGUAGE_NAMES, ROLES } from "../../lib/public/jobs";
 import { getBrowserClient } from "../../lib/supabase-browser";
 
@@ -142,6 +144,7 @@ export function AccountView() {
         </div>
       </form>
       <PrivacyRequests key={user.id} />
+      {WEEKLY_EMAIL_ON && <WeeklyEmail key={`email ${user.id}`} userId={user.id} email={user.email} />}
       <section className="border-t border-foreground/15 pt-6">
         <h2 className="text-lg font-medium">Delete my account and data</h2>
         <p className="mt-1 text-sm opacity-80">Removes your account, profile and saved jobs. For older analytics records, see the <Link className="underline" href="/privacy">privacy notice</Link> before deleting.</p>

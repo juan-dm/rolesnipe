@@ -1,3 +1,4 @@
+import { WEEKLY_EMAIL_ON } from "../../lib/account/weekly-email";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -41,6 +42,12 @@ export default function PrivacyPage() {
           week. Not when, how often or what you looked at. We use it only to count how many people come back. Each
           record is deleted after 12 weeks, or with your account.</li>
         <li>Other visitors can see a total when at least three people save a job. We do not show who saved it.</li>
+        {WEEKLY_EMAIL_ON && (
+          <li>If you turn on the weekly email, our server compares your profile and saved jobs with new listings once a week
+            and writes to the email address of your Google account. We store that it is on, since when, and when the last
+            one went out. We don’t record whether you open it. Its links say that a visit came from the email, not from
+            whom. It is off until you turn it on. Turn it off in your account or with the link in every email.</li>
+        )}
       </ul>
       <p>
         Supabase stores account records in Frankfurt, Germany. Access rules keep your profile and tracker private

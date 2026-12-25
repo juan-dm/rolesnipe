@@ -21,6 +21,7 @@
     "cloudflare-eval": "tsx scripts/cloudflare-eval.ts",
     "health": "tsx scripts/health.ts",
     "metrics": "tsx scripts/metrics.ts",
+    "email-preview": "tsx scripts/weekly-email-preview.ts",
     "rls-check": "tsx scripts/rls-check.ts",
     "make-logo-paths": "tsx scripts/make-logo-paths.ts",
     "saved-counts-check": "tsx scripts/saved-counts-check.ts",
