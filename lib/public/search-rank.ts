@@ -107,9 +107,6 @@ const ALIASES: Alias[] = [
   { keys: ["soluciones", "losungen"], alts: ["solutions engineer", "solution engineer", "solution consultant", "solutions consultant", "solutions architect", "solutions"], meta: { family: "fde_solutions" } },
   { keys: ["consultor", "consultora", "consultoria", "berater", "beraterin", "beratung", "conseiller", "adviseur"], alts: ["consultant", "consulting"] },
 
-  // Named here so that "work" and "trabajo" keep their meaning in it.
-  { keys: ["social work", "social worker", "trabajo social", "trabajador social", "trabajadora social"], alts: ["social work", "social worker"] },
-
   // Levels
   { keys: ["intern", "interns", "internship", "internships", "stage", "stagiaire", "praktikum", "praktikant", "praktikantin", "pflichtpraktikum", "practicas", "practica", "becario", "becaria", "beca", "becas", "pasante", "stagiair", "stage lopen", "stageplek", "placement", "placements", "co op", "coop"], alts: ["intern", "internship", "praktikum", "praktikant", "stage", "stagiaire", "practicas", "placement"], related: ["werkstudent", "working student", "trainee", "apprentice"], meta: { level: "intern" } },
   { keys: ["werkstudent", "werkstudentin", "werkstudenten", "working student", "working students", "student worker"], alts: ["werkstudent", "working student"], related: ["internship", "intern", "praktikum"] },
@@ -185,6 +182,12 @@ const DURATION_QUALIFIERS = /(?:^| )(?:at least|at most|up to|no more than|no le
 const DURATION_RANGE_LINKS = new Set(["to", "and", "or", "a", "et", "ou", "y", "o", "bis", "und", "oder", "tot", "en", "of"]);
 const DURATION_BOUND_SUFFIXES = new Set(["or more", "or less", "ou plus", "ou moins", "au minimum", "au maximum", "o mas", "o menos", "oder mehr", "oder weniger", "of meer", "of minder"]);
 
+/** "Social work" and "trabajo social" name a job, so there "work" and "trabajo" are searched for like any other word. */
+function inSocialWork(tokens: Token[], i: number): boolean {
+  const { token } = tokens[i];
+  return (token === "work" && tokens[i - 1]?.token === "social") || (token === "trabajo" && tokens[i + 1]?.token === "social");
+}
+
 type Token = { token: string; at: number };
 
 type Weighted = { words: string[]; weight: number; fuzzy: boolean };
@@ -200,7 +203,6 @@ const LONGEST_KEY = Math.max(...[...ALIAS_BY_KEY.keys()].map((key) => key.split(
  */
 const EXACT_KEYS = new Set([
   "it security", "it sicherheit", "securite informatique", "programmation", "gnc", "beca", "becas",
-  "social work", "social worker", "trabajo social", "trabajador social", "trabajadora social",
 ]);
 const TYPO_KEYS = [...ALIAS_BY_KEY].filter(([key]) => !EXACT_KEYS.has(key));
 
@@ -300,7 +302,7 @@ function contextualFiller(tokens: Token[], words: string[], cityNames: Map<strin
     const word = words[tokens[i].at];
     const contraction = /['’](?:d|ll|ve|m|re)$/i.test(word) && word.toLowerCase().endsWith(token);
     const connector = contraction || ((CLAUSE_CONNECTORS.has(token) || (SENTENCE_WORDS.has(token) && !saysNo)) && !/^[A-Z]{2,}$/.test(word));
-    if (!protectedTokens.has(i) && (i < openingLength || connector)) filler.add(i);
+    if (!protectedTokens.has(i) && !inSocialWork(tokens, i) && (i < openingLength || connector)) filler.add(i);
   });
   return filler;
 }
@@ -402,7 +404,7 @@ export function parseQuery(query: string, cities: string[] = [], vocab?: Readonl
     }
     const { token, at } = tokens[i];
     i++;
-    if (STOPWORDS.has(token)) continue;
+    if (STOPWORDS.has(token) && !inSocialWork(tokens, i - 1)) continue;
     // A city, possibly in another language ("münchen") or two words ("frankfurt am main", handled by its first word).
     let city = cityNames.get(token);
     let span = [token];

@@ -252,10 +252,15 @@ describe("searches written as a sentence", () => {
   });
   test("a short search keeps its words", () => {
     assert.deepEqual(texts("write Rust Berlin"), ["write", "Rust", "Berlin"]);
+    assert.deepEqual(texts("social work Berlin"), ["social", "work", "Berlin"]);
   });
-  test("social work stays social work", () => {
-    assert.deepEqual(texts("social work internship in London"), ["social work", "internship", "London"]);
-    assert.deepEqual(texts("trabajo social"), ["trabajo social"]);
+  test("social work stays social work, and doesn't turn into software", () => {
+    assert.deepEqual(texts("social work internship in London"), ["social", "work", "internship", "London"]);
+    assert.deepEqual(texts("trabajo social"), ["trabajo", "social"]);
+    assert.deepEqual(texts("trabajo de datos"), ["datos"]);
+    const software = job({ title: "Software Engineering Intern", cities: ["London"] });
+    const socialWork = job({ title: "Social Work Intern", cities: ["London"] });
+    assert.deepEqual(order([software, socialWork], "social work internship London", ["London"]), [socialWork.id]);
   });
   test("a search that says no doesn't turn into a yes", () => {
     const jobs = [job({ title: "German Speaking Sales Intern", cities: ["Berlin"], languages_required: ["de"] })];
