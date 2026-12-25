@@ -48,7 +48,7 @@ export default function PrivacyPage() {
             one went out, and a random code for your stop link. We don’t record whether you open it. Its links to jobs say
             that a visit came from the email, not from whom. The link to stop it carries your code, so it works without
             signing in. It is off until you turn it on. Turn it off in your account or with the link in every email. The
-            record itself goes with your account.</li>
+            record itself is deleted with your account.</li>
         )}
       </ul>
       <p>
@@ -87,7 +87,7 @@ export default function PrivacyPage() {
       <p>
         You can edit your profile and remove saved jobs. We keep account data until you remove it or delete the account.
         Choosing “Delete my account and data” on the <Link className="underline" href="/account">account page</Link> removes
-        your sign-in record, profile, saved jobs, notes and weekly activity{WEEKLY_EMAIL_ON && ", and the weekly email’s settings,"} from the active database. Provider logs and backups can remain
+        your sign-in record, profile, saved jobs, notes and weekly activity from the active database. Provider logs and backups can remain
         until their retention periods expire.
       </p>
       <p>
