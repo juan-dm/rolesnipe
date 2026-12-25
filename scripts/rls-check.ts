@@ -8,6 +8,8 @@
  *
  * Run: npm run rls-check
  *
+ * Also after changing `email_settings` (20261225020000_email_settings.sql).
+ *
  * What it does:
  *   1. Makes two throwaway users with the admin API (secret key).
  *   2. Signs in as each one through the public key, the same path the website
@@ -140,6 +142,25 @@ async function main() {
     const anonInsert = await signedOut.from("saved_jobs").insert({ user_id: a.id, title: "x", company_name: "x", apply_url: "https://x.example.com" });
     check("signed out can't insert (permission denied, 42501)", anonInsert.error?.code === "42501");
 
+    // The weekly email's switch: each person sets only their own, and never its dates or its stop code.
+    const noEmail = (await admin.from("email_settings").select("weekly").limit(1)).error;
+    if (noEmail?.code === "PGRST205") console.log("SKIP  weekly email: the table isn't there yet (roadmap, B2)");
+    else {
+      check("B can turn the weekly email on", (await asB.from("email_settings").insert({ user_id: b.id, weekly: true })).error === null);
+      const asOther = await asA.from("email_settings").insert({ user_id: b.id, weekly: false });
+      check("A can't set the weekly email as B (42501)", asOther.error?.code === "42501");
+      const off = await asA.from("email_settings").update({ weekly: false }).eq("user_id", b.id).select("user_id");
+      check("A can't turn B's weekly email off", off.error === null && off.data?.length === 0);
+      const code = await asB.from("email_settings").select("stop_code");
+      check("the stop code can't be read, not even your own (permission denied, 42501)", code.error?.code === "42501");
+      const dates = await asB.from("email_settings").update({ last_sent_at: null }).eq("user_id", b.id);
+      check("B can't change when the last email went out (permission denied, 42501)", dates.error?.code === "42501");
+      const anonRead = await signedOut.from("email_settings").select("weekly");
+      check("signed out can't read email settings (permission denied, 42501)", anonRead.error?.code === "42501");
+      const stored = await admin.from("email_settings").select("weekly, weekly_since").eq("user_id", b.id).single();
+      check("B's weekly email is still on, with a date", stored.data?.weekly === true && stored.data.weekly_since !== null);
+    }
+
     // Privacy requests: only the server's secret key may touch them.
     for (const [who, client] of [["signed out", signedOut], ["A", asA]] as const) {
       const read = await client.from("privacy_requests").select("user_id");
@@ -189,6 +210,8 @@ async function main() {
       }
     }
     if (createdIds.length > 0) {
+      const leftEmail = await admin.from("email_settings").select("user_id").in("user_id", createdIds);
+      if (!leftEmail.error) check("cleanup: no email settings left", leftEmail.data.length === 0);
       const leftProfiles = await admin.from("profiles").select("user_id").in("user_id", createdIds);
       const leftJobs = await admin.from("saved_jobs").select("id").in("user_id", createdIds);
       check("cleanup: no test profiles left", leftProfiles.error === null && leftProfiles.data?.length === 0);
