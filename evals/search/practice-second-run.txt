@@ -1,0 +1,35 @@
+PRACTICE set (no descriptions): 28 queries with answers, 2 with none
+recall@10        97.8%
+precision@5     95.7%
+first hit at #1  100.0%   in top 3 100.0%   MRR 1.000   never found 0
+nonsense -> 0    2/2
+p01 role     "data science internship Paris"    recall 50% first 1 prec 50% returned 55
+p02 role     "solutions engineer working student Munich" recall 100% first 1 prec 100% returned 50
+p03 role     "forward deployed engineer new grad London" recall 100% first 1 prec 100% returned 22
+p04 company  "Cloudflare internship"            recall 100% first 1 prec 100% returned 3
+p05 skill    "frontend internship with React"   recall 100% first 1 prec 100% returned 35
+p06 skill    "internship where I can write Rust" recall 100% first 1 prec 100% returned 8
+p07 date     "summer 2027 software internship"  recall 100% first 1 prec 80% returned 8
+p08 role     "junior embedded C++ job in Germany" recall 100% first 1 prec 100% returned 3
+p09 role     "drone engineer"                   recall 100% first 1 prec 100% returned 3
+p10 role     "rocket propulsion working student" recall 100% first 1 prec 100% returned 1
+p11 visa     "internship that sponsors a visa"  recall 100% first 1 prec 100% returned 9
+p12 role     "product internship Berlin"        recall 100% first 1 prec 100% returned 52
+p13 role     "AI internship London"             recall 100% first 1 prec 100% returned 41
+p14 sentence "I speak English and want to work with data in Berlin" recall 100% first 1 prec 100% returned 68
+p15 none     "civil engineering internship Manchester" none, returned 0
+p16 role     "prácticas de programación en Madrid" recall 100% first 1 prec 100% returned 58
+p17 role     "puesto junior de producto en Valencia" recall 100% first 1 prec 100% returned 2
+p18 role     "programador junior París"         recall 100% first 1 prec 100% returned 51
+p19 role     "recién graduado en ingeniería de software Londres" recall 100% first 1 prec 100% returned 26
+p20 role     "beca de inteligencia artificial en París" recall 88% first 1 prec 100% returned 67
+p21 language "trabajo de datos en España en inglés" recall 100% first 1 prec 100% returned 33
+p22 language "consultor de soluciones que hable español" recall 100% first 1 prec 50% returned 7
+p23 role     "practicas de ventas en Berlin"    recall 100% first 1 prec 100% returned 96
+p24 role     "atención al cliente junior Múnich" recall 100% first 1 prec 100% returned 40
+p25 role     "control de vuelo"                 recall 100% first 1 prec 100% returned 2
+p26 company  "prácticas en Airbnb París"        recall 100% first 1 prec 100% returned 48
+p27 sentence "quiero trabajar en Barcelona y hablo francés" recall 100% first 1 prec 100% returned 67
+p28 work mode "backend junior en remoto"         recall 100% first 1 prec 100% returned 11
+p29 role     "ciberseguridad"                   recall 100% first 1 prec 100% returned 2
+p30 none     "veterinario en Sevilla"           none, returned 0

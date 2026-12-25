@@ -87,6 +87,9 @@ const ALIASES: Alias[] = [
   // Engineering
   { keys: ["swe", "sde", "software engineer", "software engineering", "software developer", "software development", "software entwickler", "softwareentwickler", "softwareentwicklung", "desarrollador", "ingeniero de software", "developpeur", "ingenieur logiciel", "software"], alts: ["software engineer", "software engineering", "software developer", "software development", "developer", "swe", "softwareentwickler", "softwareentwicklung", "engineer", "desarrollador", "developpeur"], meta: { family: "swe" } },
   { keys: ["developer", "dev", "entwickler", "developpeur", "desarrollador"], alts: ["software engineer", "software developer", "engineer", "entwickler", "developer"], meta: { family: "swe" } },
+  { keys: ["programmer", "programming", "programador", "programadora", "programacion", "programmeur", "programmation", "programmierer", "programmierung", "programmeren"], alts: ["software engineer", "software engineering", "software developer", "developer", "engineer", "softwareentwickler", "desarrollador", "developpeur"], meta: { family: "swe" } },
+  { keys: ["cybersecurity", "cyber security", "information security", "infosec", "it security", "ciberseguridad", "seguridad informatica", "cybersecurite", "securite informatique", "cybersicherheit", "it sicherheit", "informationssicherheit", "cyberbeveiliging"], alts: ["security", "cyber", "cybersecurity"] },
+  { keys: ["flight control", "flight controls", "control de vuelo", "commande de vol", "flugsteuerung", "flugregelung", "gnc"], alts: ["flight control", "gnc", "avionics"] },
   { keys: ["backend", "back end"], alts: ["backend engineer", "server side", "back end", "api"], meta: { family: "swe" } },
   { keys: ["frontend", "front end"], alts: ["frontend engineer", "front end", "web", "ui", "react"], meta: { family: "swe" } },
   { keys: ["fullstack", "full stack"], alts: ["full stack", "fullstack", "software engineer", "web"], meta: { family: "swe" } },
@@ -101,12 +104,14 @@ const ALIASES: Alias[] = [
   { keys: ["design", "designer", "ux", "ui", "diseno", "disenador"], alts: ["product design", "ux", "ui", "designer", "design", "brand design", "visual design"], meta: { family: "product" } },
   { keys: ["fde", "forward deployed", "forward deployed engineer"], alts: ["forward deployed engineer", "forward deployed", "solutions engineer", "solutions engineering", "customer engineer", "implementation", "fde"], meta: { family: "fde_solutions" } },
   { keys: ["solutions", "solutions engineer", "solution engineer", "sales engineer", "se"], alts: ["solutions engineer", "solutions engineering", "solution engineer", "sales engineer", "customer engineer", "technical consultant", "solutions architect"], meta: { family: "fde_solutions" } },
+  { keys: ["soluciones", "losungen"], alts: ["solutions engineer", "solution engineer", "solution consultant", "solutions consultant", "solutions architect", "solutions"], meta: { family: "fde_solutions" } },
+  { keys: ["consultor", "consultora", "consultoria", "berater", "beraterin", "beratung", "conseiller", "adviseur"], alts: ["consultant", "consulting"] },
 
   // Levels
-  { keys: ["intern", "interns", "internship", "internships", "stage", "stagiaire", "praktikum", "praktikant", "praktikantin", "pflichtpraktikum", "practicas", "practica", "becario", "pasante", "stagiair", "stage lopen", "stageplek", "placement", "placements", "co op", "coop"], alts: ["intern", "internship", "praktikum", "praktikant", "stage", "stagiaire", "practicas", "placement"], related: ["werkstudent", "working student", "trainee", "apprentice"], meta: { level: "intern" } },
+  { keys: ["intern", "interns", "internship", "internships", "stage", "stagiaire", "praktikum", "praktikant", "praktikantin", "pflichtpraktikum", "practicas", "practica", "becario", "becaria", "beca", "becas", "pasante", "stagiair", "stage lopen", "stageplek", "placement", "placements", "co op", "coop"], alts: ["intern", "internship", "praktikum", "praktikant", "stage", "stagiaire", "practicas", "placement"], related: ["werkstudent", "working student", "trainee", "apprentice"], meta: { level: "intern" } },
   { keys: ["werkstudent", "werkstudentin", "werkstudenten", "working student", "working students", "student worker"], alts: ["werkstudent", "working student"], related: ["internship", "intern", "praktikum"] },
   { keys: ["alternance", "alternant", "apprentissage", "apprenticeship", "apprentice", "ausbildung", "duales studium"], alts: ["alternance", "apprentice", "apprenticeship", "ausbildung", "duales studium"] },
-  { keys: ["graduate", "graduates", "grad", "grads", "new grad", "graduate scheme", "absolvent", "absolventen", "recien graduado", "jeune diplome", "trainee"], alts: ["graduate", "new grad", "grad", "graduate programme", "graduate program", "trainee", "absolvent"], meta: { level: "graduate" } },
+  { keys: ["graduate", "graduates", "grad", "grads", "new grad", "graduate scheme", "absolvent", "absolventen", "recien graduado", "graduado", "graduada", "graduados", "jeune diplome", "trainee"], alts: ["graduate", "new grad", "grad", "graduate programme", "graduate program", "trainee", "absolvent"], meta: { level: "graduate" } },
   { keys: ["junior", "juniors", "jr", "entry level", "entry-level", "berufseinsteiger", "nivel inicial"], alts: ["junior", "jr", "entry level", "associate"], meta: { level: "junior" } },
 
   // Ways of working, visa, language
@@ -137,8 +142,36 @@ const STOPWORDS = new Set([
   "en", "de", "la", "el", "los", "las", "para", "un", "una", "und", "fur", "im", "bei", "le", "les", "des", "du", "pour", "et", "dans", "au", "aux", "voor", "van", "het", "een", "en",
 ]);
 
+/** "Job" and "role" in the other languages ("trabajo de datos", "puesto junior"). Dropped too, unless the search says no (NEGATIONS). */
+const JOB_WORDS = new Set([
+  "trabajo", "trabajos", "programa", "programas", "empleo", "empleos", "puesto", "puestos", "vacante", "vacantes", "emploi", "emplois", "stelle", "stellen", "vacature", "vacatures", "baan",
+]);
+
 const REQUEST_OPENINGS = ["je suis a la recherche", "je cherche", "je recherche", "ich bin auf der suche", "ich suche", "estoy buscando", "busco", "ik ben op zoek", "ik zoek"];
 const CLAUSE_CONNECTORS = new Set(["avec", "mit", "con", "met", "ein", "eine", "einen"]);
+/**
+ * Words that only hold a sentence together ("internship where I can write Rust",
+ * "quiero trabajar en Barcelona y hablo francés"). Dropped only in a sentence that
+ * also names something we know (contextualFiller), so a short search for one of
+ * them still looks for it. Leave out any word that can name a kind of work ("writing", "it", "algo").
+ */
+const SENTENCE_WORDS = new Set([
+  "speak", "speaks", "where", "can", "could", "would", "like", "want", "wants", "work", "working", "works", "write", "that", "which", "who", "is", "are", "do", "have", "has", "be",
+  "there", "any", "some", "please", "find", "show", "use", "using", "on", "as", "by", "this", "you", "your", "we",
+  "quiero", "quisiera", "gustaria", "trabajar", "hablo", "habla", "hable", "hablen", "hablar", "que", "y", "o", "donde", "puedo", "pueda", "es", "soy", "tengo", "como", "unas", "unos",
+  "je", "parle", "parler", "travailler", "veux", "voudrais", "ou", "qui", "poste",
+  "ich", "spreche", "mochte", "arbeiten", "wo", "als", "die", "der", "das", "ist", "kann",
+  "ik", "spreek", "wil", "werken", "waar", "op",
+]);
+/**
+ * "No hablo alemán", "I can't speak French": without its other words, a "no" is
+ * one unknown word that the search forgives, and the jobs that need the language
+ * come first. So a search that says no keeps all its words.
+ */
+const NEGATIONS = new Set(["no", "not", "without", "never", "cannot", "cant", "dont", "sin", "ohne", "nicht", "kein", "keine", "keinen", "pas", "sans", "geen", "niet", "zonder"]);
+function saysNo(tokens: Token[], words: string[]): boolean {
+  return tokens.some(({ token }) => NEGATIONS.has(token)) || words.some((word) => /n['’]t$/i.test(word));
+}
 const MONTH_UNITS = new Set(["month", "months", "mois", "monat", "monate", "monaten", "mes", "meses", "maand", "maanden"]);
 const HALF_YEAR = new Set(["half year", "half a year", "halbjahr", "halbes jahr", "demi annee", "medio ano", "half jaar"]);
 const MONTH_COUNTS = new Map<string, number>();
@@ -155,6 +188,12 @@ const DURATION_QUALIFIERS = /(?:^| )(?:at least|at most|up to|no more than|no le
 const DURATION_RANGE_LINKS = new Set(["to", "and", "or", "a", "et", "ou", "y", "o", "bis", "und", "oder", "tot", "en", "of"]);
 const DURATION_BOUND_SUFFIXES = new Set(["or more", "or less", "ou plus", "ou moins", "au minimum", "au maximum", "o mas", "o menos", "oder mehr", "oder weniger", "of meer", "of minder"]);
 
+/** "Social work" and "trabajo social" name a job, so there "work" and "trabajo" are searched for like any other word. */
+function inSocialWork(tokens: Token[], i: number): boolean {
+  const { token } = tokens[i];
+  return (token === "work" && tokens[i - 1]?.token === "social") || (token === "trabajo" && tokens[i + 1]?.token === "social");
+}
+
 type Token = { token: string; at: number };
 
 type Weighted = { words: string[]; weight: number; fuzzy: boolean };
@@ -163,11 +202,21 @@ const ALIAS_BY_KEY = new Map<string, Alias>();
 for (const alias of ALIASES) for (const key of alias.keys) ALIAS_BY_KEY.set(wordsOf(key).join(" "), alias);
 const LONGEST_KEY = Math.max(...[...ALIAS_BY_KEY.keys()].map((key) => key.split(" ").length));
 
+/**
+ * Keys never guessed from a typo, because a search for something else is just as
+ * close: "AI security" to "it security", "programmatic" to "programmation",
+ * "beta" to "beca", "gcc" to "gnc".
+ */
+const EXACT_KEYS = new Set([
+  "it security", "it sicherheit", "securite informatique", "programmation", "gnc", "beca", "becas",
+]);
+const TYPO_KEYS = [...ALIAS_BY_KEY].filter(([key]) => !EXACT_KEYS.has(key));
+
 /** A key within a typo of the phrase ("machin learning" → "machine learning"), for longer phrases only. */
 function fuzzyAlias(phrase: string): Alias | undefined {
   if (phrase.length < 6) return undefined;
   const allowed = phrase.length >= 10 ? 2 : 1;
-  for (const [key, alias] of ALIAS_BY_KEY) {
+  for (const [key, alias] of TYPO_KEYS) {
     if (key.length >= 6 && key.split(" ").length === phrase.split(" ").length && editDistance(phrase, key) <= allowed) return alias;
   }
   return undefined;
@@ -179,9 +228,9 @@ function fuzzyAlias(phrase: string): Alias | undefined {
  * and when two keys are equally close (then we don't guess).
  */
 function shortFuzzyAlias(token: string, vocab?: ReadonlySet<string>): Alias | undefined {
-  if (token.length < 2 || token.length > 5 || /\d/.test(token) || STOPWORDS.has(token) || vocab?.has(token)) return undefined;
+  if (token.length < 2 || token.length > 5 || /\d/.test(token) || STOPWORDS.has(token) || JOB_WORDS.has(token) || vocab?.has(token)) return undefined;
   const found = new Map<Alias, number>();
-  for (const [key, alias] of ALIAS_BY_KEY) {
+  for (const [key, alias] of TYPO_KEYS) {
     if (key.includes(" ") || key.length < 2 || key.length > 5 || Math.abs(key.length - token.length) > 1) continue;
     // Two letters swapped fits any length; other slips only from 3 letters on, never changing the first letter of a short word.
     const close = isSwap(token, key) || (key[0] === token[0] && editDistance(token, key) === 1) || (token.length === 2 && key.length === 2 && editDistance(token, key) === 1);
@@ -238,6 +287,7 @@ function aliasesOfCity(canonical: string): string[] {
 function contextualFiller(tokens: Token[], words: string[], cityNames: Map<string, string>): Set<number> {
   if (tokens.length < 4) return new Set();
   const typed = tokens.map(({ token }) => token);
+  const no = saysNo(tokens, words);
   const phrase = `${typed.join(" ")} `;
   const opening = REQUEST_OPENINGS.find((start) => phrase.startsWith(`${start} `));
   const openingLength = opening?.split(" ").length ?? 0;
@@ -255,8 +305,10 @@ function contextualFiller(tokens: Token[], words: string[], cityNames: Map<strin
   const filler = new Set<number>();
   typed.forEach((token, i) => {
     // Capitalized acronyms such as MIT can be meaningful even beside a known role.
-    const connector = CLAUSE_CONNECTORS.has(token) && !/^[A-Z]{2,}$/.test(words[tokens[i].at]);
-    if (!protectedTokens.has(i) && (i < openingLength || connector)) filler.add(i);
+    const word = words[tokens[i].at];
+    const contraction = /['’](?:d|ll|ve|m|re)$/i.test(word) && word.toLowerCase().endsWith(token);
+    const connector = (contraction && !no) || ((CLAUSE_CONNECTORS.has(token) || (SENTENCE_WORDS.has(token) && !no)) && !/^[A-Z]{2,}$/.test(word));
+    if (!protectedTokens.has(i) && !inSocialWork(tokens, i) && (i < openingLength || connector)) filler.add(i);
   });
   return filler;
 }
@@ -307,6 +359,7 @@ export function parseQuery(query: string, cities: string[] = [], vocab?: Readonl
   const tokens: Token[] = words.flatMap((word, at) => wordsOf(word).map((token) => ({ token, at })));
   const cityNames = cityWordSet(cities);
   const filler = contextualFiller(tokens, words, cityNames);
+  const no = saysNo(tokens, words);
   const cityBreaks = new Set<number>();
   const concepts: Concept[] = [];
 
@@ -328,7 +381,7 @@ export function parseQuery(query: string, cities: string[] = [], vocab?: Readonl
       if (span.some((_, offset) => filler.has(i + offset))) continue;
       const phrase = span.map((t) => t.token).join(" ");
       const alias = ALIAS_BY_KEY.get(phrase) ?? fuzzyAlias(phrase) ?? (length === 1 && !cityNames.has(phrase) ? shortFuzzyAlias(phrase, vocab) : undefined);
-      if (alias && !(length === 1 && STOPWORDS.has(phrase))) {
+      if (alias && !(length === 1 && (STOPWORDS.has(phrase) || JOB_WORDS.has(phrase)))) {
         const alts: Weighted[] = [{ words: phrase.split(" "), weight: 1, fuzzy: true }];
         for (const key of alias.keys) {
           const keyWords = wordsOf(key);
@@ -358,7 +411,7 @@ export function parseQuery(query: string, cities: string[] = [], vocab?: Readonl
     }
     const { token, at } = tokens[i];
     i++;
-    if (STOPWORDS.has(token)) continue;
+    if (STOPWORDS.has(token) || (JOB_WORDS.has(token) && !no && !inSocialWork(tokens, i - 1))) continue;
     // A city, possibly in another language ("münchen") or two words ("frankfurt am main", handled by its first word).
     let city = cityNames.get(token);
     let span = [token];
@@ -423,7 +476,7 @@ export function queryWithout(query: Query, concept: Concept): string {
 }
 
 /** Single-word alias keys ("gtm", "swe", "marketing"): what a misspelt word may have been. */
-export const ALIAS_WORDS: string[] = [...ALIAS_BY_KEY.keys()].filter((key) => !key.includes(" "));
+export const ALIAS_WORDS: string[] = [...ALIAS_BY_KEY.keys()].filter((key) => !key.includes(" ") && !EXACT_KEYS.has(key));
 
 // --- Matching a word to a field's words ---
 

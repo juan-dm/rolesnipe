@@ -1,7 +1,7 @@
 // Tests for the ranked text search (lib/public/search-rank.ts). Run: npm test
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { closestJobs, editDistance, fold, isSwap, parseQuery, queryWithout, rankJobs, shortTypo, wordQuality } from "../../lib/public/search-rank";
+import { ALIAS_WORDS, closestJobs, editDistance, fold, isSwap, parseQuery, queryWithout, rankJobs, shortTypo, wordQuality } from "../../lib/public/search-rank";
 import type { PublicJob } from "../../lib/public/jobs";
 
 let nextId = 1;
@@ -122,7 +122,7 @@ describe("rankJobs", () => {
   });
   test("one unknown word in a longer search does not empty the list", () => {
     const hit = job({ title: "Software Engineer Intern" });
-    const result = rankJobs([hit], parseQuery("software engineer intern please", ["Berlin"]));
+    const result = rankJobs([hit], parseQuery("software engineer intern zzzqx", ["Berlin"]));
     assert.equal(result.partial.length, 1);
   });
   test("very long searches are capped", () => {
@@ -234,4 +234,69 @@ test("a classified internship outranks a graduate listing mentioning internship"
   const graduate = job({ title: "Graduated Internship", level: "graduate" });
   const intern = job({ title: "Software Engineering Intern" });
   assert.equal(order([graduate, intern], "prácticas Berlin")[0], intern.id);
+});
+
+describe("searches written as a sentence", () => {
+  const texts = (q: string) => parseQuery(q, ["Berlin", "Barcelona", "London"]).concepts.map((concept) => concept.text);
+
+  test("words that only hold a sentence together are dropped", () => {
+    assert.deepEqual(texts("I speak English and want to work with data in Berlin"), ["English", "data", "Berlin"]);
+    assert.deepEqual(texts("internship where I can write Rust"), ["internship", "Rust"]);
+    assert.deepEqual(texts("I'd like to work in Berlin on data"), ["Berlin", "data"]);
+    assert.deepEqual(texts("quiero trabajar en Barcelona y hablo francés"), ["Barcelona", "francés"]);
+  });
+  test("a word that names something real always stays", () => {
+    assert.deepEqual(texts("quiero trabajar de veterinario en Barcelona"), ["veterinario", "Barcelona"]);
+    assert.deepEqual(texts("technical writing internship in London"), ["technical", "writing", "internship", "London"]);
+    assert.deepEqual(texts("internship at WORK Microwave in Berlin"), ["internship", "WORK", "Microwave", "Berlin"]);
+  });
+  test("a short search keeps its words", () => {
+    assert.deepEqual(texts("write Rust Berlin"), ["write", "Rust", "Berlin"]);
+    assert.deepEqual(texts("social work Berlin"), ["social", "work", "Berlin"]);
+  });
+  test("social work stays social work, and doesn't turn into software", () => {
+    assert.deepEqual(texts("social work internship in London"), ["social", "work", "internship", "London"]);
+    assert.deepEqual(texts("trabajo social"), ["trabajo", "social"]);
+    assert.deepEqual(texts("trabajo de datos"), ["datos"]);
+    const software = job({ title: "Software Engineering Intern", cities: ["London"] });
+    const socialWork = job({ title: "Social Work Intern", cities: ["London"] });
+    assert.deepEqual(order([software, socialWork], "social work internship London", ["London"]), [socialWork.id]);
+  });
+  test("a search that says no doesn't turn into a yes", () => {
+    const jobs = [job({ title: "German Speaking Sales Intern", cities: ["Berlin"], languages_required: ["de"] })];
+    for (const q of ["no hablo alemán trabajo en Berlin", "I can't speak German internship Berlin", "I don’t speak German internship Berlin", "I cannot speak German internship Berlin", "I dont speak German internship Berlin", "I've no German internship Berlin", "trabajo en Berlin sin alemán", "Stelle in Berlin ohne Deutsch"]) {
+      assert.deepEqual(order(jobs, q, ["Berlin"]), [], q);
+    }
+  });
+});
+
+test("security, programming and consulting are found in other languages", () => {
+  const security = job({ title: "Security Engineer Intern" });
+  const software = job({ title: "Software Engineer Intern" });
+  const solutions = job({ title: "Solutions Consultant", role_family: "fde_solutions", level: "junior" });
+  const jobs = [security, software, solutions];
+  for (const q of ["ciberseguridad", "cybersécurité", "IT-Sicherheit", "cybersecurity"]) assert.equal(order(jobs, q)[0], security.id, q);
+  for (const q of ["programación", "programmeur", "Programmierung"]) assert.ok(order(jobs, q).includes(software.id), q);
+  assert.equal(order(jobs, "consultor de soluciones")[0], solutions.id);
+});
+
+test("a graduate programme is found in Spanish", () => {
+  const graduate = job({ title: "Orbit Program", level: "graduate", cities: ["Madrid"] });
+  const intern = job({ title: "Software Intern", cities: ["Madrid"] });
+  assert.equal(order([intern, graduate], "programa de graduados Madrid", ["Madrid"])[0], graduate.id);
+});
+
+test("those words are never offered as a correction", () => {
+  for (const word of ["gnc", "beca", "programmation"]) assert.ok(!ALIAS_WORDS.includes(word), word);
+  assert.ok(ALIAS_WORDS.includes("gtm"));
+});
+
+test("a search close to one of those words keeps its own meaning", () => {
+  const flight = job({ title: "Flight Control Intern" });
+  const software = job({ title: "Software Engineer Intern" });
+  const jobs = [flight, software];
+  for (const [q, first] of [["AI security internship", "AI"], ["KI Sicherheit Praktikum", "KI"]]) {
+    assert.equal(parseQuery(q, []).concepts[0].text, first, q);
+  }
+  for (const q of ["programmatic advertising internship", "gcc internship", "beta internship"]) assert.deepEqual(order(jobs, q), [], q);
 });
