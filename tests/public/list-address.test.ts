@@ -87,7 +87,7 @@ describe("Send this list", () => {
     "explicit deadline": { ...choices, ...unrelated, q: "sales in Köln", group: "growth", sort: "deadline" },
     "newest and next page": { ...choices, q: "data", city: ["paris", "london"], limit: "60", page: "2" },
   })) {
-    test(`search keeps ${name} without sharing selected or personal details`, () => {
+    test(`search keeps ${name} without the open job or unknown fields`, () => {
       const raw = openingAddress(params);
       const result = runSearch([], raw, "2026-12-25");
       const { page, keepLimit } = resultWindow(raw, 700);

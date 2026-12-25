@@ -1,7 +1,8 @@
 /**
  * Builds public addresses for job lists. filtersToQuery is the inverse of
  * parseFilters in jobs.ts: filters → query string. A shared list is just an
- * address, so there is nothing stored and no user data in it
+ * address, so nothing is stored. It carries the filters: after "Use my profile"
+ * those are the person's graduation year and languages, as /privacy says
  * (tests/public/list-address.test.ts).
  */
 import { parseFilters, type Filters } from "./jobs";
