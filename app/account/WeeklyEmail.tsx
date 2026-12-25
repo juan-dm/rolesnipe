@@ -37,7 +37,10 @@ export function WeeklyEmail({ userId, email }: { userId: string; email?: string 
     setBusy(true);
     setMessage("");
     const table = getBrowserClient().from("email_settings");
-    const { error } = on === null ? await table.insert({ user_id: userId, weekly }) : await table.update({ weekly }).eq("user_id", userId);
+    const change = () => table.update({ weekly }).eq("user_id", userId);
+    let { error } = on === null ? await table.insert({ user_id: userId, weekly }) : await change();
+    // 23505: there is a row already, made in another tab.
+    if (error?.code === "23505") ({ error } = await change());
     if (!error) setOn(weekly);
     setMessage(error ? "Couldn't save that. Try again." : weekly ? "The weekly email is on." : "The weekly email is off.");
     setBusy(false);

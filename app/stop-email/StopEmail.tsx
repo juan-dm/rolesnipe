@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const SAYS = {
   ready: "",
@@ -12,6 +12,11 @@ const SAYS = {
 
 export function StopEmail() {
   const [state, setState] = useState<keyof typeof SAYS>("ready");
+  const answer = useRef<HTMLParagraphElement>(null);
+  // The pressed button is gone then, so the keyboard would start again at the top.
+  useEffect(() => {
+    if (state === "done") answer.current?.focus();
+  }, [state]);
 
   async function stop() {
     setState("busy");
@@ -32,7 +37,7 @@ export function StopEmail() {
           Stop this email
         </button>
       )}
-      <p role="status">{SAYS[state]}</p>
+      <p ref={answer} tabIndex={-1} role="status" className="outline-none">{SAYS[state]}</p>
       <Link href="/account" className="underline">
         Go to your account
       </Link>

@@ -22,8 +22,16 @@ export const EMAIL_WEEKDAY = 2;
 export const ENOUGH_JOBS = 3;
 /** After this many days without one, a single new job is enough. */
 export const QUIET_DAYS = 14;
-/** The rest is a link. */
+/** With their details. The others follow as a plain list of links. */
 export const JOBS_SHOWN = 6;
+/** Then it stops: some weeks we add many companies at once. */
+export const JOBS_LISTED = 40;
+/**
+ * A job is public only once the hourly run has read it, some time after we first
+ * saw it. Jobs from the last hours before an email wait for the next one, so
+ * none falls between the two.
+ */
+const LAG_MS = 6 * 3_600_000;
 
 export type Reader = {
   profile: Profile;
@@ -50,10 +58,14 @@ export function jobsForEmail(reader: Reader, jobs: PublicJob[], now: Date): Publ
   if (lastSentAt !== null && daysBetween(day(lastSentAt), today) < 7) return [];
 
   // New since the last email, or since they turned it on (again).
-  const since = Math.max(Date.parse(weeklySince), lastSentAt === null ? 0 : Date.parse(lastSentAt));
-  const fresh = matchProfile(jobs, profile, today).filter(
-    (job) => Date.parse(job.first_seen_at) > since && !reader.savedJobIds.has(job.id),
-  );
+  const turnedOn = Date.parse(weeklySince);
+  const lastSent = lastSentAt === null ? 0 : Date.parse(lastSentAt);
+  const since = Math.max(turnedOn, lastSent);
+  const from = Math.max(turnedOn, lastSent - LAG_MS);
+  const fresh = matchProfile(jobs, profile, today).filter((job) => {
+    const seen = Date.parse(job.first_seen_at);
+    return seen > from && seen <= now.getTime() - LAG_MS && !reader.savedJobIds.has(job.id);
+  });
   const quiet = daysBetween(day(new Date(since)), today) >= QUIET_DAYS;
   return fresh.length >= ENOUGH_JOBS || quiet ? fresh : [];
 }
@@ -77,10 +89,11 @@ function placeOf(job: PublicJob, wanted: string[]): string | null {
   return `several places, including ${names.join(" and ")}`;
 }
 
-function jobLines(job: PublicJob, wanted: string[]): { title: string; url: string; facts: string } {
+function jobLines(job: PublicJob, wanted: string[]): { title: string; company: string; url: string; facts: string } {
   const asks = job.languages_required.map((code) => LANGUAGE_NAMES[code] ?? code.toUpperCase());
   return {
     title: oneLine(job.title),
+    company: oneLine(job.company_name),
     url: `${SITE_URL}/search?job=${job.id}&${FROM_EMAIL}`,
     facts: oneLine(
       [
@@ -97,15 +110,17 @@ function jobLines(job: PublicJob, wanted: string[]): { title: string; url: strin
 }
 
 /** The email for these jobs (at least one). Works without images, and counts neither opens nor clicks by person. */
-export function renderWeeklyEmail(jobs: PublicJob[], { profile, stopCode }: Pick<Reader, "profile" | "stopCode">): Email {
+export function renderWeeklyEmail(jobs: PublicJob[], { profile, stopCode, lastSentAt }: Pick<Reader, "profile" | "stopCode" | "lastSentAt">): Email {
   const count = `${jobs.length} new ${jobs.length === 1 ? "role" : "roles"}`;
-  const shown = jobs.slice(0, JOBS_SHOWN).map((job) => jobLines(job, profile.countries));
-  const rest = jobs.length - shown.length;
+  const lines = jobs.slice(0, JOBS_LISTED).map((job) => jobLines(job, profile.countries));
+  const shown = lines.slice(0, JOBS_SHOWN);
+  const others = lines.slice(JOBS_SHOWN);
+  const rest = jobs.length - lines.length;
   const stopQuery = `code=${encodeURIComponent(stopCode)}`;
   const stopPage = `${SITE_URL}/stop-email?${stopQuery}`;
   const account = `${SITE_URL}/account?${FROM_EMAIL}`;
-  const all = `${SITE_URL}/saved?${FROM_EMAIL}`;
-  const intro = `${jobs.length === 1 ? "This role is" : "These roles are"} new since we last wrote, and nothing in ${jobs.length === 1 ? "it" : "them"} rules out your profile.`;
+  const newest = `${SITE_URL}/search?sort=newest&${FROM_EMAIL}`;
+  const intro = `${jobs.length === 1 ? "This role is" : "These roles are"} new since ${lastSentAt === null ? "you turned this email on" : "we last wrote"}, and nothing in ${jobs.length === 1 ? "it" : "them"} rules out your profile.`;
   const care = "We read these details from the adverts with simple rules, and they can be wrong. Check the advert before you apply.";
   const why = "You get this because you turned on the weekly email at RoleSnipe. We send one a week at most, and none when there is nothing new.";
 
@@ -126,7 +141,7 @@ ${shown
 </div>`,
   )
   .join("\n")}
-${rest > 0 ? `<p style="margin:16px 0">${link(all, `See the other ${rest} on RoleSnipe`)}</p>\n` : ""}<p style="margin:20px 0 0;color:#3a4f53;font-size:14px">${care}</p>
+${others.length > 0 ? `<p style="margin:20px 0 6px;font-weight:bold">Also new</p>\n<ul style="margin:0;padding-left:20px;font-size:15px">\n${others.map((job) => `<li style="margin:0 0 6px">${link(job.url, job.title)}, ${escapeHtml(job.company)}</li>`).join("\n")}\n</ul>\n` : ""}${rest > 0 ? `<p style="margin:16px 0">And ${rest} more. ${link(newest, "See the newest roles on RoleSnipe")}</p>\n` : ""}<p style="margin:20px 0 0;color:#3a4f53;font-size:14px">${care}</p>
 <hr style="margin:24px 0 16px;border:0;border-top:1px solid #cdd8d4">
 <p style="margin:0;color:#3a4f53;font-size:13px">${why} ${link(stopPage, "Stop this email")} or ${link(account, "change your profile")}.</p>
 </div>
@@ -137,13 +152,14 @@ ${rest > 0 ? `<p style="margin:16px 0">${link(all, `See the other ${rest} on Rol
     `${count} for you`,
     intro,
     ...shown.map((job) => `${job.title}\n${job.facts}\n${job.url}`),
-    ...(rest > 0 ? [`See the other ${rest}: ${all}`] : []),
+    ...(others.length > 0 ? [`Also new\n${others.map((job) => `${job.title}, ${job.company}\n${job.url}`).join("\n")}`] : []),
+    ...(rest > 0 ? [`And ${rest} more. The newest roles: ${newest}`] : []),
     care,
     `--\n${why}\nStop this email: ${stopPage}\nChange your profile: ${account}\n`,
   ].join("\n\n");
 
   return {
-    subject: cut(`${count} for you: ${shown[0].title} at ${oneLine(jobs[0].company_name)}`, 90),
+    subject: cut(`${count} for you: ${shown[0].title} at ${shown[0].company}`, 90),
     html,
     text,
     // The mail app's own "Unsubscribe" button: one press, no page (RFC 8058).

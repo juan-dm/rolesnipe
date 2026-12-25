@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { GET, POST } from "../../app/api/stop-email/route";
 import { EMPTY_PROFILE } from "../../lib/account/profile";
-import { JOBS_SHOWN, jobsForEmail, parseStopCode, renderWeeklyEmail, WEEKLY_EMAIL_ON, type Reader } from "../../lib/account/weekly-email";
+import { JOBS_LISTED, JOBS_SHOWN, jobsForEmail, parseStopCode, renderWeeklyEmail, WEEKLY_EMAIL_ON, type Reader } from "../../lib/account/weekly-email";
 import type { PublicJob } from "../../lib/public/jobs";
 
 const TUESDAY = new Date("2027-01-12T07:00:00Z");
@@ -48,6 +49,20 @@ describe("when the weekly email is written", () => {
     assert.equal(count(reader({ lastSentAt: "2027-01-05T07:20:00Z" }), jobs(3)), 3);
   });
 
+  it("writes a first email", () => {
+    assert.equal(count(reader({ lastSentAt: null, weeklySince: "2027-01-06T12:00:00Z" }), jobs(3)), 3);
+  });
+
+  it("loses no job between two emails, and never repeats one", () => {
+    // First seen just before an email and public just after it.
+    const late = jobs(3, { first_seen_at: "2027-01-12T06:50:00Z" });
+    assert.equal(count(reader(), late), 0);
+    assert.equal(count(reader({ lastSentAt: TUESDAY.toISOString() }), late, new Date("2027-01-19T07:00:00Z")), 3);
+    const inTime = jobs(3, { first_seen_at: "2027-01-12T00:50:00Z" });
+    assert.equal(count(reader(), inTime), 3);
+    assert.equal(count(reader({ lastSentAt: TUESDAY.toISOString() }), inTime, new Date("2027-01-19T07:00:00Z")), 0);
+  });
+
   it("never when it is off, and never for an empty profile", () => {
     assert.equal(count(reader({ weeklySince: null }), jobs(5)), 0);
     assert.equal(count(reader({ profile: EMPTY_PROFILE }), jobs(5)), 0);
@@ -68,15 +83,25 @@ describe("when the weekly email is written", () => {
 });
 
 describe("what the weekly email says", () => {
-  it("shows a few jobs and links to the rest", () => {
+  it("details a few jobs and names every other one", () => {
     const list = jobs(JOBS_SHOWN + 4);
     const { html, text } = renderWeeklyEmail(list, reader());
+    for (const { id, title } of list) for (const part of [html, text]) assert.ok(part.includes(`/search?job=${id}&`) && part.includes(title));
+    assert.match(text, /Also new/);
+    assert.doesNotMatch(renderWeeklyEmail(jobs(1), reader()).text, /Also new|more\./);
+  });
+
+  it("stops at a readable length, and says how many are left", () => {
+    const list = jobs(JOBS_LISTED + 25);
+    const { html, text } = renderWeeklyEmail(list, reader());
     for (const part of [html, text]) {
-      assert.ok(part.includes(`/search?job=${list[0].id}&`) || part.includes(`/search?job=${list[0].id}&#38;`));
-      assert.ok(!part.includes(`job=${list[JOBS_SHOWN].id}&`));
-      assert.match(part, /See the other 4/);
+      assert.match(part, /And 25 more\./);
+      assert.ok(!part.includes(`job=${list[JOBS_LISTED].id}&`));
     }
-    assert.doesNotMatch(renderWeeklyEmail(jobs(1), reader()).text, /See the other/);
+  });
+
+  it("doesn't claim an earlier email in the first one", () => {
+    assert.match(renderWeeklyEmail(jobs(3), reader({ lastSentAt: null })).text, /new since you turned this email on/);
   });
 
   it("for a job in many cities, names the countries they chose", () => {
@@ -116,6 +141,53 @@ describe("what the weekly email says", () => {
     assert.equal(html.split(CODE).length - 1, 1);
     assert.equal(text.split(CODE).length - 1, 1);
     assert.ok(!subject.includes(CODE));
+  });
+});
+
+describe("the stop link", () => {
+  /** Runs `act` with a made-up database, and gives back the requests that reached it. */
+  async function requestsDuring(act: () => unknown): Promise<{ method: string; url: string; body: string }[]> {
+    const before = { fetch: globalThis.fetch, url: process.env.NEXT_PUBLIC_SUPABASE_URL, key: process.env.SUPABASE_SECRET_KEY };
+    const seen: { method: string; url: string; body: string }[] = [];
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://database.invalid";
+    process.env.SUPABASE_SECRET_KEY = "made-up";
+    globalThis.fetch = async (input, init) => {
+      seen.push({ method: init?.method ?? "GET", url: String(input), body: String(init?.body ?? "") });
+      return new Response(null, { status: 204 });
+    };
+    try {
+      await act();
+    } finally {
+      globalThis.fetch = before.fetch;
+      if (before.url === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+      else process.env.NEXT_PUBLIC_SUPABASE_URL = before.url;
+      if (before.key === undefined) delete process.env.SUPABASE_SECRET_KEY;
+      else process.env.SUPABASE_SECRET_KEY = before.key;
+    }
+    return seen;
+  }
+  const link = `https://rolesnipe.example/api/stop-email?code=${CODE}`;
+
+  it("turns off the email of the person with that code, and nobody else's", async () => {
+    let status = 0;
+    const [request, ...more] = await requestsDuring(async () => {
+      status = (await POST(new Request(link, { method: "POST", body: "List-Unsubscribe=One-Click" }))).status;
+    });
+    assert.equal(status, 200);
+    assert.equal(more.length, 0);
+    assert.equal(request.method, "PATCH");
+    assert.match(request.url, new RegExp(`/email_settings\\?stop_code=eq\\.${CODE}$`));
+    assert.deepEqual(JSON.parse(request.body), { weekly: false });
+  });
+
+  it("changes nothing when it is only opened, or when the code is wrong", async () => {
+    const answers: Response[] = [];
+    const requests = await requestsDuring(async () => {
+      answers.push(GET(new Request(link)), await POST(new Request("https://rolesnipe.example/api/stop-email?code=eq.1", { method: "POST" })));
+    });
+    assert.deepEqual(requests, []);
+    assert.equal(answers[0].headers.get("location"), `https://rolesnipe.example/stop-email?code=${CODE}`);
+    assert.equal(answers[1].status, 400);
   });
 });
 
