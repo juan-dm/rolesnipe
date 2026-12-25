@@ -1,7 +1,7 @@
 // Tests for the ranked text search (lib/public/search-rank.ts). Run: npm test
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { closestJobs, editDistance, fold, isSwap, parseQuery, queryWithout, rankJobs, shortTypo, wordQuality } from "../../lib/public/search-rank";
+import { ALIAS_WORDS, closestJobs, editDistance, fold, isSwap, parseQuery, queryWithout, rankJobs, shortTypo, wordQuality } from "../../lib/public/search-rank";
 import type { PublicJob } from "../../lib/public/jobs";
 
 let nextId = 1;
@@ -264,7 +264,7 @@ describe("searches written as a sentence", () => {
   });
   test("a search that says no doesn't turn into a yes", () => {
     const jobs = [job({ title: "German Speaking Sales Intern", cities: ["Berlin"], languages_required: ["de"] })];
-    for (const q of ["no hablo alemán trabajo en Berlin", "I can't speak German internship Berlin", "I don’t speak German internship Berlin"]) {
+    for (const q of ["no hablo alemán trabajo en Berlin", "I can't speak German internship Berlin", "I don’t speak German internship Berlin", "I cannot speak German internship Berlin", "I dont speak German internship Berlin", "I've no German internship Berlin", "trabajo en Berlin sin alemán", "Stelle in Berlin ohne Deutsch"]) {
       assert.deepEqual(order(jobs, q, ["Berlin"]), [], q);
     }
   });
@@ -278,6 +278,17 @@ test("security, programming and consulting are found in other languages", () => 
   for (const q of ["ciberseguridad", "cybersécurité", "IT-Sicherheit", "cybersecurity"]) assert.equal(order(jobs, q)[0], security.id, q);
   for (const q of ["programación", "programmeur", "Programmierung"]) assert.ok(order(jobs, q).includes(software.id), q);
   assert.equal(order(jobs, "consultor de soluciones")[0], solutions.id);
+});
+
+test("a graduate programme is found in Spanish", () => {
+  const graduate = job({ title: "Orbit Program", level: "graduate", cities: ["Madrid"] });
+  const intern = job({ title: "Software Intern", cities: ["Madrid"] });
+  assert.equal(order([intern, graduate], "programa de graduados Madrid", ["Madrid"])[0], graduate.id);
+});
+
+test("those words are never offered as a correction", () => {
+  for (const word of ["gnc", "beca", "programmation"]) assert.ok(!ALIAS_WORDS.includes(word), word);
+  assert.ok(ALIAS_WORDS.includes("gtm"));
 });
 
 test("a search close to one of those words keeps its own meaning", () => {

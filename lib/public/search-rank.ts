@@ -111,7 +111,7 @@ const ALIASES: Alias[] = [
   { keys: ["intern", "interns", "internship", "internships", "stage", "stagiaire", "praktikum", "praktikant", "praktikantin", "pflichtpraktikum", "practicas", "practica", "becario", "becaria", "beca", "becas", "pasante", "stagiair", "stage lopen", "stageplek", "placement", "placements", "co op", "coop"], alts: ["intern", "internship", "praktikum", "praktikant", "stage", "stagiaire", "practicas", "placement"], related: ["werkstudent", "working student", "trainee", "apprentice"], meta: { level: "intern" } },
   { keys: ["werkstudent", "werkstudentin", "werkstudenten", "working student", "working students", "student worker"], alts: ["werkstudent", "working student"], related: ["internship", "intern", "praktikum"] },
   { keys: ["alternance", "alternant", "apprentissage", "apprenticeship", "apprentice", "ausbildung", "duales studium"], alts: ["alternance", "apprentice", "apprenticeship", "ausbildung", "duales studium"] },
-  { keys: ["graduate", "graduates", "grad", "grads", "new grad", "graduate scheme", "absolvent", "absolventen", "recien graduado", "jeune diplome", "trainee"], alts: ["graduate", "new grad", "grad", "graduate programme", "graduate program", "trainee", "absolvent"], meta: { level: "graduate" } },
+  { keys: ["graduate", "graduates", "grad", "grads", "new grad", "graduate scheme", "absolvent", "absolventen", "recien graduado", "graduado", "graduada", "graduados", "jeune diplome", "trainee"], alts: ["graduate", "new grad", "grad", "graduate programme", "graduate program", "trainee", "absolvent"], meta: { level: "graduate" } },
   { keys: ["junior", "juniors", "jr", "entry level", "entry-level", "berufseinsteiger", "nivel inicial"], alts: ["junior", "jr", "entry level", "associate"], meta: { level: "junior" } },
 
   // Ways of working, visa, language
@@ -138,10 +138,13 @@ const STOPWORDS = new Set([
   "in", "at", "near", "for", "with", "a", "an", "the", "and", "or", "of", "to", "only", "based", "from", "i", "need", "needs", "want", "looking",
   "job", "jobs", "role", "roles", "position", "positions", "opportunity", "opportunities", "programme", "program", "programs", "programmes",
   "scheme", "schemes", "speaking", "speaker", "fluent", "entry", "level", "early", "career", "careers", "tech", "my", "me", "im", "am",
-  // "Job" and "role" in the other languages ("trabajo de datos", "puesto junior").
-  "trabajo", "trabajos", "programa", "programas", "empleo", "empleos", "puesto", "puestos", "vacante", "vacantes", "emploi", "emplois", "stelle", "stellen", "vacature", "vacatures", "baan",
   // Other languages' little words ("prácticas en Madrid", "Praktikum für Studenten").
   "en", "de", "la", "el", "los", "las", "para", "un", "una", "und", "fur", "im", "bei", "le", "les", "des", "du", "pour", "et", "dans", "au", "aux", "voor", "van", "het", "een", "en",
+]);
+
+/** "Job" and "role" in the other languages ("trabajo de datos", "puesto junior"). Dropped too, unless the search says no (NEGATIONS). */
+const JOB_WORDS = new Set([
+  "trabajo", "trabajos", "programa", "programas", "empleo", "empleos", "puesto", "puestos", "vacante", "vacantes", "emploi", "emplois", "stelle", "stellen", "vacature", "vacatures", "baan",
 ]);
 
 const REQUEST_OPENINGS = ["je suis a la recherche", "je cherche", "je recherche", "ich bin auf der suche", "ich suche", "estoy buscando", "busco", "ik ben op zoek", "ik zoek"];
@@ -165,7 +168,10 @@ const SENTENCE_WORDS = new Set([
  * one unknown word that the search forgives, and the jobs that need the language
  * come first. So a search that says no keeps all its words.
  */
-const NEGATIONS = new Set(["no", "not", "without", "never", "sin", "ohne", "nicht", "kein", "keine", "keinen", "pas", "sans", "geen", "niet", "zonder"]);
+const NEGATIONS = new Set(["no", "not", "without", "never", "cannot", "cant", "dont", "sin", "ohne", "nicht", "kein", "keine", "keinen", "pas", "sans", "geen", "niet", "zonder"]);
+function saysNo(tokens: Token[], words: string[]): boolean {
+  return tokens.some(({ token }) => NEGATIONS.has(token)) || words.some((word) => /n['’]t$/i.test(word));
+}
 const MONTH_UNITS = new Set(["month", "months", "mois", "monat", "monate", "monaten", "mes", "meses", "maand", "maanden"]);
 const HALF_YEAR = new Set(["half year", "half a year", "halbjahr", "halbes jahr", "demi annee", "medio ano", "half jaar"]);
 const MONTH_COUNTS = new Map<string, number>();
@@ -222,7 +228,7 @@ function fuzzyAlias(phrase: string): Alias | undefined {
  * and when two keys are equally close (then we don't guess).
  */
 function shortFuzzyAlias(token: string, vocab?: ReadonlySet<string>): Alias | undefined {
-  if (token.length < 2 || token.length > 5 || /\d/.test(token) || STOPWORDS.has(token) || vocab?.has(token)) return undefined;
+  if (token.length < 2 || token.length > 5 || /\d/.test(token) || STOPWORDS.has(token) || JOB_WORDS.has(token) || vocab?.has(token)) return undefined;
   const found = new Map<Alias, number>();
   for (const [key, alias] of TYPO_KEYS) {
     if (key.includes(" ") || key.length < 2 || key.length > 5 || Math.abs(key.length - token.length) > 1) continue;
@@ -281,7 +287,7 @@ function aliasesOfCity(canonical: string): string[] {
 function contextualFiller(tokens: Token[], words: string[], cityNames: Map<string, string>): Set<number> {
   if (tokens.length < 4) return new Set();
   const typed = tokens.map(({ token }) => token);
-  const saysNo = typed.some((token) => NEGATIONS.has(token)) || words.some((word) => /n['’]t$/i.test(word));
+  const no = saysNo(tokens, words);
   const phrase = `${typed.join(" ")} `;
   const opening = REQUEST_OPENINGS.find((start) => phrase.startsWith(`${start} `));
   const openingLength = opening?.split(" ").length ?? 0;
@@ -301,7 +307,7 @@ function contextualFiller(tokens: Token[], words: string[], cityNames: Map<strin
     // Capitalized acronyms such as MIT can be meaningful even beside a known role.
     const word = words[tokens[i].at];
     const contraction = /['’](?:d|ll|ve|m|re)$/i.test(word) && word.toLowerCase().endsWith(token);
-    const connector = contraction || ((CLAUSE_CONNECTORS.has(token) || (SENTENCE_WORDS.has(token) && !saysNo)) && !/^[A-Z]{2,}$/.test(word));
+    const connector = (contraction && !no) || ((CLAUSE_CONNECTORS.has(token) || (SENTENCE_WORDS.has(token) && !no)) && !/^[A-Z]{2,}$/.test(word));
     if (!protectedTokens.has(i) && !inSocialWork(tokens, i) && (i < openingLength || connector)) filler.add(i);
   });
   return filler;
@@ -353,6 +359,7 @@ export function parseQuery(query: string, cities: string[] = [], vocab?: Readonl
   const tokens: Token[] = words.flatMap((word, at) => wordsOf(word).map((token) => ({ token, at })));
   const cityNames = cityWordSet(cities);
   const filler = contextualFiller(tokens, words, cityNames);
+  const no = saysNo(tokens, words);
   const cityBreaks = new Set<number>();
   const concepts: Concept[] = [];
 
@@ -374,7 +381,7 @@ export function parseQuery(query: string, cities: string[] = [], vocab?: Readonl
       if (span.some((_, offset) => filler.has(i + offset))) continue;
       const phrase = span.map((t) => t.token).join(" ");
       const alias = ALIAS_BY_KEY.get(phrase) ?? fuzzyAlias(phrase) ?? (length === 1 && !cityNames.has(phrase) ? shortFuzzyAlias(phrase, vocab) : undefined);
-      if (alias && !(length === 1 && STOPWORDS.has(phrase))) {
+      if (alias && !(length === 1 && (STOPWORDS.has(phrase) || JOB_WORDS.has(phrase)))) {
         const alts: Weighted[] = [{ words: phrase.split(" "), weight: 1, fuzzy: true }];
         for (const key of alias.keys) {
           const keyWords = wordsOf(key);
@@ -404,7 +411,7 @@ export function parseQuery(query: string, cities: string[] = [], vocab?: Readonl
     }
     const { token, at } = tokens[i];
     i++;
-    if (STOPWORDS.has(token) && !inSocialWork(tokens, i - 1)) continue;
+    if (STOPWORDS.has(token) || (JOB_WORDS.has(token) && !no && !inSocialWork(tokens, i - 1))) continue;
     // A city, possibly in another language ("münchen") or two words ("frankfurt am main", handled by its first word).
     let city = cityNames.get(token);
     let span = [token];
@@ -469,7 +476,7 @@ export function queryWithout(query: Query, concept: Concept): string {
 }
 
 /** Single-word alias keys ("gtm", "swe", "marketing"): what a misspelt word may have been. */
-export const ALIAS_WORDS: string[] = [...ALIAS_BY_KEY.keys()].filter((key) => !key.includes(" "));
+export const ALIAS_WORDS: string[] = [...ALIAS_BY_KEY.keys()].filter((key) => !key.includes(" ") && !EXACT_KEYS.has(key));
 
 // --- Matching a word to a field's words ---
 
